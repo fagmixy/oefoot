@@ -1,7 +1,7 @@
 {
   "version": 1,
   "timezone": "Africa/Casablanca",
-  "updatedAtEpochMillis": 1797798512081,
+  "updatedAtEpochMillis": 1797810466545,
   "matches": [
     {
       "id": "bd5d7dc1ef3dfb9f",
@@ -816,20 +816,6 @@
       "minute": null
     },
     {
-      "id": "d482b651f330c593",
-      "leagueKey": "caf_confederation_cup",
-      "homeTeamAr": "اتحاد العاصمة",
-      "homeTeamEn": "",
-      "awayTeamAr": "الصفاقسي",
-      "awayTeamEn": "SSS",
-      "homeScore": 2,
-      "awayScore": 1,
-      "kickoffTime": "19:00",
-      "date": "2026-12-20",
-      "status": "LIVE",
-      "minute": "70'"
-    },
-    {
       "id": "6f2d1ab4c2983be1",
       "leagueKey": "caf_confederation_cup",
       "homeTeamAr": "ريال باماكو",
@@ -853,6 +839,20 @@
       "homeScore": 3,
       "awayScore": 1,
       "kickoffTime": "16:00",
+      "date": "2026-12-20",
+      "status": "FINISHED",
+      "minute": null
+    },
+    {
+      "id": "d482b651f330c593",
+      "leagueKey": "caf_confederation_cup",
+      "homeTeamAr": "اتحاد العاصمة",
+      "homeTeamEn": "",
+      "awayTeamAr": "الصفاقسي",
+      "awayTeamEn": "SSS",
+      "homeScore": 2,
+      "awayScore": 2,
+      "kickoffTime": "19:00",
       "date": "2026-12-20",
       "status": "FINISHED",
       "minute": null
@@ -914,20 +914,6 @@
       "minute": null
     },
     {
-      "id": "d68daa80f5979d93",
-      "leagueKey": "la_liga",
-      "homeTeamAr": "ديبورتيفو لاكورونيا",
-      "homeTeamEn": "DEP",
-      "awayTeamAr": "ريال مدريد",
-      "awayTeamEn": "RMA",
-      "homeScore": 0,
-      "awayScore": 1,
-      "kickoffTime": "20:00",
-      "date": "2026-12-20",
-      "status": "LIVE",
-      "minute": "28'"
-    },
-    {
       "id": "1ba9b8b166a178de",
       "leagueKey": "la_liga",
       "homeTeamAr": "رايو فاييكانو",
@@ -984,18 +970,18 @@
       "minute": null
     },
     {
-      "id": "38c18105e1575a8f",
-      "leagueKey": "serie_a",
-      "homeTeamAr": "أتالانتا",
-      "homeTeamEn": "أتا",
-      "awayTeamAr": "نابولي",
-      "awayTeamEn": "NAP",
-      "homeScore": 1,
-      "awayScore": 1,
-      "kickoffTime": "19:45",
+      "id": "d68daa80f5979d93",
+      "leagueKey": "la_liga",
+      "homeTeamAr": "ديبورتيفو لاكورونيا",
+      "homeTeamEn": "DEP",
+      "awayTeamAr": "ريال مدريد",
+      "awayTeamEn": "RMA",
+      "homeScore": 0,
+      "awayScore": 3,
+      "kickoffTime": "20:00",
       "date": "2026-12-20",
-      "status": "LIVE",
-      "minute": "44'"
+      "status": "FINISHED",
+      "minute": null
     },
     {
       "id": "2f37a130b4f966aa",
@@ -1049,6 +1035,20 @@
       "homeScore": 0,
       "awayScore": 2,
       "kickoffTime": "17:00",
+      "date": "2026-12-20",
+      "status": "FINISHED",
+      "minute": null
+    },
+    {
+      "id": "38c18105e1575a8f",
+      "leagueKey": "serie_a",
+      "homeTeamAr": "أتالانتا",
+      "homeTeamEn": "أتا",
+      "awayTeamAr": "نابولي",
+      "awayTeamEn": "NAP",
+      "homeScore": 2,
+      "awayScore": 2,
+      "kickoffTime": "19:45",
       "date": "2026-12-20",
       "status": "FINISHED",
       "minute": null
@@ -1166,20 +1166,6 @@
       "minute": null
     },
     {
-      "id": "79125486052dd37f",
-      "leagueKey": "eredivisie",
-      "homeTeamAr": "آيندهوفن",
-      "homeTeamEn": "PSV",
-      "awayTeamAr": "زفولي",
-      "awayTeamEn": "ZWO",
-      "homeScore": 1,
-      "awayScore": 0,
-      "kickoffTime": "19:00",
-      "date": "2026-12-20",
-      "status": "LIVE",
-      "minute": "69'"
-    },
-    {
       "id": "edcea1a884eca0e9",
       "leagueKey": "eredivisie",
       "homeTeamAr": "نيميخين",
@@ -1236,17 +1222,17 @@
       "minute": null
     },
     {
-      "id": "01dea499acb05feb",
-      "leagueKey": "primeira_liga",
-      "homeTeamAr": "سانتا كلارا",
-      "homeTeamEn": "SCL",
-      "awayTeamAr": "فيتوريا غيماريش",
-      "awayTeamEn": "غيم",
-      "homeScore": null,
-      "awayScore": null,
-      "kickoffTime": "20:30",
+      "id": "79125486052dd37f",
+      "leagueKey": "eredivisie",
+      "homeTeamAr": "آيندهوفن",
+      "homeTeamEn": "PSV",
+      "awayTeamAr": "زفولي",
+      "awayTeamEn": "ZWO",
+      "homeScore": 1,
+      "awayScore": 0,
+      "kickoffTime": "19:00",
       "date": "2026-12-20",
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null
     },
     {
@@ -1273,6 +1259,20 @@
       "homeScore": 1,
       "awayScore": 1,
       "kickoffTime": "18:00",
+      "date": "2026-12-20",
+      "status": "FINISHED",
+      "minute": null
+    },
+    {
+      "id": "01dea499acb05feb",
+      "leagueKey": "primeira_liga",
+      "homeTeamAr": "سانتا كلارا",
+      "homeTeamEn": "SCL",
+      "awayTeamAr": "فيتوريا غيماريش",
+      "awayTeamEn": "غيم",
+      "homeScore": 1,
+      "awayScore": 1,
+      "kickoffTime": "20:30",
       "date": "2026-12-20",
       "status": "FINISHED",
       "minute": null
@@ -1346,20 +1346,6 @@
       "date": "2026-12-20",
       "status": "FINISHED",
       "minute": null
-    },
-    {
-      "id": "e123785179f4476f",
-      "leagueKey": "coupe_de_france",
-      "homeTeamAr": "لانس",
-      "homeTeamEn": "RCL",
-      "awayTeamAr": "رايبرتسفيلير",
-      "awayTeamEn": "رايبرتسفيلير",
-      "homeScore": 2,
-      "awayScore": 0,
-      "kickoffTime": "20:00",
-      "date": "2026-12-20",
-      "status": "LIVE",
-      "minute": "31'"
     },
     {
       "id": "ed2e2c2b92a8cbfb",
@@ -1497,6 +1483,20 @@
       "homeScore": 1,
       "awayScore": 3,
       "kickoffTime": "16:30",
+      "date": "2026-12-20",
+      "status": "FINISHED",
+      "minute": null
+    },
+    {
+      "id": "e123785179f4476f",
+      "leagueKey": "coupe_de_france",
+      "homeTeamAr": "لانس",
+      "homeTeamEn": "RCL",
+      "awayTeamAr": "رايبرتسفيلير",
+      "awayTeamEn": "رايبرتسفيلير",
+      "homeScore": 2,
+      "awayScore": 0,
+      "kickoffTime": "20:00",
       "date": "2026-12-20",
       "status": "FINISHED",
       "minute": null
