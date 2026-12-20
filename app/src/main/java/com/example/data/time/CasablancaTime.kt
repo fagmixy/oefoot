@@ -75,7 +75,7 @@ object CasablancaTime {
     language: AppLanguage,
   ): String {
     val parsed = runCatching { dateFormatter().parse(dateStr.take(10)) }.getOrNull() ?: return dateStr
-    val locale = if (language == AppLanguage.AR) Locale("ar", "MA") else Locale.ENGLISH
+    val locale = if (language == AppLanguage.AR) Locale.forLanguageTag("ar-MA") else Locale.ENGLISH
     return SimpleDateFormat("dd/MM", Locale.US).format(parsed).ifBlank {
       SimpleDateFormat("MMM d", locale).format(parsed)
     }

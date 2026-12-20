@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: update-fixtures-json
+  cancel-in-progress: false
+
 jobs:
   collect-fixtures:
     runs-on: ubuntu-latest
