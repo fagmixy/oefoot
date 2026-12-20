@@ -14,8 +14,11 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.InstallDesktop
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.Security
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -55,6 +58,9 @@ fun TvSettingsScreen(
   onResetFixturesUrl: () -> Unit,
   onRefresh: () -> Unit,
   onCheckForUpdates: () -> Unit,
+  onDownloadUpdate: (android.content.Context, UpdateState.UpdateAvailable) -> Unit,
+  onInstallReadyApk: (android.content.Context, String, String) -> Unit,
+  onOpenInstallPermission: (android.content.Context) -> Unit,
   onOpenReleaseUrl: (android.content.Context, String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -107,6 +113,9 @@ fun TvSettingsScreen(
               updateState = state.updateState,
               strings = strings,
               onCheckForUpdates = onCheckForUpdates,
+              onDownloadUpdate = { update -> onDownloadUpdate(context, update) },
+              onInstallReadyApk = { path, ver -> onInstallReadyApk(context, path, ver) },
+              onOpenInstallPermission = { onOpenInstallPermission(context) },
               onOpenReleaseUrl = { url -> onOpenReleaseUrl(context, url) },
               modifier = Modifier.weight(1f),
             )
@@ -125,6 +134,9 @@ fun TvSettingsScreen(
               updateState = state.updateState,
               strings = strings,
               onCheckForUpdates = onCheckForUpdates,
+              onDownloadUpdate = { update -> onDownloadUpdate(context, update) },
+              onInstallReadyApk = { path, ver -> onInstallReadyApk(context, path, ver) },
+              onOpenInstallPermission = { onOpenInstallPermission(context) },
               onOpenReleaseUrl = { url -> onOpenReleaseUrl(context, url) },
               modifier = Modifier.fillMaxWidth(),
             )
@@ -307,6 +319,9 @@ private fun UpdatesCard(
   updateState: UpdateState,
   strings: AppStrings,
   onCheckForUpdates: () -> Unit,
+  onDownloadUpdate: (UpdateState.UpdateAvailable) -> Unit,
+  onInstallReadyApk: (String, String) -> Unit,
+  onOpenInstallPermission: () -> Unit,
   onOpenReleaseUrl: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -349,7 +364,7 @@ private fun UpdatesCard(
           strings.settingsCheckUpdates
         },
         icon = Icons.Outlined.CloudDownload,
-        isPrimary = updateState !is UpdateState.UpdateAvailable,
+        isPrimary = updateState is UpdateState.Idle || updateState is UpdateState.UpToDate || updateState is UpdateState.Error,
         isLoading = updateState is UpdateState.Checking,
         onClick = onCheckForUpdates,
         modifier = Modifier.testTag("settings_check_updates_button"),
@@ -395,19 +410,132 @@ private fun UpdatesCard(
                   color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
               }
-              TvActionButton(
-                label = strings.settingsOpenRelease,
-                icon = Icons.AutoMirrored.Rounded.OpenInNew,
-                isPrimary = true,
-                onClick = { onOpenReleaseUrl(updateState.releaseUrl) },
-                modifier = Modifier.testTag("settings_open_release_button"),
+              Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (!updateState.apkDownloadUrl.isNullOrBlank()) {
+                  TvActionButton(
+                    label = strings.settingsDownloadUpdate,
+                    icon = Icons.Outlined.CloudDownload,
+                    isPrimary = true,
+                    onClick = { onDownloadUpdate(updateState) },
+                    modifier = Modifier.testTag("settings_download_update_button"),
+                  )
+                }
+                TvActionButton(
+                  label = strings.settingsOpenRelease,
+                  icon = Icons.AutoMirrored.Rounded.OpenInNew,
+                  isPrimary = updateState.apkDownloadUrl.isNullOrBlank(),
+                  onClick = { onOpenReleaseUrl(updateState.releaseUrl) },
+                  modifier = Modifier.testTag("settings_open_release_button"),
+                )
+              }
+            }
+          }
+        }
+        is UpdateState.Downloading -> {
+          Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+              modifier = Modifier.fillMaxWidth(),
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Text(
+                text = strings.settingsDownloadingPercent(updateState.progressPercent),
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.primary,
               )
+              if (updateState.totalBytes > 0L) {
+                val dlMb = String.format(Locale.US, "%.1f", updateState.downloadedBytes / (1024.0 * 1024.0))
+                val totMb = String.format(Locale.US, "%.1f", updateState.totalBytes / (1024.0 * 1024.0))
+                Text(
+                  text = "$dlMb / $totMb MB",
+                  style = BadgeMonoStyle,
+                  color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+              }
+            }
+            LinearProgressIndicator(
+              progress = { (updateState.progressPercent / 100f).coerceIn(0f, 1f) },
+              modifier = Modifier.fillMaxWidth(),
+              color = MaterialTheme.colorScheme.primary,
+            )
+          }
+        }
+        is UpdateState.ReadyToInstall -> {
+          Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f),
+          ) {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Text(
+                text = strings.settingsVerifiedApk(
+                  updateState.archiveVersionName,
+                  updateState.archiveVersionCode,
+                ),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+              )
+              val mb = String.format(Locale.US, "%.1f", updateState.fileSizeBytes / (1024.0 * 1024.0))
+              Text(
+                text = strings.settingsApkSizeMb(mb),
+                style = BadgeMonoStyle,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+              )
+              TvActionButton(
+                label = strings.settingsInstallNow,
+                icon = Icons.Outlined.InstallDesktop,
+                isPrimary = true,
+                onClick = { onInstallReadyApk(updateState.apkPath, updateState.latestVersion) },
+                modifier = Modifier.testTag("settings_install_now_button"),
+              )
+            }
+          }
+        }
+        is UpdateState.PermissionRequired -> {
+          Surface(
+            shape = RoundedCornerShape(12.dp),
+            color = OELiveThemeTokens.colors.liveSurface,
+          ) {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(12.dp),
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Text(
+                text = strings.settingsPermissionNeeded,
+                style = MaterialTheme.typography.bodyMedium,
+                color = OELiveThemeTokens.colors.livePulse,
+              )
+              Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                TvActionButton(
+                  label = strings.settingsGrantPermission,
+                  icon = Icons.Outlined.Security,
+                  isPrimary = true,
+                  onClick = onOpenInstallPermission,
+                  modifier = Modifier.testTag("settings_grant_install_perm_button"),
+                )
+                TvActionButton(
+                  label = strings.settingsInstallNow,
+                  icon = Icons.Outlined.InstallDesktop,
+                  onClick = { onInstallReadyApk(updateState.apkPath, updateState.latestVersion) },
+                  modifier = Modifier.testTag("settings_retry_install_button"),
+                )
+              }
             }
           }
         }
         is UpdateState.Error -> {
           Text(
-            text = strings.settingsUpdateError(updateState.message),
+            text = if (updateState.isSignatureMismatch) {
+              strings.settingsSignatureMismatch
+            } else {
+              strings.settingsUpdateError(updateState.message)
+            },
             style = MaterialTheme.typography.bodyMedium,
             color = OELiveThemeTokens.colors.livePulse,
           )

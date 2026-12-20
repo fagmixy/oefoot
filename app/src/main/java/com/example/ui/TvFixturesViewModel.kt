@@ -278,12 +278,106 @@ class TvFixturesViewModel(
   }
 
   fun checkForUpdates() {
-    if (navState.value.updateState is UpdateState.Checking) return
+    if (navState.value.updateState is UpdateState.Checking ||
+      navState.value.updateState is UpdateState.Downloading
+    ) {
+      return
+    }
     viewModelScope.launch {
       navState.update { it.copy(updateState = UpdateState.Checking) }
       val result = updater.checkForUpdates()
       navState.update { it.copy(updateState = result) }
     }
+  }
+
+  fun downloadUpdate(context: Context, update: UpdateState.UpdateAvailable) {
+    val downloadUrl = update.apkDownloadUrl
+    if (downloadUrl.isNullOrBlank()) {
+      updater.openReleasePage(context, update.releaseUrl)
+      return
+    }
+    if (navState.value.updateState is UpdateState.Downloading) return
+    val appContext = context.applicationContext
+    viewModelScope.launch {
+      navState.update {
+        it.copy(
+          updateState = UpdateState.Downloading(
+            latestVersion = update.latestVersion,
+            progressPercent = 0,
+            downloadedBytes = 0L,
+            totalBytes = update.apkSizeBytes ?: 0L,
+          ),
+        )
+      }
+      val result = updater.downloadAndVerifyApk(
+        context = appContext,
+        downloadUrl = downloadUrl,
+        expectedSizeBytes = update.apkSizeBytes,
+      ) { pct, read, total ->
+        navState.update {
+          it.copy(
+            updateState = UpdateState.Downloading(
+              latestVersion = update.latestVersion,
+              progressPercent = pct,
+              downloadedBytes = read,
+              totalBytes = total,
+            ),
+          )
+        }
+      }
+      result.fold(
+        onSuccess = { verified ->
+          navState.update {
+            it.copy(
+              updateState = UpdateState.ReadyToInstall(
+                latestVersion = update.latestVersion,
+                apkPath = verified.file.absolutePath,
+                archiveVersionName = verified.versionName,
+                archiveVersionCode = verified.versionCode,
+                fileSizeBytes = verified.fileSizeBytes,
+              ),
+            )
+          }
+        },
+        onFailure = { err ->
+          val isMismatch = err is OELiveUpdater.SignatureMismatchException ||
+            err.message?.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") == true
+          navState.update {
+            it.copy(
+              updateState = UpdateState.Error(
+                message = err.message ?: "APK verification failed",
+                isSignatureMismatch = isMismatch,
+              ),
+            )
+          }
+        },
+      )
+    }
+  }
+
+  fun installReadyApk(context: Context, apkPath: String, latestVersion: String) {
+    if (!updater.canInstallUnknownApps(context)) {
+      navState.update {
+        it.copy(
+          updateState = UpdateState.PermissionRequired(
+            latestVersion = latestVersion,
+            apkPath = apkPath,
+          ),
+        )
+      }
+      updater.openUnknownAppsSettings(context)
+      return
+    }
+    val launched = updater.launchApkInstaller(context, apkPath)
+    if (!launched) {
+      navState.update {
+        it.copy(updateState = UpdateState.Error("Failed to launch Android package installer"))
+      }
+    }
+  }
+
+  fun openInstallPermissionSettings(context: Context) {
+    updater.openUnknownAppsSettings(context)
   }
 
   fun openReleaseUrl(context: Context, url: String) {

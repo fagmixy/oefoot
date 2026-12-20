@@ -2,13 +2,19 @@ package com.example.data.update
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import android.provider.Settings
+import androidx.core.content.FileProvider
 import com.example.BuildConfig
 import com.example.data.model.UpdateState
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
+import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
@@ -32,15 +38,23 @@ data class GitHubReleaseDto(
   val assets: List<GitHubReleaseAssetDto> = emptyList(),
 )
 
+data class VerifiedApkInfo(
+  val file: File,
+  val versionName: String,
+  val versionCode: Long,
+  val fileSizeBytes: Long,
+)
+
 /**
- * Creator Program-compliant release checker against GitHub Releases API.
- * Checks latest release version & APK asset metadata and opens the official
- * release page via zero-permission Intent.ACTION_VIEW (no REQUEST_INSTALL_PACKAGES).
+ * Direct in-app OTA APK updater for OELive Android TV.
+ * Fetches latest GitHub Release, downloads APK with progress, validates extension,
+ * file size, and archive info via PackageManager.getPackageArchiveInfo, checks
+ * REQUEST_INSTALL_PACKAGES unknown-sources authorization, and installs via FileProvider.
  */
 class OELiveUpdater(
   private val client: OkHttpClient = OkHttpClient.Builder()
-    .connectTimeout(10, TimeUnit.SECONDS)
-    .readTimeout(15, TimeUnit.SECONDS)
+    .connectTimeout(15, TimeUnit.SECONDS)
+    .readTimeout(60, TimeUnit.SECONDS)
     .build(),
 ) {
 
@@ -71,15 +85,22 @@ class OELiveUpdater(
         }
         if (compareSemanticVersions(latestClean, currentClean) > 0) {
           val apkAsset = release.assets.firstOrNull {
+            it.name.equals(PREFERRED_APK_NAME, ignoreCase = true)
+          } ?: release.assets.firstOrNull {
             it.name.endsWith(".apk", ignoreCase = true)
           }
           val targetUrl = release.htmlUrl.takeIf { it.startsWith("https://") }
             ?: RELEASES_PAGE_FALLBACK
+          val apkUrl = apkAsset?.browserDownloadUrl?.takeIf {
+            it.startsWith("https://", ignoreCase = true) && it.contains(".apk", ignoreCase = true)
+          }
           UpdateState.UpdateAvailable(
             latestVersion = latestClean,
             releaseTitle = release.name?.takeIf { it.isNotBlank() } ?: "OELive $latestClean",
             releaseNotes = release.body?.trim().orEmpty(),
             releaseUrl = targetUrl,
+            apkDownloadUrl = apkUrl,
+            apkFileName = apkAsset?.name,
             apkSizeBytes = apkAsset?.size?.takeIf { it > 0L },
           )
         } else {
@@ -89,6 +110,186 @@ class OELiveUpdater(
     }.getOrElse { err ->
       UpdateState.Error(err.message ?: "Network error")
     }
+  }
+
+  suspend fun downloadAndVerifyApk(
+    context: Context,
+    downloadUrl: String,
+    expectedSizeBytes: Long?,
+    onProgress: (percent: Int, downloaded: Long, total: Long) -> Unit,
+  ): Result<VerifiedApkInfo> = withContext(Dispatchers.IO) {
+    runCatching {
+      val cleanUrl = downloadUrl.trim()
+      if (!cleanUrl.startsWith("https://", ignoreCase = true)) {
+        throw IllegalArgumentException("HTTPS download URL required")
+      }
+      val updatesDir = File(context.cacheDir, "updates").apply { mkdirs() }
+      val targetFile = File(updatesDir, PREFERRED_APK_NAME)
+      val tempFile = File(updatesDir, "$PREFERRED_APK_NAME.part")
+      if (tempFile.exists()) tempFile.delete()
+
+      val request = Request.Builder()
+        .url(cleanUrl)
+        .header("User-Agent", "OELive-AndroidTV/${BuildConfig.VERSION_NAME}")
+        .build()
+
+      client.newCall(request).execute().use { response ->
+        if (!response.isSuccessful) {
+          throw IOException("Download failed (HTTP ${response.code})")
+        }
+        val body = response.body ?: throw IOException("Empty APK stream")
+        val contentLength = body.contentLength().takeIf { it > 0L } ?: (expectedSizeBytes ?: 0L)
+        var totalRead = 0L
+        var lastReportedPct = -1
+
+        body.byteStream().use { input ->
+          FileOutputStream(tempFile).use { output ->
+            val buffer = ByteArray(16 * 1024)
+            while (true) {
+              val read = input.read(buffer)
+              if (read == -1) break
+              output.write(buffer, 0, read)
+              totalRead += read
+              if (contentLength > 0L) {
+                val pct = ((totalRead * 100L) / contentLength).toInt().coerceIn(0, 100)
+                if (pct != lastReportedPct) {
+                  lastReportedPct = pct
+                  onProgress(pct, totalRead, contentLength)
+                }
+              }
+            }
+            output.flush()
+          }
+        }
+
+        if (totalRead < MIN_APK_BYTES) {
+          tempFile.delete()
+          throw IOException("Downloaded file is too small to be a valid APK")
+        }
+        if (expectedSizeBytes != null && expectedSizeBytes > 0L && totalRead != expectedSizeBytes) {
+          tempFile.delete()
+          throw IOException("Size mismatch ($totalRead / $expectedSizeBytes bytes)")
+        }
+      }
+
+      if (targetFile.exists()) targetFile.delete()
+      if (!tempFile.renameTo(targetFile)) {
+        tempFile.copyTo(targetFile, overwrite = true)
+        tempFile.delete()
+      }
+
+      verifyApkArchive(context, targetFile)
+    }
+  }
+
+  private fun verifyApkArchive(context: Context, apkFile: File): VerifiedApkInfo {
+    if (!apkFile.name.endsWith(".apk", ignoreCase = true) || !apkFile.exists()) {
+      throw IOException("Invalid APK file path")
+    }
+    val pm = context.packageManager
+    val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      PackageManager.GET_SIGNING_CERTIFICATES
+    } else {
+      @Suppress("DEPRECATION")
+      PackageManager.GET_SIGNATURES
+    }
+    val archiveInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+      pm.getPackageArchiveInfo(apkFile.absolutePath, PackageManager.PackageInfoFlags.of(flags.toLong()))
+    } else {
+      @Suppress("DEPRECATION")
+      pm.getPackageArchiveInfo(apkFile.absolutePath, flags)
+    } ?: throw IOException("PackageManager failed to parse APK archive")
+
+    if (archiveInfo.packageName != context.packageName) {
+      apkFile.delete()
+      throw IOException("Package mismatch: ${archiveInfo.packageName}")
+    }
+
+    val archiveVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+      archiveInfo.longVersionCode
+    } else {
+      @Suppress("DEPRECATION")
+      archiveInfo.versionCode.toLong()
+    }
+
+    if (!signaturesCompatible(context, archiveInfo)) {
+      throw SignatureMismatchException("INSTALL_FAILED_UPDATE_INCOMPATIBLE")
+    }
+
+    return VerifiedApkInfo(
+      file = apkFile,
+      versionName = archiveInfo.versionName ?: BuildConfig.VERSION_NAME,
+      versionCode = archiveVersionCode,
+      fileSizeBytes = apkFile.length(),
+    )
+  }
+
+  private fun signaturesCompatible(
+    context: Context,
+    archiveInfo: android.content.pm.PackageInfo,
+  ): Boolean {
+    return runCatching {
+      val pm = context.packageManager
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val installedInfo = pm.getPackageInfo(
+          context.packageName,
+          PackageManager.GET_SIGNING_CERTIFICATES,
+        )
+        val installedSigs = installedInfo.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
+        val archiveSigs = archiveInfo.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
+        if (installedSigs.isNullOrEmpty() || archiveSigs.isNullOrEmpty()) return@runCatching true
+        installedSigs == archiveSigs
+      } else {
+        @Suppress("DEPRECATION")
+        val installedInfo = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+        @Suppress("DEPRECATION")
+        val installedSigs = installedInfo.signatures?.map { it.toCharsString() }?.toSet()
+        @Suppress("DEPRECATION")
+        val archiveSigs = archiveInfo.signatures?.map { it.toCharsString() }?.toSet()
+        if (installedSigs.isNullOrEmpty() || archiveSigs.isNullOrEmpty()) return@runCatching true
+        installedSigs == archiveSigs
+      }
+    }.getOrDefault(true)
+  }
+
+  fun canInstallUnknownApps(context: Context): Boolean =
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+      context.packageManager.canRequestPackageInstalls()
+    } else {
+      true
+    }
+
+  fun openUnknownAppsSettings(context: Context): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return false
+    return runCatching {
+      val intent = Intent(
+        Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+        Uri.parse("package:${context.packageName}"),
+      ).apply {
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      context.startActivity(intent)
+      true
+    }.getOrDefault(false)
+  }
+
+  fun launchApkInstaller(context: Context, apkPath: String): Boolean {
+    val file = File(apkPath)
+    if (!file.exists()) return false
+    return runCatching {
+      val contentUri = FileProvider.getUriForFile(
+        context,
+        "${context.packageName}.fileprovider",
+        file,
+      )
+      val intent = Intent(Intent.ACTION_VIEW).apply {
+        setDataAndType(contentUri, "application/vnd.android.package-archive")
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+      }
+      context.startActivity(intent)
+      true
+    }.getOrDefault(false)
   }
 
   fun openReleasePage(context: Context, releaseUrl: String): Boolean {
@@ -114,8 +315,12 @@ class OELiveUpdater(
     return 0
   }
 
+  class SignatureMismatchException(message: String) : IOException(message)
+
   companion object {
     const val LATEST_RELEASE_API = "https://api.github.com/repos/fagmixy/OELive/releases/latest"
     const val RELEASES_PAGE_FALLBACK = "https://github.com/fagmixy/OELive/releases/latest"
+    const val PREFERRED_APK_NAME = "OELive-TV-release.apk"
+    private const val MIN_APK_BYTES = 100_000L
   }
 }

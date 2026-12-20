@@ -208,6 +208,9 @@ private fun OELiveApp(viewModel: TvFixturesViewModel) {
                 onResetFixturesUrl = viewModel::resetFixturesUrl,
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
                 onCheckForUpdates = viewModel::checkForUpdates,
+                onDownloadUpdate = viewModel::downloadUpdate,
+                onInstallReadyApk = viewModel::installReadyApk,
+                onOpenInstallPermission = viewModel::openInstallPermissionSettings,
                 onOpenReleaseUrl = viewModel::openReleaseUrl,
               )
             }

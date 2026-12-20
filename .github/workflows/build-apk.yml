@@ -7,13 +7,13 @@ on:
   workflow_dispatch:
     inputs:
       version_name:
-        description: "Release version name (e.g. 1.0.1)"
+        description: "Release version name (e.g. 1.0)"
         required: false
-        default: ""
+        default: "1.0"
       version_code:
         description: "Explicit integer versionCode bump"
         required: false
-        default: ""
+        default: "1"
 
 permissions:
   contents: write
@@ -61,23 +61,29 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew :app:assembleRelease --no-daemon
 
-      - name: Copy APK to OELive-TV-release.apk
+      - name: Copy APK to OELive-TV-release.apk and compute SHA-256
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/OELive-TV-release.apk
-          ls -lh dist/OELive-TV-release.apk
+          sha256sum dist/OELive-TV-release.apk > dist/OELive-TV-release.apk.sha256
+          ls -lh dist/
+          cat dist/OELive-TV-release.apk.sha256
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: OELive-TV-release
-          path: dist/OELive-TV-release.apk
+          path: |
+            dist/OELive-TV-release.apk
+            dist/OELive-TV-release.apk.sha256
 
       - name: Attach APK to GitHub Release (tags only)
         if: startsWith(github.ref, 'refs/tags/v')
         uses: softprops/action-gh-release@v2
         with:
-          files: dist/OELive-TV-release.apk
+          files: |
+            dist/OELive-TV-release.apk
+            dist/OELive-TV-release.apk.sha256
           generate_release_notes: true
 
       - name: Remove decoded keystore

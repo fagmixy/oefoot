@@ -139,7 +139,29 @@ sealed interface UpdateState {
     val releaseTitle: String,
     val releaseNotes: String,
     val releaseUrl: String,
+    val apkDownloadUrl: String?,
+    val apkFileName: String?,
     val apkSizeBytes: Long?,
   ) : UpdateState
-  data class Error(val message: String) : UpdateState
+  data class Downloading(
+    val latestVersion: String,
+    val progressPercent: Int,
+    val downloadedBytes: Long,
+    val totalBytes: Long,
+  ) : UpdateState
+  data class ReadyToInstall(
+    val latestVersion: String,
+    val apkPath: String,
+    val archiveVersionName: String,
+    val archiveVersionCode: Long,
+    val fileSizeBytes: Long,
+  ) : UpdateState
+  data class PermissionRequired(
+    val latestVersion: String,
+    val apkPath: String,
+  ) : UpdateState
+  data class Error(
+    val message: String,
+    val isSignatureMismatch: Boolean = false,
+  ) : UpdateState
 }
