@@ -1,0 +1,6 @@
+{
+  "name": "OELive",
+  "description": "Android TV live football fixtures and results across 24 prioritized leagues with full D-Pad remote navigation.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

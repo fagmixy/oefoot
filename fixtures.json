@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "timezone": "Africa/Casablanca",
+  "updatedAtEpochMillis": 1797784800000,
+  "matches": [
+    {
+      "id": "botola-rca-wac-20261220",
+      "leagueKey": "botola_pro",
+      "homeTeamAr": "الرجاء الرياضي",
+      "homeTeamEn": "Raja CA",
+      "awayTeamAr": "الوداد الرياضي",
+      "awayTeamEn": "Wydad AC",
+      "homeScore": 1,
+      "awayScore": 1,
+      "kickoffTime": "16:00",
+      "date": "2026-12-20",
+      "status": "LIVE",
+      "minute": "67'"
+    },
+    {
+      "id": "botola-far-mas-20261220",
+      "leagueKey": "botola_pro",
+      "homeTeamAr": "الجيش الملكي",
+      "homeTeamEn": "AS FAR",
+      "awayTeamAr": "المغرب الفاسي",
+      "awayTeamEn": "MAS Fes",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "20:00",
+      "date": "2026-12-20",
+      "status": "UPCOMING"
+    },
+    {
+      "id": "caf-ahl-est-20261220",
+      "leagueKey": "caf_champions_league",
+      "homeTeamAr": "الأهلي",
+      "homeTeamEn": "Al Ahly",
+      "awayTeamAr": "الترجي التونسي",
+      "awayTeamEn": "Esperance",
+      "homeScore": 1,
+      "awayScore": 0,
+      "kickoffTime": "17:00",
+      "date": "2026-12-20",
+      "status": "LIVE",
+      "minute": "52'"
+    },
+    {
+      "id": "ucl-rma-mci-20261220",
+      "leagueKey": "uefa_champions_league",
+      "homeTeamAr": "ريال مدريد",
+      "homeTeamEn": "Real Madrid",
+      "awayTeamAr": "مانشستر سيتي",
+      "awayTeamEn": "Manchester City",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "21:00",
+      "date": "2026-12-20",
+      "status": "UPCOMING"
+    },
+    {
+      "id": "epl-ars-liv-20261220",
+      "leagueKey": "premier_league",
+      "homeTeamAr": "أرسنال",
+      "homeTeamEn": "Arsenal",
+      "awayTeamAr": "ليفربول",
+      "awayTeamEn": "Liverpool",
+      "homeScore": 2,
+      "awayScore": 2,
+      "kickoffTime": "16:30",
+      "date": "2026-12-20",
+      "status": "LIVE",
+      "minute": "78'"
+    }
+  ]
+}
