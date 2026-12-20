@@ -2,6 +2,13 @@ name: Build OELive TV Release APK
 
 on:
   push:
+    branches:
+      - "main"
+    paths-ignore:
+      - "README.md"
+      - "*.md"
+      - "docs/**"
+      - "fixtures.json"
     tags:
       - "v*"
   workflow_dispatch:
@@ -11,9 +18,6 @@ on:
         required: false
         default: ""
 
-permissions:
-  contents: write
-
 concurrency:
   group: build-oelive-apk-${{ github.ref }}
   cancel-in-progress: false
@@ -21,6 +25,8 @@ concurrency:
 jobs:
   build-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -57,20 +63,20 @@ jobs:
             echo "key_alias=${KEY_ALIAS}" >> "$GITHUB_OUTPUT"
             echo "Signing configured using GitHub Secrets (alias: ${KEY_ALIAS})."
           else
-            echo "::warning::One or more signing secrets are missing (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Building an ephemeral test-signed Artifact only; GitHub Release publishing will be skipped until all 4 secrets are configured."
+            echo "::warning::One or more signing secrets are missing (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Building an ephemeral CI-signed fallback APK Artifact; GitHub Release publishing will be skipped until all 4 secrets are configured."
             keytool -genkeypair -noprompt \
               -keystore "${GITHUB_WORKSPACE}/my-upload-key.jks" \
               -alias upload \
               -keyalg RSA -keysize 2048 -validity 365 \
               -storepass "ephemeral_ci_pass" \
               -keypass "ephemeral_ci_pass" \
-              -dname "CN=OELive CI Unsigned Preview,O=OELive,C=MA"
+              -dname "CN=OELive CI Fallback,O=OELive,C=MA"
             echo "is_signed_release=false" >> "$GITHUB_OUTPUT"
             echo "keystore_path=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_OUTPUT"
             echo "key_alias=upload" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Build release APK (R8 enabled)
+      - name: Build release APK
         env:
           KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
           STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD != '' && secrets.KEYSTORE_PASSWORD || 'ephemeral_ci_pass' }}
@@ -83,27 +89,27 @@ jobs:
             -Pandroid.injected.signing.key.alias="${KEY_ALIAS}" \
             -Pandroid.injected.signing.key.password="${KEY_PASSWORD}"
 
-      - name: Package OELive-TV-release.apk artifact
+      - name: Copy APK to OELive-TV-release.apk
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/OELive-TV-release.apk
           sha256sum dist/OELive-TV-release.apk > dist/OELive-TV-release.apk.sha256
           if [ "${{ steps.signing.outputs.is_signed_release }}" != "true" ]; then
             cat > dist/SIGNING_NOTICE.txt <<'EOF'
-          WARNING: One or more GitHub Secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) were not set.
-          This APK was signed with an ephemeral CI key for build verification only.
-          Configure all 4 secrets before distributing or using in-app OTA updates.
+          WARNING: One or more GitHub Secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) were not configured.
+          This APK was built with an ephemeral CI signing key for verification only.
+          Add all 4 secrets before distributing or using OTA updates.
           EOF
           fi
           ls -lh dist/
 
-      - name: Upload APK Artifact
+      - name: Upload OELive-TV-release.apk Artifact
         uses: actions/upload-artifact@v4
         with:
           name: OELive-TV-release
           path: dist/
 
-      - name: Publish GitHub Release
+      - name: Create or update GitHub Release
         if: |
           steps.signing.outputs.is_signed_release == 'true' &&
           (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '')
@@ -116,6 +122,6 @@ jobs:
             dist/OELive-TV-release.apk.sha256
           generate_release_notes: true
 
-      - name: Clean up keystore
+      - name: Clean up temporary keystore
         if: always()
         run: rm -f "${GITHUB_WORKSPACE}/my-upload-key.jks"
