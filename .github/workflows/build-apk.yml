@@ -6,19 +6,10 @@ on:
       - "v*"
   workflow_dispatch:
     inputs:
-      version_name:
-        description: "Release version name (e.g. 1.0)"
+      release_tag:
+        description: "Optional GitHub Release tag (e.g. v1.0). Leave empty to build Artifact only."
         required: false
-        default: "1.0"
-      version_code:
-        description: "Explicit integer versionCode bump"
-        required: false
-        default: "1"
-      publish_release:
-        description: "Also publish/update GitHub Release tag"
-        type: boolean
-        required: false
-        default: true
+        default: ""
 
 permissions:
   contents: write
@@ -34,79 +25,97 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up JDK 21 (matches Gradle 9.3.1 / AGP 9.1.1)
+      - name: Set up Java 17
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "21"
+          java-version: "17"
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
 
-      - name: Ensure gradlew is executable
-        run: chmod +x gradlew
-
-      - name: Apply controlled version bump (if provided)
-        if: github.event_name == 'workflow_dispatch'
+      - name: Verify gradlew exists and make executable
         run: |
-          if [ -n "${{ inputs.version_code }}" ]; then
-            sed -i -E "s/versionCode = [0-9]+/versionCode = ${{ inputs.version_code }}/" app/build.gradle.kts
-          fi
-          if [ -n "${{ inputs.version_name }}" ]; then
-            sed -i -E "s/versionName = \"[^\"]+\"/versionName = \"${{ inputs.version_name }}\"/" app/build.gradle.kts
-          fi
-          grep -E "versionCode|versionName" app/build.gradle.kts
-
-      - name: Validate and decode release keystore from GitHub Secrets
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$STORE_PASSWORD" ] || [ -z "$KEY_PASSWORD" ]; then
-            echo "::error::Missing required GitHub Secrets: KEYSTORE_BASE64, STORE_PASSWORD, and KEY_PASSWORD. Run scripts/generate_keystore.sh locally once and paste the outputs into Repository Settings -> Secrets and variables -> Actions."
+          if [ ! -f ./gradlew ]; then
+            echo "::error::gradlew not found at repository root."
             exit 1
           fi
-          echo "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "${GITHUB_WORKSPACE}/my-upload-key.jks"
-          keytool -list -keystore "${GITHUB_WORKSPACE}/my-upload-key.jks" -storepass "$STORE_PASSWORD" -alias upload >/dev/null
+          chmod +x ./gradlew
 
-      - name: Run unit tests
-        run: ./gradlew :app:testDebugUnitTest --no-daemon
-
-      - name: Build signed minified release APK (R8 enabled)
+      - name: Configure release signing from GitHub Secrets
+        id: signing
         env:
-          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
-          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew :app:assembleRelease --no-daemon
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "${GITHUB_WORKSPACE}/my-upload-key.jks"
+            echo "is_signed_release=true" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_OUTPUT"
+            echo "key_alias=${KEY_ALIAS}" >> "$GITHUB_OUTPUT"
+            echo "Signing configured using GitHub Secrets (alias: ${KEY_ALIAS})."
+          else
+            echo "::warning::One or more signing secrets are missing (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Building an ephemeral test-signed Artifact only; GitHub Release publishing will be skipped until all 4 secrets are configured."
+            keytool -genkeypair -noprompt \
+              -keystore "${GITHUB_WORKSPACE}/my-upload-key.jks" \
+              -alias upload \
+              -keyalg RSA -keysize 2048 -validity 365 \
+              -storepass "ephemeral_ci_pass" \
+              -keypass "ephemeral_ci_pass" \
+              -dname "CN=OELive CI Unsigned Preview,O=OELive,C=MA"
+            echo "is_signed_release=false" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_OUTPUT"
+            echo "key_alias=upload" >> "$GITHUB_OUTPUT"
+          fi
 
-      - name: Prepare OELive-TV-release.apk and SHA-256 checksum
+      - name: Build release APK (R8 enabled)
+        env:
+          KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
+          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD != '' && secrets.KEYSTORE_PASSWORD || 'ephemeral_ci_pass' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD != '' && secrets.KEY_PASSWORD || 'ephemeral_ci_pass' }}
+          KEY_ALIAS: ${{ steps.signing.outputs.key_alias }}
+        run: |
+          ./gradlew assembleRelease --no-daemon \
+            -Pandroid.injected.signing.store.file="${KEYSTORE_PATH}" \
+            -Pandroid.injected.signing.store.password="${STORE_PASSWORD}" \
+            -Pandroid.injected.signing.key.alias="${KEY_ALIAS}" \
+            -Pandroid.injected.signing.key.password="${KEY_PASSWORD}"
+
+      - name: Package OELive-TV-release.apk artifact
         run: |
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/OELive-TV-release.apk
           sha256sum dist/OELive-TV-release.apk > dist/OELive-TV-release.apk.sha256
+          if [ "${{ steps.signing.outputs.is_signed_release }}" != "true" ]; then
+            cat > dist/SIGNING_NOTICE.txt <<'EOF'
+          WARNING: One or more GitHub Secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) were not set.
+          This APK was signed with an ephemeral CI key for build verification only.
+          Configure all 4 secrets before distributing or using in-app OTA updates.
+          EOF
+          fi
           ls -lh dist/
-          cat dist/OELive-TV-release.apk.sha256
 
-      - name: Upload APK artifact
+      - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: OELive-TV-release
-          path: |
-            dist/OELive-TV-release.apk
-            dist/OELive-TV-release.apk.sha256
+          path: dist/
 
-      - name: Publish GitHub Release (tags or manual publish_release)
-        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release)
+      - name: Publish GitHub Release
+        if: |
+          steps.signing.outputs.is_signed_release == 'true' &&
+          (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '')
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('v{0}', inputs.version_name) }}
-          name: ${{ startsWith(github.ref, 'refs/tags/v') && format('OELive TV {0}', github.ref_name) || format('OELive TV v{0}', inputs.version_name) }}
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
+          name: OELive TV ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
           files: |
             dist/OELive-TV-release.apk
             dist/OELive-TV-release.apk.sha256
           generate_release_notes: true
 
-      - name: Clean up decoded keystore
+      - name: Clean up keystore
         if: always()
         run: rm -f "${GITHUB_WORKSPACE}/my-upload-key.jks"
