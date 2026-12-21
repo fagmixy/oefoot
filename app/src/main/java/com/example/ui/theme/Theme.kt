@@ -9,9 +9,13 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
 import com.example.data.model.FontColorPreset
 import com.example.data.model.FontScalePreset
+import kotlin.math.max
+import kotlin.math.min
 
 @Immutable
 data class OELiveSemanticColors(
@@ -48,26 +52,68 @@ private val DefaultDarkSemanticColors = OELiveSemanticColors(
 
 val LocalOELiveColors = staticCompositionLocalOf { DefaultDarkSemanticColors }
 
+private fun contrastRatio(foreground: Color, background: Color): Float {
+  val l1 = max(foreground.luminance(), background.luminance()) + 0.05f
+  val l2 = min(foreground.luminance(), background.luminance()) + 0.05f
+  return l1 / l2
+}
+
+private fun ensureReadableContrast(
+  candidate: Color,
+  background: Color,
+  surface: Color,
+  fallback: Color,
+  minRatio: Float = 4.2f,
+): Color {
+  val bgRatio = contrastRatio(candidate, background)
+  val surfaceRatio = contrastRatio(candidate, surface)
+  return if (bgRatio >= minRatio && surfaceRatio >= minRatio) candidate else fallback
+}
+
 @Composable
 fun OELiveTheme(
   darkTheme: Boolean = true,
   fontScalePreset: FontScalePreset = FontScalePreset.MEDIUM,
   fontColorPreset: FontColorPreset = FontColorPreset.WHITE,
   borderColorPreset: BorderColorPreset = BorderColorPreset.LIGHT_RED,
+  backgroundColorPreset: BackgroundColorPreset = if (darkTheme) BackgroundColorPreset.DEEP_BLACK else BackgroundColorPreset.CLEAN_LIGHT,
   content: @Composable () -> Unit,
 ) {
-  val resolvedTextColor = remember(darkTheme, fontColorPreset) {
-    Color(if (darkTheme) fontColorPreset.colorHex else fontColorPreset.lightModeHex)
+  val effectiveIsDark = !backgroundColorPreset.isLightBackground
+  val bgColor = remember(backgroundColorPreset) { Color(backgroundColorPreset.backgroundHex) }
+  val surfaceColor = remember(backgroundColorPreset) { Color(backgroundColorPreset.surfaceHex) }
+  val surfaceVariantColor = remember(backgroundColorPreset) { Color(backgroundColorPreset.surfaceVariantHex) }
+  val surfaceElevatedColor = remember(backgroundColorPreset) { Color(backgroundColorPreset.surfaceElevatedHex) }
+  val borderColor = remember(backgroundColorPreset) { Color(backgroundColorPreset.borderHex) }
+  val kickoffPillColor = remember(backgroundColorPreset) { Color(backgroundColorPreset.kickoffPillHex) }
+
+  val resolvedTextColor = remember(effectiveIsDark, fontColorPreset, bgColor, surfaceColor) {
+    val candidate = Color(if (effectiveIsDark) fontColorPreset.colorHex else fontColorPreset.lightModeHex)
+    val fallback = if (effectiveIsDark) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+    ensureReadableContrast(candidate, bgColor, surfaceColor, fallback)
   }
-  val resolvedFocusRing = remember(darkTheme, borderColorPreset) {
-    Color(if (darkTheme) borderColorPreset.colorHex else borderColorPreset.lightModeHex)
+  val resolvedFocusRing = remember(effectiveIsDark, borderColorPreset, bgColor, surfaceColor) {
+    val candidate = Color(if (effectiveIsDark) borderColorPreset.colorHex else borderColorPreset.lightModeHex)
+    val fallback = if (effectiveIsDark) Color(0xFFFF6B7A) else Color(0xFFB91C1C)
+    ensureReadableContrast(candidate, bgColor, surfaceColor, fallback, minRatio = 3.0f)
+  }
+  val resolvedKickoffText = remember(kickoffPillColor, resolvedTextColor) {
+    if (contrastRatio(Color.White, kickoffPillColor) >= 4.5f) Color.White else Color(0xFF0F172A)
   }
   val typography = remember(fontScalePreset) {
     scaledOELiveTypography(fontScalePreset.scale)
   }
 
-  val colorScheme = remember(darkTheme, resolvedTextColor, resolvedFocusRing) {
-    if (darkTheme) {
+  val colorScheme = remember(
+    effectiveIsDark,
+    bgColor,
+    surfaceColor,
+    surfaceVariantColor,
+    borderColor,
+    resolvedTextColor,
+    resolvedFocusRing,
+  ) {
+    if (effectiveIsDark) {
       darkColorScheme(
         primary = resolvedFocusRing,
         onPrimary = Color.White,
@@ -75,13 +121,13 @@ fun OELiveTheme(
         onPrimaryContainer = BroadcastCrimsonOnContainer,
         secondary = BroadcastCrimsonBright,
         onSecondary = Color.White,
-        background = ObsidianBackground,
+        background = bgColor,
         onBackground = resolvedTextColor,
-        surface = SlateSurface,
+        surface = surfaceColor,
         onSurface = resolvedTextColor,
-        surfaceVariant = SlateSurfaceVariant,
-        onSurfaceVariant = resolvedTextColor.copy(alpha = 0.72f),
-        outline = DarkOutline,
+        surfaceVariant = surfaceVariantColor,
+        onSurfaceVariant = resolvedTextColor.copy(alpha = 0.78f),
+        outline = borderColor,
         error = LivePulseRed,
         onError = Color.White,
       )
@@ -93,30 +139,39 @@ fun OELiveTheme(
         onPrimaryContainer = DeepCrimsonOnContainer,
         secondary = BroadcastCrimson,
         onSecondary = Color.White,
-        background = DaylightBackground,
+        background = bgColor,
         onBackground = resolvedTextColor,
-        surface = DaylightSurface,
+        surface = surfaceColor,
         onSurface = resolvedTextColor,
-        surfaceVariant = DaylightSurfaceVariant,
-        onSurfaceVariant = resolvedTextColor.copy(alpha = 0.72f),
-        outline = LightOutline,
+        surfaceVariant = surfaceVariantColor,
+        onSurfaceVariant = resolvedTextColor.copy(alpha = 0.78f),
+        outline = borderColor,
         error = DeepCrimson,
         onError = Color.White,
       )
     }
   }
 
-  val semanticColors = remember(darkTheme, fontScalePreset, resolvedTextColor, resolvedFocusRing) {
-    if (darkTheme) {
+  val semanticColors = remember(
+    effectiveIsDark,
+    fontScalePreset,
+    resolvedTextColor,
+    resolvedFocusRing,
+    borderColor,
+    surfaceElevatedColor,
+    kickoffPillColor,
+    resolvedKickoffText,
+  ) {
+    if (effectiveIsDark) {
       OELiveSemanticColors(
         livePulse = LivePulseRed,
         liveSurface = LivePulseRedDarkSurface,
         focusRing = resolvedFocusRing,
-        cardBorder = DarkOutline,
-        surfaceElevated = SlateSurfaceElevated,
+        cardBorder = borderColor,
+        surfaceElevated = surfaceElevatedColor,
         favoriteGold = FavoriteGold,
-        kickoffPillBg = KickoffPillDark,
-        kickoffText = resolvedTextColor,
+        kickoffPillBg = kickoffPillColor,
+        kickoffText = resolvedKickoffText,
         heroScrimStart = Color(0xF00A0B0E),
         heroScrimEnd = Color(0x880A0B0E),
         fontScale = fontScalePreset.scale,
@@ -128,11 +183,11 @@ fun OELiveTheme(
         livePulse = DeepCrimson,
         liveSurface = LivePulseRedLightSurface,
         focusRing = resolvedFocusRing,
-        cardBorder = LightOutline,
-        surfaceElevated = DaylightSurfaceElevated,
+        cardBorder = borderColor,
+        surfaceElevated = surfaceElevatedColor,
         favoriteGold = FavoriteGoldLight,
-        kickoffPillBg = KickoffPillLight,
-        kickoffText = Color.White,
+        kickoffPillBg = kickoffPillColor,
+        kickoffText = resolvedKickoffText,
         heroScrimStart = Color(0xF00A0B0E),
         heroScrimEnd = Color(0x880A0B0E),
         fontScale = fontScalePreset.scale,

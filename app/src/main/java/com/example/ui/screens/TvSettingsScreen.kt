@@ -60,11 +60,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.BuildConfig
 import com.example.data.model.AppLanguage
+import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
 import com.example.data.model.DataSourceConfig
 import com.example.data.model.FontColorPreset
 import com.example.data.model.FontScalePreset
 import com.example.data.model.TvTimezoneOption
+import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
 import com.example.ui.TvUiState
 import com.example.ui.components.TvActionButton
@@ -95,6 +97,8 @@ fun TvSettingsScreen(
   onSetFontScale: (FontScalePreset) -> Unit,
   onSetFontColor: (FontColorPreset) -> Unit,
   onSetBorderColor: (BorderColorPreset) -> Unit,
+  onSetBackgroundColor: (BackgroundColorPreset) -> Unit,
+  onSetLayoutMode: (UiLayoutMode) -> Unit,
   onMoveSourceUp: (String) -> Unit,
   onMoveSourceDown: (String) -> Unit,
   onToggleSourceEnabled: (String) -> Unit,
@@ -145,6 +149,7 @@ fun TvSettingsScreen(
               onSetDarkMode = onSetDarkMode,
               onSetUse24Hour = onSetUse24Hour,
               onSetTimezone = onSetTimezone,
+              onSetLayoutMode = onSetLayoutMode,
               modifier = Modifier.weight(1f),
             )
             UpdatesCard(
@@ -166,6 +171,7 @@ fun TvSettingsScreen(
               onSetDarkMode = onSetDarkMode,
               onSetUse24Hour = onSetUse24Hour,
               onSetTimezone = onSetTimezone,
+              onSetLayoutMode = onSetLayoutMode,
               modifier = Modifier.fillMaxWidth(),
             )
             UpdatesCard(
@@ -189,6 +195,7 @@ fun TvSettingsScreen(
         onSetFontScale = onSetFontScale,
         onSetFontColor = onSetFontColor,
         onSetBorderColor = onSetBorderColor,
+        onSetBackgroundColor = onSetBackgroundColor,
         modifier = Modifier.fillMaxWidth(),
       )
     }
@@ -288,6 +295,7 @@ private fun PreferencesCard(
   onSetDarkMode: (Boolean) -> Unit,
   onSetUse24Hour: (Boolean) -> Unit,
   onSetTimezone: (TvTimezoneOption) -> Unit,
+  onSetLayoutMode: (UiLayoutMode) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val semantic = OELiveThemeTokens.colors
@@ -381,6 +389,27 @@ private fun PreferencesCard(
           }
         }
       }
+
+      Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(
+          text = strings.settingsLayoutMode,
+          style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+          color = semantic.primaryTextColor,
+        )
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          UiLayoutMode.entries.forEach { mode ->
+            TvFilterPill(
+              label = mode.displayLabel(state.settings.language),
+              selected = state.settings.layoutMode == mode,
+              onClick = { onSetLayoutMode(mode) },
+              modifier = Modifier.testTag("settings_layout_${mode.code}"),
+            )
+          }
+        }
+      }
     }
   }
 }
@@ -393,6 +422,7 @@ private fun DisplayAndFocusCard(
   onSetFontScale: (FontScalePreset) -> Unit,
   onSetFontColor: (FontColorPreset) -> Unit,
   onSetBorderColor: (BorderColorPreset) -> Unit,
+  onSetBackgroundColor: (BackgroundColorPreset) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val semantic = OELiveThemeTokens.colors
@@ -406,6 +436,29 @@ private fun DisplayAndFocusCard(
         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
         color = semantic.primaryTextColor,
       )
+
+      // (a) Background Color (10 TV & light presets)
+      Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+          text = strings.settingsBackgroundColor,
+          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+          color = semantic.primaryTextColor,
+        )
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          BackgroundColorPreset.entries.forEach { preset ->
+            ColorSwatchChip(
+              label = preset.displayLabel(lang),
+              swatchColor = Color(preset.backgroundHex),
+              selected = state.settings.backgroundColorPreset == preset,
+              onClick = { onSetBackgroundColor(preset) },
+              modifier = Modifier.testTag("settings_bg_color_${preset.code}"),
+            )
+          }
+        }
+      }
 
       // (a) Font Size
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

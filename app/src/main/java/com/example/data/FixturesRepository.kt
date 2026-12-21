@@ -6,6 +6,7 @@ import com.example.data.local.FixtureEntity
 import com.example.data.local.SettingsStore
 import com.example.data.local.StandingsEntity
 import com.example.data.model.AppLanguage
+import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
 import com.example.data.model.FeedSource
 import com.example.data.model.FixtureSourceSnapshotDto
@@ -16,6 +17,7 @@ import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
 import com.example.data.model.TvSettings
 import com.example.data.model.TvTimezoneOption
+import com.example.data.model.UiLayoutMode
 import com.example.data.remote.FixturesProvider
 import com.example.data.time.CasablancaTime
 import com.squareup.moshi.Moshi
@@ -134,6 +136,8 @@ class FixturesRepository(
   suspend fun setFontScale(preset: FontScalePreset) = settingsStore.setFontScale(preset)
   suspend fun setFontColor(preset: FontColorPreset) = settingsStore.setFontColor(preset)
   suspend fun setBorderColor(preset: BorderColorPreset) = settingsStore.setBorderColor(preset)
+  suspend fun setBackgroundColor(preset: BackgroundColorPreset) = settingsStore.setBackgroundColor(preset)
+  suspend fun setLayoutMode(mode: UiLayoutMode) = settingsStore.setLayoutMode(mode)
   suspend fun moveSource(sourceId: String, delta: Int) = settingsStore.moveSource(sourceId, delta)
   suspend fun toggleSourceEnabled(sourceId: String) = settingsStore.toggleSourceEnabled(sourceId)
   suspend fun toggleFavorite(matchId: String) = settingsStore.toggleFavorite(matchId)

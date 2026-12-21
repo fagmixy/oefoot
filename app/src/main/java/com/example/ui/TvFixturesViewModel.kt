@@ -7,6 +7,7 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.FixturesRepository
 import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
+import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
 import com.example.data.model.DayBucket
 import com.example.data.model.FeedSource
@@ -20,6 +21,7 @@ import com.example.data.model.MatchStatus
 import com.example.data.model.MatchesFilter
 import com.example.data.model.TvSettings
 import com.example.data.model.TvTimezoneOption
+import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
 import com.example.data.time.CasablancaTime
 import com.example.data.update.OELiveUpdater
@@ -313,6 +315,14 @@ class TvFixturesViewModel(
 
   fun setBorderColor(preset: BorderColorPreset) {
     viewModelScope.launch { repository.setBorderColor(preset) }
+  }
+
+  fun setBackgroundColor(preset: BackgroundColorPreset) {
+    viewModelScope.launch { repository.setBackgroundColor(preset) }
+  }
+
+  fun setLayoutMode(mode: UiLayoutMode) {
+    viewModelScope.launch { repository.setLayoutMode(mode) }
   }
 
   fun moveSourceUp(sourceId: String) {

@@ -18,12 +18,29 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.Favorite
+import androidx.compose.material.icons.rounded.FormatListNumbered
+import androidx.compose.material.icons.rounded.Home
+import androidx.compose.material.icons.rounded.LiveTv
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,33 +48,46 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.FixturesRepository
 import com.example.data.local.FixturesDatabase
 import com.example.data.local.SettingsStore
 import com.example.data.model.AppLanguage
+import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
 import com.example.data.remote.FixturesProvider
 import com.example.data.update.OELiveUpdater
 import com.example.ui.TvDestination
 import com.example.ui.TvFixturesViewModel
 import com.example.ui.components.ExitConfirmationDialog
+import com.example.ui.components.OELiveBrandMark
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvTopNavBar
+import com.example.ui.components.tvSingleClick
 import com.example.ui.screens.TvLeaguesScreen
 import com.example.ui.screens.TvMatchesScreen
 import com.example.ui.screens.TvSettingsScreen
 import com.example.ui.screens.TvStandingsScreen
+import com.example.ui.strings.AppStrings
 import com.example.ui.strings.stringsFor
 import com.example.ui.theme.OELiveTheme
 import com.example.ui.theme.OELiveThemeTokens
@@ -103,6 +133,7 @@ private fun OELiveApp(
   } else {
     LayoutDirection.Ltr
   }
+  val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
 
   // Intercept Back globally: closes Exit dialog -> League detail -> Home -> opens Exit confirmation
   BackHandler(enabled = true) {
@@ -115,6 +146,7 @@ private fun OELiveApp(
       fontScalePreset = state.settings.fontScalePreset,
       fontColorPreset = state.settings.fontColorPreset,
       borderColorPreset = state.settings.borderColorPreset,
+      backgroundColorPreset = state.settings.backgroundColorPreset,
     ) {
       Box(
         modifier = Modifier
@@ -123,223 +155,257 @@ private fun OELiveApp(
           .windowInsetsPadding(WindowInsets.safeDrawing),
       ) {
         Column(
-          modifier = Modifier
-            .fillMaxSize()
-            .padding(horizontal = 20.dp, vertical = 10.dp),
-          verticalArrangement = Arrangement.spacedBy(10.dp),
+          modifier = Modifier.fillMaxSize(),
         ) {
-          TvTopNavBar(
-            activeTab = state.activeTab,
-            isDarkMode = state.settings.isDarkMode,
-            liveCountNow = state.liveCountNow,
-            favoriteCount = state.favoriteCount,
-            isRefreshing = state.isRefreshing,
-            strings = strings,
-            onSelectTab = viewModel::selectTab,
-            onToggleTheme = viewModel::toggleTheme,
-            onOpenFavorites = viewModel::openFavoritesView,
-            onRefresh = { viewModel.refreshFixtures(silent = false) },
-          )
-
-          // Non-blocking top auto-update banner (detected automatically on launch)
-          val updateState = state.updateState
-          val showUpdateBanner = !state.updateBannerDismissed &&
-            (updateState is UpdateState.UpdateAvailable ||
-              updateState is UpdateState.Downloading ||
-              updateState is UpdateState.ReadyToInstall)
-
-          AnimatedVisibility(
-            visible = showUpdateBanner,
-            enter = fadeIn(),
-            exit = fadeOut(),
+          Column(
+            modifier = Modifier
+              .fillMaxWidth()
+              .weight(1f)
+              .padding(
+                horizontal = if (isPhoneLayout) 12.dp else 20.dp,
+                vertical = if (isPhoneLayout) 6.dp else 10.dp,
+              ),
+            verticalArrangement = Arrangement.spacedBy(if (isPhoneLayout) 8.dp else 10.dp),
           ) {
-            Surface(
-              modifier = Modifier
-                .fillMaxWidth()
-                .testTag("auto_update_banner"),
-              shape = RoundedCornerShape(12.dp),
-              color = MaterialTheme.colorScheme.primaryContainer,
-              border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
-            ) {
-              Column(
-                modifier = Modifier
-                  .fillMaxWidth()
-                  .padding(horizontal = 14.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp),
-              ) {
-                Row(
-                  modifier = Modifier.fillMaxWidth(),
-                  horizontalArrangement = Arrangement.SpaceBetween,
-                  verticalAlignment = Alignment.CenterVertically,
-                ) {
-                  val bannerText = when (updateState) {
-                    is UpdateState.UpdateAvailable -> strings.settingsUpdateBannerText(updateState.latestVersion)
-                    is UpdateState.Downloading -> strings.settingsDownloadingPercent(updateState.progressPercent)
-                    is UpdateState.ReadyToInstall -> strings.settingsVerifiedApk(
-                      updateState.archiveVersionName,
-                      updateState.archiveVersionCode,
-                    )
-                    else -> ""
-                  }
-                  Text(
-                    text = bannerText,
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                  )
-                  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    when (updateState) {
-                      is UpdateState.UpdateAvailable -> {
-                        if (!updateState.apkDownloadUrl.isNullOrBlank()) {
-                          TvActionButton(
-                            label = strings.settingsUpdateNowAction,
-                            icon = Icons.Outlined.CloudDownload,
-                            isPrimary = true,
-                            onClick = { viewModel.downloadAndInstallUpdate(context, updateState) },
-                            modifier = Modifier.testTag("update_banner_action_button"),
-                          )
-                        }
-                      }
-                      is UpdateState.ReadyToInstall -> {
-                        TvActionButton(
-                          label = strings.settingsInstallNow,
-                          isPrimary = true,
-                          onClick = {
-                            viewModel.installReadyApk(context, updateState.apkPath, updateState.latestVersion)
-                          },
-                          modifier = Modifier.testTag("update_banner_install_button"),
-                        )
-                      }
-                      else -> Unit
-                    }
-                    TvActionButton(
-                      label = strings.dismiss,
-                      onClick = viewModel::dismissUpdateBanner,
-                      modifier = Modifier.testTag("update_banner_dismiss_button"),
-                    )
-                  }
-                }
-                if (updateState is UpdateState.Downloading) {
-                  LinearProgressIndicator(
-                    progress = { (updateState.progressPercent / 100f).coerceIn(0f, 1f) },
-                    modifier = Modifier.fillMaxWidth(),
-                    color = MaterialTheme.colorScheme.primary,
-                  )
-                }
-              }
+            if (isPhoneLayout) {
+              PhoneTopHeader(
+                isDarkMode = state.settings.isDarkMode,
+                liveCountNow = state.liveCountNow,
+                favoriteCount = state.favoriteCount,
+                isRefreshing = state.isRefreshing,
+                strings = strings,
+                onToggleTheme = viewModel::toggleTheme,
+                onOpenFavorites = viewModel::openFavoritesView,
+                onRefresh = { viewModel.refreshFixtures(silent = false) },
+              )
+            } else {
+              TvTopNavBar(
+                activeTab = state.activeTab,
+                isDarkMode = state.settings.isDarkMode,
+                liveCountNow = state.liveCountNow,
+                favoriteCount = state.favoriteCount,
+                isRefreshing = state.isRefreshing,
+                strings = strings,
+                onSelectTab = viewModel::selectTab,
+                onToggleTheme = viewModel::toggleTheme,
+                onOpenFavorites = viewModel::openFavoritesView,
+                onRefresh = { viewModel.refreshFixtures(silent = false) },
+              )
             }
-          }
 
-          AnimatedVisibility(
-            visible = state.bannerMessage != null,
-            enter = fadeIn(),
-            exit = fadeOut(),
-          ) {
-            state.bannerMessage?.let { msg ->
+            // Non-blocking top auto-update banner (detected automatically on launch)
+            val updateState = state.updateState
+            val showUpdateBanner = !state.updateBannerDismissed &&
+              (updateState is UpdateState.UpdateAvailable ||
+                updateState is UpdateState.Downloading ||
+                updateState is UpdateState.ReadyToInstall)
+
+            AnimatedVisibility(
+              visible = showUpdateBanner,
+              enter = fadeIn(),
+              exit = fadeOut(),
+            ) {
               Surface(
                 modifier = Modifier
                   .fillMaxWidth()
-                  .testTag("status_banner"),
-                shape = RoundedCornerShape(10.dp),
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder),
+                  .testTag("auto_update_banner"),
+                shape = RoundedCornerShape(12.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
               ) {
-                Row(
+                Column(
                   modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 14.dp, vertical = 6.dp),
-                  horizontalArrangement = Arrangement.SpaceBetween,
-                  verticalAlignment = Alignment.CenterVertically,
+                    .padding(horizontal = 14.dp, vertical = 8.dp),
+                  verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                  Text(
-                    text = msg,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface,
-                  )
-                  TvActionButton(
-                    label = strings.dismiss,
-                    onClick = viewModel::dismissBanner,
-                    modifier = Modifier.testTag("dismiss_banner_button"),
-                  )
+                  Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    val bannerText = when (updateState) {
+                      is UpdateState.UpdateAvailable -> strings.settingsUpdateBannerText(updateState.latestVersion)
+                      is UpdateState.Downloading -> strings.settingsDownloadingPercent(updateState.progressPercent)
+                      is UpdateState.ReadyToInstall -> strings.settingsVerifiedApk(
+                        updateState.archiveVersionName,
+                        updateState.archiveVersionCode,
+                      )
+                      else -> ""
+                    }
+                    Text(
+                      text = bannerText,
+                      style = MaterialTheme.typography.labelLarge,
+                      fontWeight = FontWeight.Bold,
+                      color = MaterialTheme.colorScheme.onPrimaryContainer,
+                      modifier = Modifier.weight(1f),
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                      when (updateState) {
+                        is UpdateState.UpdateAvailable -> {
+                          if (!updateState.apkDownloadUrl.isNullOrBlank()) {
+                            TvActionButton(
+                              label = strings.settingsUpdateNowAction,
+                              icon = Icons.Outlined.CloudDownload,
+                              isPrimary = true,
+                              onClick = { viewModel.downloadAndInstallUpdate(context, updateState) },
+                              modifier = Modifier.testTag("update_banner_action_button"),
+                            )
+                          }
+                        }
+                        is UpdateState.ReadyToInstall -> {
+                          TvActionButton(
+                            label = strings.settingsInstallNow,
+                            isPrimary = true,
+                            onClick = {
+                              viewModel.installReadyApk(context, updateState.apkPath, updateState.latestVersion)
+                            },
+                            modifier = Modifier.testTag("update_banner_install_button"),
+                          )
+                        }
+                        else -> Unit
+                      }
+                      TvActionButton(
+                        label = strings.dismiss,
+                        onClick = viewModel::dismissUpdateBanner,
+                        modifier = Modifier.testTag("update_banner_dismiss_button"),
+                      )
+                    }
+                  }
+                  if (updateState is UpdateState.Downloading) {
+                    LinearProgressIndicator(
+                      progress = { (updateState.progressPercent / 100f).coerceIn(0f, 1f) },
+                      modifier = Modifier.fillMaxWidth(),
+                      color = MaterialTheme.colorScheme.primary,
+                    )
+                  }
                 }
+              }
+            }
+
+            AnimatedVisibility(
+              visible = state.bannerMessage != null,
+              enter = fadeIn(),
+              exit = fadeOut(),
+            ) {
+              state.bannerMessage?.let { msg ->
+                Surface(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("status_banner"),
+                  shape = RoundedCornerShape(10.dp),
+                  color = MaterialTheme.colorScheme.surfaceVariant,
+                  border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder),
+                ) {
+                  Row(
+                    modifier = Modifier
+                      .fillMaxWidth()
+                      .padding(horizontal = 14.dp, vertical = 6.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                    Text(
+                      text = msg,
+                      style = MaterialTheme.typography.bodyMedium,
+                      color = MaterialTheme.colorScheme.onSurface,
+                      modifier = Modifier.weight(1f),
+                    )
+                    TvActionButton(
+                      label = strings.dismiss,
+                      onClick = viewModel::dismissBanner,
+                      modifier = Modifier.testTag("dismiss_banner_button"),
+                    )
+                  }
+                }
+              }
+            }
+
+            Crossfade(
+              targetState = state.activeTab,
+              modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+              label = "tv_tab_transition",
+            ) { destination ->
+              when (destination) {
+                TvDestination.HOME -> TvMatchesScreen(
+                  state = state,
+                  isHomeMode = true,
+                  isLiveOnlyMode = false,
+                  strings = strings,
+                  onSelectDay = viewModel::selectDay,
+                  onSetFilter = viewModel::setMatchesFilter,
+                  onToggleFavorite = viewModel::toggleFavorite,
+                  onRefresh = { viewModel.refreshFixtures(silent = false) },
+                  onGoToWeekSchedule = viewModel::openWeekSchedule,
+                )
+                TvDestination.LIVE -> TvMatchesScreen(
+                  state = state,
+                  isHomeMode = false,
+                  isLiveOnlyMode = true,
+                  strings = strings,
+                  onSelectDay = viewModel::selectDay,
+                  onSetFilter = viewModel::setMatchesFilter,
+                  onToggleFavorite = viewModel::toggleFavorite,
+                  onRefresh = { viewModel.refreshFixtures(silent = false) },
+                  onGoToWeekSchedule = viewModel::openWeekSchedule,
+                )
+                TvDestination.MATCHES -> TvMatchesScreen(
+                  state = state,
+                  isHomeMode = false,
+                  isLiveOnlyMode = false,
+                  strings = strings,
+                  onSelectDay = viewModel::selectDay,
+                  onSetFilter = viewModel::setMatchesFilter,
+                  onToggleFavorite = viewModel::toggleFavorite,
+                  onRefresh = { viewModel.refreshFixtures(silent = false) },
+                  onGoToWeekSchedule = viewModel::openWeekSchedule,
+                )
+                TvDestination.LEAGUES -> TvLeaguesScreen(
+                  state = state,
+                  strings = strings,
+                  onSelectLeague = viewModel::openLeague,
+                  onBackToGrid = viewModel::closeLeagueDetail,
+                  onToggleFavorite = viewModel::toggleFavorite,
+                )
+                TvDestination.STANDINGS -> TvStandingsScreen(
+                  state = state,
+                  strings = strings,
+                  onSelectLeague = viewModel::selectStandingsLeague,
+                  onRefresh = { viewModel.refreshFixtures(silent = false) },
+                )
+                TvDestination.SETTINGS -> TvSettingsScreen(
+                  state = state,
+                  strings = strings,
+                  onSetLanguage = viewModel::setLanguage,
+                  onSetDarkMode = viewModel::setDarkMode,
+                  onSetUse24Hour = viewModel::setUse24Hour,
+                  onSetTimezone = viewModel::setTimezone,
+                  onSetFontScale = viewModel::setFontScale,
+                  onSetFontColor = viewModel::setFontColor,
+                  onSetBorderColor = viewModel::setBorderColor,
+                  onSetBackgroundColor = viewModel::setBackgroundColor,
+                  onSetLayoutMode = viewModel::setLayoutMode,
+                  onMoveSourceUp = viewModel::moveSourceUp,
+                  onMoveSourceDown = viewModel::moveSourceDown,
+                  onToggleSourceEnabled = viewModel::toggleSourceEnabled,
+                  onRefresh = { viewModel.refreshFixtures(silent = false) },
+                  onCheckForUpdates = { viewModel.checkForUpdates(silent = false) },
+                  onDownloadUpdate = viewModel::downloadAndInstallUpdate,
+                  onInstallReadyApk = viewModel::installReadyApk,
+                  onOpenInstallPermission = viewModel::openInstallPermissionSettings,
+                )
               }
             }
           }
 
-          Crossfade(
-            targetState = state.activeTab,
-            modifier = Modifier
-              .fillMaxWidth()
-              .weight(1f),
-            label = "tv_tab_transition",
-          ) { destination ->
-            when (destination) {
-              TvDestination.HOME -> TvMatchesScreen(
-                state = state,
-                isHomeMode = true,
-                isLiveOnlyMode = false,
-                strings = strings,
-                onSelectDay = viewModel::selectDay,
-                onSetFilter = viewModel::setMatchesFilter,
-                onToggleFavorite = viewModel::toggleFavorite,
-                onRefresh = { viewModel.refreshFixtures(silent = false) },
-                onGoToWeekSchedule = viewModel::openWeekSchedule,
-              )
-              TvDestination.LIVE -> TvMatchesScreen(
-                state = state,
-                isHomeMode = false,
-                isLiveOnlyMode = true,
-                strings = strings,
-                onSelectDay = viewModel::selectDay,
-                onSetFilter = viewModel::setMatchesFilter,
-                onToggleFavorite = viewModel::toggleFavorite,
-                onRefresh = { viewModel.refreshFixtures(silent = false) },
-                onGoToWeekSchedule = viewModel::openWeekSchedule,
-              )
-              TvDestination.MATCHES -> TvMatchesScreen(
-                state = state,
-                isHomeMode = false,
-                isLiveOnlyMode = false,
-                strings = strings,
-                onSelectDay = viewModel::selectDay,
-                onSetFilter = viewModel::setMatchesFilter,
-                onToggleFavorite = viewModel::toggleFavorite,
-                onRefresh = { viewModel.refreshFixtures(silent = false) },
-                onGoToWeekSchedule = viewModel::openWeekSchedule,
-              )
-              TvDestination.LEAGUES -> TvLeaguesScreen(
-                state = state,
-                strings = strings,
-                onSelectLeague = viewModel::openLeague,
-                onBackToGrid = viewModel::closeLeagueDetail,
-                onToggleFavorite = viewModel::toggleFavorite,
-              )
-              TvDestination.STANDINGS -> TvStandingsScreen(
-                state = state,
-                strings = strings,
-                onSelectLeague = viewModel::selectStandingsLeague,
-                onRefresh = { viewModel.refreshFixtures(silent = false) },
-              )
-              TvDestination.SETTINGS -> TvSettingsScreen(
-                state = state,
-                strings = strings,
-                onSetLanguage = viewModel::setLanguage,
-                onSetDarkMode = viewModel::setDarkMode,
-                onSetUse24Hour = viewModel::setUse24Hour,
-                onSetTimezone = viewModel::setTimezone,
-                onSetFontScale = viewModel::setFontScale,
-                onSetFontColor = viewModel::setFontColor,
-                onSetBorderColor = viewModel::setBorderColor,
-                onMoveSourceUp = viewModel::moveSourceUp,
-                onMoveSourceDown = viewModel::moveSourceDown,
-                onToggleSourceEnabled = viewModel::toggleSourceEnabled,
-                onRefresh = { viewModel.refreshFixtures(silent = false) },
-                onCheckForUpdates = { viewModel.checkForUpdates(silent = false) },
-                onDownloadUpdate = viewModel::downloadAndInstallUpdate,
-                onInstallReadyApk = viewModel::installReadyApk,
-                onOpenInstallPermission = viewModel::openInstallPermissionSettings,
-              )
-            }
+          if (isPhoneLayout) {
+            PhoneBottomNavBar(
+              activeTab = state.activeTab,
+              liveCountNow = state.liveCountNow,
+              strings = strings,
+              onSelectTab = viewModel::selectTab,
+            )
           }
         }
 
@@ -350,6 +416,287 @@ private fun OELiveApp(
             onDismiss = viewModel::dismissExitDialog,
           )
         }
+      }
+    }
+  }
+}
+
+@Composable
+private fun PhoneTopHeader(
+  isDarkMode: Boolean,
+  liveCountNow: Int,
+  favoriteCount: Int,
+  isRefreshing: Boolean,
+  strings: AppStrings,
+  onToggleTheme: () -> Unit,
+  onOpenFavorites: () -> Unit,
+  onRefresh: () -> Unit,
+) {
+  val semantic = OELiveThemeTokens.colors
+  Surface(
+    modifier = Modifier
+      .fillMaxWidth()
+      .testTag("phone_top_header"),
+    shape = RoundedCornerShape(12.dp),
+    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+    border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 10.dp, vertical = 4.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        OELiveBrandMark(modifier = Modifier.testTag("phone_brand_logo"))
+        if (liveCountNow > 0) {
+          Surface(
+            shape = RoundedCornerShape(999.dp),
+            color = semantic.liveSurface,
+            border = BorderStroke(1.dp, semantic.livePulse.copy(alpha = 0.5f)),
+          ) {
+            Text(
+              text = strings.liveNowCount(liveCountNow),
+              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+              color = semantic.livePulse,
+              style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+              maxLines = 1,
+            )
+          }
+        }
+      }
+
+      Row(
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+      ) {
+        CompactHeaderAction(
+          icon = Icons.Rounded.Favorite,
+          contentDescription = strings.filterFavorites,
+          tint = if (favoriteCount > 0) semantic.favoriteGold else semantic.primaryTextColor,
+          onClick = onOpenFavorites,
+          modifier = Modifier.testTag("phone_favorites_button"),
+        )
+        CompactHeaderAction(
+          icon = if (isDarkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+          contentDescription = strings.settingsTheme,
+          tint = semantic.primaryTextColor,
+          onClick = onToggleTheme,
+          modifier = Modifier.testTag("phone_theme_toggle"),
+        )
+        CompactHeaderAction(
+          icon = Icons.Outlined.Refresh,
+          contentDescription = strings.refreshNow,
+          tint = semantic.primaryTextColor,
+          isLoading = isRefreshing,
+          onClick = onRefresh,
+          modifier = Modifier.testTag("phone_refresh_button"),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun CompactHeaderAction(
+  icon: ImageVector,
+  contentDescription: String,
+  tint: Color,
+  isLoading: Boolean = false,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var isFocused by remember { mutableStateOf(false) }
+  val semantic = OELiveThemeTokens.colors
+  Surface(
+    modifier = modifier
+      .size(48.dp)
+      .tvSingleClick(
+        enabled = !isLoading,
+        onFocusedChanged = { isFocused = it },
+        onClick = onClick,
+      )
+      .semantics { this.contentDescription = contentDescription },
+    shape = CircleShape,
+    color = if (isFocused) semantic.surfaceElevated else Color.Transparent,
+    border = if (isFocused) {
+      BorderStroke(2.dp, semantic.focusRing)
+    } else {
+      BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.5f))
+    },
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      if (isLoading) {
+        CircularProgressIndicator(
+          modifier = Modifier.size(18.dp),
+          strokeWidth = 2.dp,
+          color = semantic.focusRing,
+        )
+      } else {
+        Icon(
+          imageVector = icon,
+          contentDescription = contentDescription,
+          tint = if (isFocused) semantic.focusRing else tint,
+          modifier = Modifier.size(20.dp),
+        )
+      }
+    }
+  }
+}
+
+@Composable
+private fun PhoneBottomNavBar(
+  activeTab: TvDestination,
+  liveCountNow: Int,
+  strings: AppStrings,
+  onSelectTab: (TvDestination) -> Unit,
+) {
+  val semantic = OELiveThemeTokens.colors
+  Surface(
+    modifier = Modifier
+      .fillMaxWidth()
+      .testTag("phone_bottom_nav"),
+    color = MaterialTheme.colorScheme.surface.copy(alpha = 0.98f),
+    border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
+  ) {
+    Row(
+      modifier = Modifier
+        .fillMaxWidth()
+        .padding(horizontal = 4.dp, vertical = 4.dp),
+      horizontalArrangement = Arrangement.SpaceEvenly,
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      PhoneBottomNavItem(
+        label = strings.tabHome,
+        icon = Icons.Rounded.Home,
+        selected = activeTab == TvDestination.HOME,
+        onClick = { onSelectTab(TvDestination.HOME) },
+        modifier = Modifier
+          .weight(1f)
+          .testTag("phone_nav_home"),
+      )
+      PhoneBottomNavItem(
+        label = strings.tabLive,
+        icon = Icons.Rounded.LiveTv,
+        selected = activeTab == TvDestination.LIVE,
+        showLiveDot = liveCountNow > 0,
+        onClick = { onSelectTab(TvDestination.LIVE) },
+        modifier = Modifier
+          .weight(1f)
+          .testTag("phone_nav_live"),
+      )
+      PhoneBottomNavItem(
+        label = strings.tabMatches,
+        icon = Icons.Rounded.SportsSoccer,
+        selected = activeTab == TvDestination.MATCHES,
+        onClick = { onSelectTab(TvDestination.MATCHES) },
+        modifier = Modifier
+          .weight(1f)
+          .testTag("phone_nav_matches"),
+      )
+      PhoneBottomNavItem(
+        label = strings.tabLeagues,
+        icon = Icons.Rounded.EmojiEvents,
+        selected = activeTab == TvDestination.LEAGUES,
+        onClick = { onSelectTab(TvDestination.LEAGUES) },
+        modifier = Modifier
+          .weight(1f)
+          .testTag("phone_nav_leagues"),
+      )
+      PhoneBottomNavItem(
+        label = strings.tabStandings,
+        icon = Icons.Rounded.FormatListNumbered,
+        selected = activeTab == TvDestination.STANDINGS,
+        onClick = { onSelectTab(TvDestination.STANDINGS) },
+        modifier = Modifier
+          .weight(1f)
+          .testTag("phone_nav_standings"),
+      )
+      PhoneBottomNavItem(
+        label = strings.tabSettings,
+        icon = Icons.Rounded.Settings,
+        selected = activeTab == TvDestination.SETTINGS,
+        onClick = { onSelectTab(TvDestination.SETTINGS) },
+        modifier = Modifier
+          .weight(1f)
+          .testTag("phone_nav_settings"),
+      )
+    }
+  }
+}
+
+@Composable
+private fun PhoneBottomNavItem(
+  label: String,
+  icon: ImageVector,
+  selected: Boolean,
+  showLiveDot: Boolean = false,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var isFocused by remember { mutableStateOf(false) }
+  val semantic = OELiveThemeTokens.colors
+  val fg = if (selected || isFocused) semantic.primaryTextColor else semantic.primaryTextColor.copy(alpha = 0.68f)
+
+  Surface(
+    modifier = modifier
+      .heightIn(min = 52.dp)
+      .tvSingleClick(
+        onFocusedChanged = { isFocused = it },
+        onClick = onClick,
+      ),
+    shape = RoundedCornerShape(10.dp),
+    color = Color.Transparent,
+    border = if (isFocused) BorderStroke(2.dp, semantic.focusRing) else null,
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Column(
+        modifier = Modifier.padding(horizontal = 2.dp, vertical = 6.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
+        Box {
+          Icon(
+            imageVector = icon,
+            contentDescription = label,
+            tint = if (selected) semantic.focusRing else fg,
+            modifier = Modifier.size(20.dp),
+          )
+          if (showLiveDot) {
+            Box(
+              modifier = Modifier
+                .align(Alignment.TopEnd)
+                .size(7.dp)
+                .clip(CircleShape)
+                .background(semantic.livePulse),
+            )
+          }
+        }
+        Text(
+          text = label,
+          color = fg,
+          style = MaterialTheme.typography.labelSmall.copy(
+            fontSize = (10.5f * semantic.fontScale).coerceAtMost(13f).sp,
+            fontWeight = FontWeight.Bold,
+          ),
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+      }
+      if (selected) {
+        Box(
+          modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(bottom = 2.dp)
+            .width(22.dp)
+            .height(2.5.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(semantic.focusRing),
+        )
       }
     }
   }

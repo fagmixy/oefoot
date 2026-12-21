@@ -105,6 +105,165 @@ enum class BorderColorPreset(
   }
 }
 
+enum class BackgroundColorPreset(
+  val code: String,
+  val backgroundHex: Long,
+  val surfaceHex: Long,
+  val surfaceVariantHex: Long,
+  val surfaceElevatedHex: Long,
+  val borderHex: Long,
+  val kickoffPillHex: Long,
+  val isLightBackground: Boolean,
+  val labelAr: String,
+  val labelEn: String,
+) {
+  DEEP_BLACK(
+    code = "deep_black",
+    backgroundHex = 0xFF0A0B0E,
+    surfaceHex = 0xFF14171F,
+    surfaceVariantHex = 0xFF1C202B,
+    surfaceElevatedHex = 0xFF232836,
+    borderHex = 0xFF2F3647,
+    kickoffPillHex = 0xFF252A36,
+    isLightBackground = false,
+    labelAr = "أسود داكن",
+    labelEn = "Deep Black",
+  ),
+  DARK_GRAY(
+    code = "dark_gray",
+    backgroundHex = 0xFF1E2229,
+    surfaceHex = 0xFF282D36,
+    surfaceVariantHex = 0xFF323844,
+    surfaceElevatedHex = 0xFF3A414F,
+    borderHex = 0xFF4B5466,
+    kickoffPillHex = 0xFF3B4252,
+    isLightBackground = false,
+    labelAr = "رمادي داكن",
+    labelEn = "Dark Gray",
+  ),
+  MIDNIGHT_NAVY(
+    code = "midnight_navy",
+    backgroundHex = 0xFF0B1528,
+    surfaceHex = 0xFF13223D,
+    surfaceVariantHex = 0xFF1B2E52,
+    surfaceElevatedHex = 0xFF223A66,
+    borderHex = 0xFF324D80,
+    kickoffPillHex = 0xFF1D3557,
+    isLightBackground = false,
+    labelAr = "كحلي ليلي",
+    labelEn = "Midnight Navy",
+  ),
+  DARK_RED(
+    code = "dark_red",
+    backgroundHex = 0xFF1E0A0F,
+    surfaceHex = 0xFF2D1118,
+    surfaceVariantHex = 0xFF3B1720,
+    surfaceElevatedHex = 0xFF4A1D29,
+    borderHex = 0xFF662A39,
+    kickoffPillHex = 0xFF4F1D28,
+    isLightBackground = false,
+    labelAr = "أحمر داكن",
+    labelEn = "Dark Red",
+  ),
+  OCEAN_BLUE(
+    code = "ocean_blue",
+    backgroundHex = 0xFF0B2545,
+    surfaceHex = 0xFF13345C,
+    surfaceVariantHex = 0xFF1C4373,
+    surfaceElevatedHex = 0xFF25528A,
+    borderHex = 0xFF3869A6,
+    kickoffPillHex = 0xFF1F4C80,
+    isLightBackground = false,
+    labelAr = "أزرق",
+    labelEn = "Blue",
+  ),
+  EMERALD_NIGHT(
+    code = "emerald_night",
+    backgroundHex = 0xFF091E19,
+    surfaceHex = 0xFF112E27,
+    surfaceVariantHex = 0xFF183D34,
+    surfaceElevatedHex = 0xFF204D42,
+    borderHex = 0xFF2E6658,
+    kickoffPillHex = 0xFF1E4C40,
+    isLightBackground = false,
+    labelAr = "أخضر داكن",
+    labelEn = "Dark Green",
+  ),
+  ROYAL_PURPLE(
+    code = "royal_purple",
+    backgroundHex = 0xFF1A102B,
+    surfaceHex = 0xFF26183E,
+    surfaceVariantHex = 0xFF332152,
+    surfaceElevatedHex = 0xFF402A66,
+    borderHex = 0xFF573B85,
+    kickoffPillHex = 0xFF3C265E,
+    isLightBackground = false,
+    labelAr = "بنفسجي ليلي",
+    labelEn = "Night Purple",
+  ),
+  CLEAN_LIGHT(
+    code = "clean_light",
+    backgroundHex = 0xFFF4F6FA,
+    surfaceHex = 0xFFFFFFFF,
+    surfaceVariantHex = 0xFFE8ECF4,
+    surfaceElevatedHex = 0xFFDCE3EE,
+    borderHex = 0xFFC5CEDE,
+    kickoffPillHex = 0xFF1E293B,
+    isLightBackground = true,
+    labelAr = "أبيض فاتح",
+    labelEn = "Soft White",
+  ),
+  SOFT_GRAY(
+    code = "soft_gray",
+    backgroundHex = 0xFFE2E6EC,
+    surfaceHex = 0xFFF0F2F6,
+    surfaceVariantHex = 0xFFD5DBE4,
+    surfaceElevatedHex = 0xFFC8D0DC,
+    borderHex = 0xFFAAB4C4,
+    kickoffPillHex = 0xFF334155,
+    isLightBackground = true,
+    labelAr = "رمادي فاتح",
+    labelEn = "Light Gray",
+  ),
+  WARM_SAND(
+    code = "warm_sand",
+    backgroundHex = 0xFFF5EFE4,
+    surfaceHex = 0xFFFFFCF5,
+    surfaceVariantHex = 0xFFEAE1D0,
+    surfaceElevatedHex = 0xFFDDD2BE,
+    borderHex = 0xFFC2B59D,
+    kickoffPillHex = 0xFF44403C,
+    isLightBackground = true,
+    labelAr = "بيج دافئ",
+    labelEn = "Warm Sand",
+  );
+
+  fun displayLabel(language: AppLanguage): String =
+    if (language == AppLanguage.AR) labelAr else labelEn
+
+  companion object {
+    fun fromCode(code: String?): BackgroundColorPreset =
+      entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: DEEP_BLACK
+  }
+}
+
+enum class UiLayoutMode(
+  val code: String,
+  val labelAr: String,
+  val labelEn: String,
+) {
+  TV("tv", "تصميم التلفاز", "TV Layout"),
+  PHONE("phone", "تصميم الهاتف", "Phone Layout");
+
+  fun displayLabel(language: AppLanguage): String =
+    if (language == AppLanguage.AR) labelAr else labelEn
+
+  companion object {
+    fun fromCode(code: String?): UiLayoutMode =
+      entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: TV
+  }
+}
+
 data class DataSourceConfig(
   val id: String,
   val displayName: String,
@@ -421,6 +580,8 @@ data class TvSettings(
   val fontScalePreset: FontScalePreset = FontScalePreset.MEDIUM,
   val fontColorPreset: FontColorPreset = FontColorPreset.WHITE,
   val borderColorPreset: BorderColorPreset = BorderColorPreset.LIGHT_RED,
+  val backgroundColorPreset: BackgroundColorPreset = BackgroundColorPreset.DEEP_BLACK,
+  val layoutMode: UiLayoutMode = UiLayoutMode.TV,
   val sourceConfigs: List<DataSourceConfig> = DataSourceConfig.DEFAULT_SOURCES,
   val fixturesUrl: String = DEFAULT_FIXTURES_URL,
   val standingsUrl: String = DEFAULT_STANDINGS_URL,

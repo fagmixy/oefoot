@@ -9,12 +9,14 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.AppLanguage
+import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
 import com.example.data.model.DataSourceConfig
 import com.example.data.model.FontColorPreset
 import com.example.data.model.FontScalePreset
 import com.example.data.model.TvSettings
 import com.example.data.model.TvTimezoneOption
+import com.example.data.model.UiLayoutMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -32,6 +34,8 @@ class SettingsStore(private val context: Context) {
     val FONT_SCALE = stringPreferencesKey("font_scale_preset")
     val FONT_COLOR = stringPreferencesKey("font_color_preset")
     val BORDER_COLOR = stringPreferencesKey("border_color_preset")
+    val BACKGROUND_COLOR = stringPreferencesKey("background_color_preset")
+    val LAYOUT_MODE = stringPreferencesKey("ui_layout_mode")
     val SOURCE_CONFIGS = stringPreferencesKey("source_configs_v1")
     val FIXTURES_URL = stringPreferencesKey("fixtures_url")
     val STANDINGS_URL = stringPreferencesKey("standings_url")
@@ -39,14 +43,25 @@ class SettingsStore(private val context: Context) {
   }
 
   val settingsFlow: Flow<TvSettings> = context.oeliveDataStore.data.map { prefs ->
+    val isDarkPref = prefs[Keys.IS_DARK_MODE] ?: true
+    val bgRaw = prefs[Keys.BACKGROUND_COLOR]
+    val bgPreset = if (bgRaw != null) {
+      BackgroundColorPreset.fromCode(bgRaw)
+    } else if (isDarkPref) {
+      BackgroundColorPreset.DEEP_BLACK
+    } else {
+      BackgroundColorPreset.CLEAN_LIGHT
+    }
     TvSettings(
       language = AppLanguage.fromCode(prefs[Keys.LANGUAGE]),
-      isDarkMode = prefs[Keys.IS_DARK_MODE] ?: true,
+      isDarkMode = !bgPreset.isLightBackground,
       use24HourFormat = prefs[Keys.USE_24_HOUR] ?: true,
       timezoneId = TvTimezoneOption.fromId(prefs[Keys.TIMEZONE_ID]).zoneId,
       fontScalePreset = FontScalePreset.fromCode(prefs[Keys.FONT_SCALE]),
       fontColorPreset = FontColorPreset.fromCode(prefs[Keys.FONT_COLOR]),
       borderColorPreset = BorderColorPreset.fromCode(prefs[Keys.BORDER_COLOR]),
+      backgroundColorPreset = bgPreset,
+      layoutMode = UiLayoutMode.fromCode(prefs[Keys.LAYOUT_MODE]),
       sourceConfigs = decodeSources(prefs[Keys.SOURCE_CONFIGS]),
       fixturesUrl = prefs[Keys.FIXTURES_URL]?.takeIf { it.isNotBlank() }
         ?: TvSettings.DEFAULT_FIXTURES_URL,
@@ -61,7 +76,15 @@ class SettingsStore(private val context: Context) {
   }
 
   suspend fun setDarkMode(isDark: Boolean) {
-    context.oeliveDataStore.edit { it[Keys.IS_DARK_MODE] = isDark }
+    context.oeliveDataStore.edit { prefs ->
+      prefs[Keys.IS_DARK_MODE] = isDark
+      val currentBg = BackgroundColorPreset.fromCode(prefs[Keys.BACKGROUND_COLOR])
+      if (isDark && currentBg.isLightBackground) {
+        prefs[Keys.BACKGROUND_COLOR] = BackgroundColorPreset.DEEP_BLACK.code
+      } else if (!isDark && !currentBg.isLightBackground) {
+        prefs[Keys.BACKGROUND_COLOR] = BackgroundColorPreset.CLEAN_LIGHT.code
+      }
+    }
   }
 
   suspend fun setUse24Hour(use24Hour: Boolean) {
@@ -82,6 +105,17 @@ class SettingsStore(private val context: Context) {
 
   suspend fun setBorderColor(preset: BorderColorPreset) {
     context.oeliveDataStore.edit { it[Keys.BORDER_COLOR] = preset.code }
+  }
+
+  suspend fun setBackgroundColor(preset: BackgroundColorPreset) {
+    context.oeliveDataStore.edit { prefs ->
+      prefs[Keys.BACKGROUND_COLOR] = preset.code
+      prefs[Keys.IS_DARK_MODE] = !preset.isLightBackground
+    }
+  }
+
+  suspend fun setLayoutMode(mode: UiLayoutMode) {
+    context.oeliveDataStore.edit { it[Keys.LAYOUT_MODE] = mode.code }
   }
 
   suspend fun saveSourceConfigs(configs: List<DataSourceConfig>) {
