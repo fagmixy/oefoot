@@ -22,19 +22,22 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CloudDownload
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelProvider
@@ -43,10 +46,12 @@ import com.example.data.FixturesRepository
 import com.example.data.local.FixturesDatabase
 import com.example.data.local.SettingsStore
 import com.example.data.model.AppLanguage
+import com.example.data.model.UpdateState
 import com.example.data.remote.FixturesProvider
 import com.example.data.update.OELiveUpdater
 import com.example.ui.TvDestination
 import com.example.ui.TvFixturesViewModel
+import com.example.ui.components.ExitConfirmationDialog
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvTopNavBar
 import com.example.ui.screens.TvLeaguesScreen
@@ -76,13 +81,20 @@ class MainActivity : ComponentActivity() {
     )[TvFixturesViewModel::class.java]
 
     setContent {
-      OELiveApp(viewModel = viewModel)
+      OELiveApp(
+        viewModel = viewModel,
+        onExitApp = { finish() },
+      )
     }
   }
 }
 
 @Composable
-private fun OELiveApp(viewModel: TvFixturesViewModel) {
+private fun OELiveApp(
+  viewModel: TvFixturesViewModel,
+  onExitApp: () -> Unit,
+) {
+  val context = LocalContext.current
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val strings = remember(state.settings.language) { stringsFor(state.settings.language) }
   val layoutDirection = if (state.settings.language == AppLanguage.AR) {
@@ -90,16 +102,10 @@ private fun OELiveApp(viewModel: TvFixturesViewModel) {
   } else {
     LayoutDirection.Ltr
   }
-  val homeFocusRequester = remember { FocusRequester() }
 
-  LaunchedEffect(Unit) {
-    runCatching { homeFocusRequester.requestFocus() }
-  }
-
-  BackHandler(
-    enabled = state.activeTab != TvDestination.HOME || state.selectedLeagueKey != null,
-  ) {
-    viewModel.handleBack()
+  // Intercept Back globally: closes Exit dialog -> League detail -> Home -> opens Exit confirmation
+  BackHandler(enabled = true) {
+    viewModel.handleBackPress()
   }
 
   CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
@@ -113,21 +119,110 @@ private fun OELiveApp(viewModel: TvFixturesViewModel) {
         Column(
           modifier = Modifier
             .fillMaxSize()
-            .padding(horizontal = 24.dp, vertical = 14.dp),
-          verticalArrangement = Arrangement.spacedBy(14.dp),
+            .padding(horizontal = 20.dp, vertical = 10.dp),
+          verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
           TvTopNavBar(
             activeTab = state.activeTab,
             isDarkMode = state.settings.isDarkMode,
+            liveCountNow = state.liveCountNow,
             favoriteCount = state.favoriteCount,
             isRefreshing = state.isRefreshing,
             strings = strings,
-            homeFocusRequester = homeFocusRequester,
             onSelectTab = viewModel::selectTab,
             onToggleTheme = viewModel::toggleTheme,
             onOpenFavorites = viewModel::openFavoritesView,
             onRefresh = { viewModel.refreshFixtures(silent = false) },
           )
+
+          // Non-blocking top auto-update banner (detected automatically on launch)
+          val updateState = state.updateState
+          val showUpdateBanner = !state.updateBannerDismissed &&
+            (updateState is UpdateState.UpdateAvailable ||
+              updateState is UpdateState.Downloading ||
+              updateState is UpdateState.ReadyToInstall)
+
+          AnimatedVisibility(
+            visible = showUpdateBanner,
+            enter = fadeIn(),
+            exit = fadeOut(),
+          ) {
+            Surface(
+              modifier = Modifier
+                .fillMaxWidth()
+                .testTag("auto_update_banner"),
+              shape = RoundedCornerShape(12.dp),
+              color = MaterialTheme.colorScheme.primaryContainer,
+              border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+            ) {
+              Column(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(horizontal = 14.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+              ) {
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  val bannerText = when (updateState) {
+                    is UpdateState.UpdateAvailable -> strings.settingsUpdateBannerText(updateState.latestVersion)
+                    is UpdateState.Downloading -> strings.settingsDownloadingPercent(updateState.progressPercent)
+                    is UpdateState.ReadyToInstall -> strings.settingsVerifiedApk(
+                      updateState.archiveVersionName,
+                      updateState.archiveVersionCode,
+                    )
+                    else -> ""
+                  }
+                  Text(
+                    text = bannerText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer,
+                  )
+                  Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    when (updateState) {
+                      is UpdateState.UpdateAvailable -> {
+                        if (!updateState.apkDownloadUrl.isNullOrBlank()) {
+                          TvActionButton(
+                            label = strings.settingsUpdateNowAction,
+                            icon = Icons.Outlined.CloudDownload,
+                            isPrimary = true,
+                            onClick = { viewModel.downloadAndInstallUpdate(context, updateState) },
+                            modifier = Modifier.testTag("update_banner_action_button"),
+                          )
+                        }
+                      }
+                      is UpdateState.ReadyToInstall -> {
+                        TvActionButton(
+                          label = strings.settingsInstallNow,
+                          isPrimary = true,
+                          onClick = {
+                            viewModel.installReadyApk(context, updateState.apkPath, updateState.latestVersion)
+                          },
+                          modifier = Modifier.testTag("update_banner_install_button"),
+                        )
+                      }
+                      else -> Unit
+                    }
+                    TvActionButton(
+                      label = strings.dismiss,
+                      onClick = viewModel::dismissUpdateBanner,
+                      modifier = Modifier.testTag("update_banner_dismiss_button"),
+                    )
+                  }
+                }
+                if (updateState is UpdateState.Downloading) {
+                  LinearProgressIndicator(
+                    progress = { (updateState.progressPercent / 100f).coerceIn(0f, 1f) },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.primary,
+                  )
+                }
+              }
+            }
+          }
 
           AnimatedVisibility(
             visible = state.bannerMessage != null,
@@ -139,14 +234,14 @@ private fun OELiveApp(viewModel: TvFixturesViewModel) {
                 modifier = Modifier
                   .fillMaxWidth()
                   .testTag("status_banner"),
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(10.dp),
                 color = MaterialTheme.colorScheme.surfaceVariant,
                 border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder),
               ) {
                 Row(
                   modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                    .padding(horizontal = 14.dp, vertical = 6.dp),
                   horizontalArrangement = Arrangement.SpaceBetween,
                   verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -176,20 +271,35 @@ private fun OELiveApp(viewModel: TvFixturesViewModel) {
               TvDestination.HOME -> TvMatchesScreen(
                 state = state,
                 isHomeMode = true,
+                isLiveOnlyMode = false,
                 strings = strings,
                 onSelectDay = viewModel::selectDay,
                 onSetFilter = viewModel::setMatchesFilter,
                 onToggleFavorite = viewModel::toggleFavorite,
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
+                onGoToWeekSchedule = viewModel::openWeekSchedule,
+              )
+              TvDestination.LIVE -> TvMatchesScreen(
+                state = state,
+                isHomeMode = false,
+                isLiveOnlyMode = true,
+                strings = strings,
+                onSelectDay = viewModel::selectDay,
+                onSetFilter = viewModel::setMatchesFilter,
+                onToggleFavorite = viewModel::toggleFavorite,
+                onRefresh = { viewModel.refreshFixtures(silent = false) },
+                onGoToWeekSchedule = viewModel::openWeekSchedule,
               )
               TvDestination.MATCHES -> TvMatchesScreen(
                 state = state,
                 isHomeMode = false,
+                isLiveOnlyMode = false,
                 strings = strings,
                 onSelectDay = viewModel::selectDay,
                 onSetFilter = viewModel::setMatchesFilter,
                 onToggleFavorite = viewModel::toggleFavorite,
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
+                onGoToWeekSchedule = viewModel::openWeekSchedule,
               )
               TvDestination.LEAGUES -> TvLeaguesScreen(
                 state = state,
@@ -204,17 +314,22 @@ private fun OELiveApp(viewModel: TvFixturesViewModel) {
                 onSetLanguage = viewModel::setLanguage,
                 onSetDarkMode = viewModel::setDarkMode,
                 onSetUse24Hour = viewModel::setUse24Hour,
-                onSaveFixturesUrl = viewModel::saveFixturesUrl,
-                onResetFixturesUrl = viewModel::resetFixturesUrl,
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
-                onCheckForUpdates = viewModel::checkForUpdates,
-                onDownloadUpdate = viewModel::downloadUpdate,
+                onCheckForUpdates = { viewModel.checkForUpdates(silent = false) },
+                onDownloadUpdate = viewModel::downloadAndInstallUpdate,
                 onInstallReadyApk = viewModel::installReadyApk,
                 onOpenInstallPermission = viewModel::openInstallPermissionSettings,
-                onOpenReleaseUrl = viewModel::openReleaseUrl,
               )
             }
           }
+        }
+
+        if (state.showExitDialog) {
+          ExitConfirmationDialog(
+            strings = strings,
+            onConfirmExit = onExitApp,
+            onDismiss = viewModel::dismissExitDialog,
+          )
         }
       }
     }

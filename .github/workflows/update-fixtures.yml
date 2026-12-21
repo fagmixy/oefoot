@@ -24,30 +24,54 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Collect clean fixtures for 4-day Casablanca window
-        run: python3 scripts/fetch_fixtures.py --output fixtures.json
+      - name: Collect clean fixtures for 7-day Casablanca window (32 leagues)
+        run: >
+          python3 scripts/fetch_fixtures.py
+          --output fixtures.json
+          --sync-assets app/src/main/assets/fixtures.json
 
-      - name: Validate JSON schema
+      - name: Validate JSON schema and hygiene
         run: |
           python3 - <<'PY'
           import json
-          data = json.load(open("fixtures.json", encoding="utf-8"))
-          assert data.get("timezone") == "Africa/Casablanca"
-          assert isinstance(data.get("matches"), list)
-          raw = json.dumps(data).lower()
-          for banned in ("jdwel", "jdwal", "btolat", "filgoal", "365scores", "oefoot", "commentator", "channel"):
-              assert banned not in raw, f"Forbidden token found: {banned}"
-          print(f"Validated {len(data['matches'])} fixtures cleanly.")
+
+          BANNED_TEXT = ("jdwel", "jdwal", "btolat", "filgoal", "365scores", "oefoot", "commentator", "broadcaster", "channel")
+          BANNED_KEYS = {"channel", "channels", "broadcaster", "broadcasters", "commentator", "commentators", "ad", "ads", "donate"}
+          BANNED_IMAGE_HOSTS = ("jdwel", "jdwal", "oefoot")
+
+          for path in ("fixtures.json", "app/src/main/assets/fixtures.json"):
+              data = json.load(open(path, encoding="utf-8"))
+              assert data.get("timezone") == "Africa/Casablanca", f"Invalid timezone in {path}"
+              matches = data.get("matches")
+              assert isinstance(matches, list), f"matches must be list in {path}"
+              for m in matches:
+                  assert isinstance(m, dict), f"Match must be dict in {path}"
+                  bad_keys = set(k.lower() for k in m.keys()) & BANNED_KEYS
+                  assert not bad_keys, f"Forbidden keys {bad_keys} in {path}"
+                  for field in ("id", "leagueKey", "leagueName", "homeTeamAr", "homeTeamEn", "awayTeamAr", "awayTeamEn", "minute", "status"):
+                      val = m.get(field)
+                      if isinstance(val, str):
+                          low = val.lower()
+                          for banned in BANNED_TEXT:
+                              assert banned not in low, f"Forbidden token '{banned}' in {path}.{field}: {val}"
+                  for url_field in ("leagueLogoUrl", "countryFlagUrl", "homeLogoUrl", "awayLogoUrl"):
+                      u = m.get(url_field)
+                      if u is not None:
+                          assert isinstance(u, str) and u.startswith("https://"), f"Non-HTTPS URL in {path}.{url_field}: {u}"
+                          low_u = u.lower()
+                          for banned_host in BANNED_IMAGE_HOSTS:
+                              assert banned_host not in low_u, f"Banned image host '{banned_host}' in {path}.{url_field}"
+              print(f"Validated {len(matches)} fixtures in {path}.")
           PY
 
-      - name: Commit updated fixtures.json
+      - name: Commit synced fixtures.json files
         run: |
-          if git diff --quiet fixtures.json; then
+          if git diff --quiet fixtures.json app/src/main/assets/fixtures.json; then
             echo "No fixture changes to commit."
             exit 0
           fi
           git config user.name "oelive-bot"
           git config user.email "oelive-bot@users.noreply.github.com"
-          git add fixtures.json
-          git commit -m "chore(data): update clean fixtures.json"
+          git add fixtures.json app/src/main/assets/fixtures.json
+          git commit -m "chore(data): sync clean 7-day fixtures.json"
           git push

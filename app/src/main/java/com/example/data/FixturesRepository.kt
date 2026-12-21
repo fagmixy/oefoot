@@ -10,6 +10,7 @@ import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
 import com.example.data.model.TvSettings
 import com.example.data.remote.FixturesProvider
+import com.example.data.time.CasablancaTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -34,8 +35,14 @@ class FixturesRepository(
     meta?.lastUpdatedEpochMillis to source
   }
 
+  /**
+   * Ensures the database contains fixtures inside the REAL current 7-day Africa/Casablanca window.
+   * Refreshes from bundled snapshot when empty or stale.
+   */
   suspend fun ensureSeeded() {
-    if (fixtureDao.countFixtures() == 0) {
+    val validDates = CasablancaTime.windowDates().values.toList()
+    val freshCount = fixtureDao.countInWindow(validDates)
+    if (freshCount == 0) {
       runCatching {
         val (matches, timestamp) = provider.loadBundledFallback()
         persistMatches(
@@ -48,11 +55,11 @@ class FixturesRepository(
     }
   }
 
-  suspend fun refreshFromRemote(url: String): Result<Int> {
+  suspend fun refreshFromRemote(url: String = TvSettings.DEFAULT_FIXTURES_URL): Result<Int> {
     return runCatching {
       val (matches, timestamp) = provider.fetchRemote(url)
       if (matches.isEmpty()) {
-        throw IllegalStateException("No matching fixtures in 4-day window")
+        throw IllegalStateException("No matching fixtures in 7-day window")
       }
       persistMatches(
         matches = matches,
@@ -67,8 +74,6 @@ class FixturesRepository(
   suspend fun setLanguage(language: AppLanguage) = settingsStore.setLanguage(language)
   suspend fun setDarkMode(isDark: Boolean) = settingsStore.setDarkMode(isDark)
   suspend fun setUse24Hour(use24Hour: Boolean) = settingsStore.setUse24Hour(use24Hour)
-  suspend fun setFixturesUrl(url: String) = settingsStore.setFixturesUrl(url)
-  suspend fun resetFixturesUrl() = settingsStore.resetFixturesUrl()
   suspend fun toggleFavorite(matchId: String) = settingsStore.toggleFavorite(matchId)
 
   private suspend fun persistMatches(
@@ -92,10 +97,15 @@ class FixturesRepository(
     id = id,
     leagueKey = leagueKey,
     priorityOrder = priorityOrder,
+    leagueLogoUrl = leagueLogoUrl,
+    countryCode = countryCode,
+    countryFlagUrl = countryFlagUrl,
     homeTeamAr = homeTeamAr,
     homeTeamEn = homeTeamEn,
+    homeLogoUrl = homeLogoUrl,
     awayTeamAr = awayTeamAr,
     awayTeamEn = awayTeamEn,
+    awayLogoUrl = awayLogoUrl,
     homeScore = homeScore,
     awayScore = awayScore,
     kickoffTime24 = kickoffTime24,
@@ -111,10 +121,15 @@ class FixturesRepository(
       id = id,
       leagueKey = league.leagueKey,
       priorityOrder = league.priorityOrder,
+      leagueLogoUrl = leagueLogoUrl,
+      countryCode = countryCode ?: league.countryCode,
+      countryFlagUrl = countryFlagUrl,
       homeTeamAr = homeTeamAr,
       homeTeamEn = homeTeamEn,
+      homeLogoUrl = homeLogoUrl,
       awayTeamAr = awayTeamAr,
       awayTeamEn = awayTeamEn,
+      awayLogoUrl = awayLogoUrl,
       homeScore = homeScore,
       awayScore = awayScore,
       kickoffTime24 = kickoffTime24,

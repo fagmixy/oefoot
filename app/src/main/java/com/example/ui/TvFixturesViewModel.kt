@@ -9,6 +9,7 @@ import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
 import com.example.data.model.DayBucket
 import com.example.data.model.FeedSource
+import com.example.data.model.LeagueEntry
 import com.example.data.model.LeagueMatchGroup
 import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
@@ -28,6 +29,7 @@ import kotlinx.coroutines.launch
 
 enum class TvDestination {
   HOME,
+  LIVE,
   MATCHES,
   LEAGUES,
   SETTINGS,
@@ -41,9 +43,11 @@ data class TvUiState(
   val selectedLeagueKey: String? = null,
   val dayWindowDates: Map<DayBucket, String> = CasablancaTime.windowDates(),
   val groupedMatches: List<LeagueMatchGroup> = emptyList(),
+  val liveGroupedMatches: List<LeagueMatchGroup> = emptyList(),
+  val visibleLeagues: List<LeagueEntry> = LeagueCatalog.visibleLeagues(emptyMap()),
   val leagueWindowMatches: List<MatchItem> = emptyList(),
   val leagueCounts: Map<String, Int> = emptyMap(),
-  val liveCountToday: Int = 0,
+  val liveCountNow: Int = 0,
   val favoriteCount: Int = 0,
   val featuredMatch: MatchItem? = null,
   val lastUpdatedEpochMillis: Long? = null,
@@ -51,6 +55,8 @@ data class TvUiState(
   val isRefreshing: Boolean = false,
   val bannerMessage: String? = null,
   val updateState: UpdateState = UpdateState.Idle,
+  val updateBannerDismissed: Boolean = false,
+  val showExitDialog: Boolean = false,
 )
 
 private data class LocalNavState(
@@ -61,6 +67,8 @@ private data class LocalNavState(
   val isRefreshing: Boolean = false,
   val bannerMessage: String? = null,
   val updateState: UpdateState = UpdateState.Idle,
+  val updateBannerDismissed: Boolean = false,
+  val showExitDialog: Boolean = false,
 )
 
 class TvFixturesViewModel(
@@ -79,15 +87,22 @@ class TvFixturesViewModel(
     val windowDates = CasablancaTime.windowDates()
     val validDateSet = windowDates.values.toSet()
 
-    // Strict 4-day window & 24-league filter
+    // Strict 7-day rolling window & 32-league catalog filter
     val windowMatches = allFixtures.filter { match ->
       match.localDateCasablanca in validDateSet && LeagueCatalog.findByKey(match.leagueKey) != null
     }
 
+    val leagueCounts = windowMatches.groupingBy { it.leagueKey }.eachCount()
+    // Leagues 1..24 always visible; 25..32 only visible when count > 0 in current 7-day window
+    val visibleLeagues = LeagueCatalog.visibleLeagues(leagueCounts)
+    val visibleKeySet = visibleLeagues.mapTo(mutableSetOf()) { it.leagueKey }
+
     val selectedDateStr = windowDates[nav.selectedDay] ?: windowDates.getValue(DayBucket.TODAY)
     val todayDateStr = windowDates.getValue(DayBucket.TODAY)
 
-    val dayMatches = windowMatches.filter { it.localDateCasablanca == selectedDateStr }
+    val dayMatches = windowMatches.filter {
+      it.localDateCasablanca == selectedDateStr && it.leagueKey in visibleKeySet
+    }
     val filteredDayMatches = when {
       nav.activeTab == TvDestination.HOME -> dayMatches
       nav.matchesFilter == MatchesFilter.LIVE_ONLY -> dayMatches.filter { it.status == MatchStatus.LIVE }
@@ -96,8 +111,11 @@ class TvFixturesViewModel(
       else -> dayMatches
     }
 
+    val liveMatchesAll = windowMatches.filter {
+      it.status == MatchStatus.LIVE && it.leagueKey in visibleKeySet
+    }
+    val liveGrouped = groupAndSortMatches(liveMatchesAll)
     val grouped = groupAndSortMatches(filteredDayMatches)
-    val leagueCounts = windowMatches.groupingBy { it.leagueKey }.eachCount()
 
     val leagueMatches = nav.selectedLeagueKey?.let { key ->
       sortWithinLeague(windowMatches.filter { it.leagueKey == key })
@@ -108,7 +126,7 @@ class TvFixturesViewModel(
       windowMatches.filter { it.localDateCasablanca == todayDateStr },
     ).flatMap { it.matches }
 
-    val featured = todayMatchesSorted.firstOrNull { it.status == MatchStatus.LIVE }
+    val featured = liveGrouped.flatMap { it.matches }.firstOrNull()
       ?: todayMatchesSorted.firstOrNull { it.status == MatchStatus.UPCOMING }
       ?: todayMatchesSorted.firstOrNull()
 
@@ -120,11 +138,11 @@ class TvFixturesViewModel(
       selectedLeagueKey = nav.selectedLeagueKey,
       dayWindowDates = windowDates,
       groupedMatches = grouped,
+      liveGroupedMatches = liveGrouped,
+      visibleLeagues = visibleLeagues,
       leagueWindowMatches = leagueMatches,
       leagueCounts = leagueCounts,
-      liveCountToday = windowMatches.count {
-        it.localDateCasablanca == todayDateStr && it.status == MatchStatus.LIVE
-      },
+      liveCountNow = liveMatchesAll.size,
       favoriteCount = settings.favoriteMatchIds.size,
       featuredMatch = featured,
       lastUpdatedEpochMillis = metaPair.first,
@@ -132,6 +150,8 @@ class TvFixturesViewModel(
       isRefreshing = nav.isRefreshing,
       bannerMessage = nav.bannerMessage,
       updateState = nav.updateState,
+      updateBannerDismissed = nav.updateBannerDismissed,
+      showExitDialog = nav.showExitDialog,
     )
   }.stateIn(
     scope = viewModelScope,
@@ -143,6 +163,10 @@ class TvFixturesViewModel(
     viewModelScope.launch {
       repository.ensureSeeded()
       refreshFixtures(silent = true)
+    }
+    // Automatic background check for GitHub Releases updates on startup
+    viewModelScope.launch {
+      checkForUpdates(silent = true)
     }
   }
 
@@ -161,6 +185,17 @@ class TvFixturesViewModel(
 
   fun setMatchesFilter(filter: MatchesFilter) {
     navState.update { it.copy(matchesFilter = filter) }
+  }
+
+  fun openWeekSchedule() {
+    navState.update {
+      it.copy(
+        activeTab = TvDestination.MATCHES,
+        matchesFilter = MatchesFilter.ALL,
+        selectedDay = DayBucket.TODAY,
+        selectedLeagueKey = null,
+      )
+    }
   }
 
   fun openFavoritesView() {
@@ -186,19 +221,18 @@ class TvFixturesViewModel(
     navState.update { it.copy(selectedLeagueKey = null) }
   }
 
-  fun handleBack(): Boolean {
+  fun handleBackPress() {
     val current = navState.value
-    return when {
-      current.activeTab == TvDestination.LEAGUES && current.selectedLeagueKey != null -> {
-        closeLeagueDetail()
-        true
-      }
-      current.activeTab != TvDestination.HOME -> {
-        selectTab(TvDestination.HOME)
-        true
-      }
-      else -> false
+    when {
+      current.showExitDialog -> navState.update { it.copy(showExitDialog = false) }
+      current.activeTab == TvDestination.LEAGUES && current.selectedLeagueKey != null -> closeLeagueDetail()
+      current.activeTab != TvDestination.HOME -> selectTab(TvDestination.HOME)
+      else -> navState.update { it.copy(showExitDialog = true) }
     }
+  }
+
+  fun dismissExitDialog() {
+    navState.update { it.copy(showExitDialog = false) }
   }
 
   fun toggleFavorite(matchId: String) {
@@ -226,34 +260,17 @@ class TvFixturesViewModel(
     viewModelScope.launch { repository.setUse24Hour(use24Hour) }
   }
 
-  fun saveFixturesUrl(url: String) {
-    val strings = stringsFor(uiState.value.settings.language)
-    viewModelScope.launch {
-      if (!url.trim().startsWith("https://", ignoreCase = true)) {
-        navState.update { it.copy(bannerMessage = "HTTPS URL required") }
-        return@launch
-      }
-      repository.setFixturesUrl(url.trim())
-      navState.update { it.copy(bannerMessage = strings.settingsUrlSaved) }
-      refreshFixtures(silent = false, overrideUrl = url.trim())
-    }
-  }
-
-  fun resetFixturesUrl() {
-    viewModelScope.launch {
-      repository.resetFixturesUrl()
-      val strings = stringsFor(uiState.value.settings.language)
-      navState.update { it.copy(bannerMessage = strings.settingsUrlSaved) }
-    }
-  }
-
-  fun refreshFixtures(silent: Boolean = false, overrideUrl: String? = null) {
+  fun refreshFixtures(silent: Boolean = false) {
     if (navState.value.isRefreshing) return
-    val url = overrideUrl ?: uiState.value.settings.fixturesUrl
     val strings = stringsFor(uiState.value.settings.language)
     viewModelScope.launch {
-      navState.update { it.copy(isRefreshing = true, bannerMessage = if (silent) it.bannerMessage else null) }
-      val result = repository.refreshFromRemote(url)
+      navState.update {
+        it.copy(
+          isRefreshing = true,
+          bannerMessage = if (silent) it.bannerMessage else null,
+        )
+      }
+      val result = repository.refreshFromRemote()
       navState.update { state ->
         result.fold(
           onSuccess = { count ->
@@ -262,10 +279,10 @@ class TvFixturesViewModel(
               bannerMessage = if (silent) null else strings.refreshSuccess(count),
             )
           },
-          onFailure = { err ->
+          onFailure = {
             state.copy(
               isRefreshing = false,
-              bannerMessage = if (silent) null else strings.refreshFailed(err.message ?: "error"),
+              bannerMessage = if (silent) null else strings.refreshFailed,
             )
           },
         )
@@ -277,30 +294,41 @@ class TvFixturesViewModel(
     navState.update { it.copy(bannerMessage = null) }
   }
 
-  fun checkForUpdates() {
+  fun dismissUpdateBanner() {
+    navState.update { it.copy(updateBannerDismissed = true) }
+  }
+
+  fun checkForUpdates(silent: Boolean = false) {
     if (navState.value.updateState is UpdateState.Checking ||
       navState.value.updateState is UpdateState.Downloading
     ) {
       return
     }
     viewModelScope.launch {
-      navState.update { it.copy(updateState = UpdateState.Checking) }
+      if (!silent) {
+        navState.update { it.copy(updateState = UpdateState.Checking, updateBannerDismissed = false) }
+      }
       val result = updater.checkForUpdates()
-      navState.update { it.copy(updateState = result) }
+      if (silent && result is UpdateState.Error) {
+        return@launch
+      }
+      navState.update {
+        it.copy(
+          updateState = result,
+          updateBannerDismissed = if (result is UpdateState.UpdateAvailable) false else it.updateBannerDismissed,
+        )
+      }
     }
   }
 
-  fun downloadUpdate(context: Context, update: UpdateState.UpdateAvailable) {
-    val downloadUrl = update.apkDownloadUrl
-    if (downloadUrl.isNullOrBlank()) {
-      updater.openReleasePage(context, update.releaseUrl)
-      return
-    }
+  fun downloadAndInstallUpdate(context: Context, update: UpdateState.UpdateAvailable) {
+    val downloadUrl = update.apkDownloadUrl ?: return
     if (navState.value.updateState is UpdateState.Downloading) return
     val appContext = context.applicationContext
     viewModelScope.launch {
       navState.update {
         it.copy(
+          updateBannerDismissed = false,
           updateState = UpdateState.Downloading(
             latestVersion = update.latestVersion,
             progressPercent = 0,
@@ -338,6 +366,8 @@ class TvFixturesViewModel(
               ),
             )
           }
+          // Directly prompt in-place APK installer without opening browser
+          installReadyApk(context, verified.file.absolutePath, update.latestVersion)
         },
         onFailure = { err ->
           val isMismatch = err is OELiveUpdater.SignatureMismatchException ||
@@ -378,10 +408,6 @@ class TvFixturesViewModel(
 
   fun openInstallPermissionSettings(context: Context) {
     updater.openUnknownAppsSettings(context)
-  }
-
-  fun openReleaseUrl(context: Context, url: String) {
-    updater.openReleasePage(context, url)
   }
 
   private fun groupAndSortMatches(matches: List<MatchItem>): List<LeagueMatchGroup> {

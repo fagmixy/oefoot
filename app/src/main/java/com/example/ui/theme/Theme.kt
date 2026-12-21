@@ -17,6 +17,8 @@ data class OELiveSemanticColors(
   val cardBorder: Color,
   val surfaceElevated: Color,
   val favoriteGold: Color,
+  val kickoffPillBg: Color,
+  val kickoffText: Color,
   val heroScrimStart: Color,
   val heroScrimEnd: Color,
   val isDark: Boolean,
@@ -29,32 +31,36 @@ private val DarkSemanticColors = OELiveSemanticColors(
   cardBorder = DarkOutline,
   surfaceElevated = SlateSurfaceElevated,
   favoriteGold = FavoriteGold,
-  heroScrimStart = Color(0xEC090D12),
-  heroScrimEnd = Color(0x55090D12),
+  kickoffPillBg = KickoffPillDark,
+  kickoffText = Color.White,
+  heroScrimStart = Color(0xF00A0B0E),
+  heroScrimEnd = Color(0x880A0B0E),
   isDark = true,
 )
 
 private val LightSemanticColors = OELiveSemanticColors(
-  livePulse = LivePulseRed,
+  livePulse = DeepCrimson,
   liveSurface = LivePulseRedLightSurface,
   focusRing = FocusRingLight,
   cardBorder = LightOutline,
   surfaceElevated = DaylightSurfaceElevated,
   favoriteGold = FavoriteGoldLight,
-  heroScrimStart = Color(0xEE090D12),
-  heroScrimEnd = Color(0x66090D12),
+  kickoffPillBg = KickoffPillLight,
+  kickoffText = Color.White,
+  heroScrimStart = Color(0xF00A0B0E),
+  heroScrimEnd = Color(0x880A0B0E),
   isDark = false,
 )
 
 val LocalOELiveColors = staticCompositionLocalOf { DarkSemanticColors }
 
 private val OELiveDarkColorScheme = darkColorScheme(
-  primary = StadiumEmerald,
-  onPrimary = Color(0xFF041F15),
-  primaryContainer = StadiumEmeraldContainer,
-  onPrimaryContainer = StadiumEmeraldOnContainer,
-  secondary = Color(0xFF38BDF8),
-  onSecondary = Color(0xFF041E2B),
+  primary = BroadcastCrimson,
+  onPrimary = Color.White,
+  primaryContainer = BroadcastCrimsonContainer,
+  onPrimaryContainer = BroadcastCrimsonOnContainer,
+  secondary = BroadcastCrimsonBright,
+  onSecondary = Color.White,
   background = ObsidianBackground,
   onBackground = DarkTextPrimary,
   surface = SlateSurface,
@@ -67,11 +73,11 @@ private val OELiveDarkColorScheme = darkColorScheme(
 )
 
 private val OELiveLightColorScheme = lightColorScheme(
-  primary = DeepEmerald,
+  primary = DeepCrimson,
   onPrimary = Color.White,
-  primaryContainer = DeepEmeraldContainer,
-  onPrimaryContainer = DeepEmeraldOnContainer,
-  secondary = Color(0xFF0284C7),
+  primaryContainer = DeepCrimsonContainer,
+  onPrimaryContainer = DeepCrimsonOnContainer,
+  secondary = BroadcastCrimson,
   onSecondary = Color.White,
   background = DaylightBackground,
   onBackground = LightTextPrimary,
@@ -80,7 +86,7 @@ private val OELiveLightColorScheme = lightColorScheme(
   surfaceVariant = DaylightSurfaceVariant,
   onSurfaceVariant = LightTextSecondary,
   outline = LightOutline,
-  error = LivePulseRed,
+  error = DeepCrimson,
   onError = Color.White,
 )
 

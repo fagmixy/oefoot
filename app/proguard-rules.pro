@@ -47,3 +47,8 @@
 }
 -keepclassmembers class androidx.compose.runtime.** { *; }
 -dontwarn androidx.compose.**
+
+# Keep Coil image loader & decoders
+-keep class coil.** { *; }
+-dontwarn coil.**
+

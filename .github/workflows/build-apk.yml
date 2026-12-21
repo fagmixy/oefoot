@@ -9,6 +9,7 @@ on:
       - "*.md"
       - "docs/**"
       - "fixtures.json"
+      - "app/src/main/assets/fixtures.json"
     tags:
       - "v*"
   workflow_dispatch:

@@ -17,8 +17,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 
 /**
- * Fetches clean fixtures.json from GitHub (or custom HTTPS URL configured in Settings)
- * and strips/excludes anything outside the 24 mandatory leagues and 4-day Casablanca window.
+ * Fetches clean fixtures.json from GitHub and filters strictly to the
+ * 32 supported leagues and the 7-day Africa/Casablanca rolling window (-1..+5).
  */
 class FixturesProvider(
   private val context: Context,
@@ -76,11 +76,11 @@ class FixturesProvider(
   ): MatchItem? {
     val league = LeagueCatalog.resolve(dto.leagueKey, dto.leagueName) ?: return null
     val resolvedDate = when {
-      allowRelativeOffsetFallback && dto.dayOffset != null && dto.dayOffset in -1..2 ->
+      allowRelativeOffsetFallback && dto.dayOffset != null && dto.dayOffset in -1..5 ->
         CasablancaTime.dateForOffset(dto.dayOffset, nowMillis)
       else -> dto.date.trim().take(10)
     }
-    // Strict 4-day window check in Africa/Casablanca
+    // Strict 7-day rolling window check in Africa/Casablanca (-1..+5)
     CasablancaTime.resolveDayBucket(resolvedDate, nowMillis) ?: return null
 
     val kickoff24 = dto.kickoffTime?.trim()?.take(5)?.takeIf { TIME_24_REGEX.matches(it) }
@@ -101,10 +101,15 @@ class FixturesProvider(
       id = dto.id.trim(),
       leagueKey = league.leagueKey,
       priorityOrder = league.priorityOrder,
+      leagueLogoUrl = sanitizeHttpsUrl(dto.leagueLogoUrl),
+      countryCode = dto.countryCode?.trim()?.uppercase()?.takeIf { it.length in 2..3 } ?: league.countryCode,
+      countryFlagUrl = sanitizeHttpsUrl(dto.countryFlagUrl),
       homeTeamAr = stripForbiddenTokens(dto.homeTeamAr).orEmpty(),
       homeTeamEn = stripForbiddenTokens(dto.homeTeamEn).orEmpty(),
+      homeLogoUrl = sanitizeHttpsUrl(dto.homeLogoUrl),
       awayTeamAr = stripForbiddenTokens(dto.awayTeamAr).orEmpty(),
       awayTeamEn = stripForbiddenTokens(dto.awayTeamEn).orEmpty(),
+      awayLogoUrl = sanitizeHttpsUrl(dto.awayLogoUrl),
       homeScore = dto.homeScore,
       awayScore = dto.awayScore,
       kickoffTime24 = kickoff24,
@@ -113,6 +118,11 @@ class FixturesProvider(
       status = status,
       minute = cleanMinute,
     )
+  }
+
+  private fun sanitizeHttpsUrl(url: String?): String? {
+    val clean = url?.trim()?.takeIf { it.startsWith("https://", ignoreCase = true) } ?: return null
+    return if (BANNED_IMAGE_HOST_REGEX.containsMatchIn(clean)) null else clean
   }
 
   private fun stripForbiddenTokens(value: String?): String? {
@@ -127,6 +137,8 @@ class FixturesProvider(
     private val TIME_24_REGEX = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
     private val FORBIDDEN_SOURCE_REGEX =
       Regex("(?i)(jdwel|jdwal|btolat|filgoal|365scores|oefoot|https?://\\S+|@\\S+)")
+    private val BANNED_IMAGE_HOST_REGEX =
+      Regex("(?i)(jdwel|jdwal|oefoot)")
 
     private fun defaultHttpClient(): OkHttpClient = OkHttpClient.Builder()
       .connectTimeout(10, TimeUnit.SECONDS)

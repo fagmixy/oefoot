@@ -10,7 +10,7 @@ import java.util.TimeZone
 
 /**
  * API-24+ safe timezone utility pinned to Africa/Casablanca.
- * Guarantees 4-day rolling window (Yesterday, Today, Tomorrow, Day After Tomorrow)
+ * Guarantees full 7-day rolling window (Yesterday -1, Today 0, +1..+5)
  * and 24-hour HH:mm formatting without AM/PM by default.
  */
 object CasablancaTime {
@@ -70,15 +70,17 @@ object CasablancaTime {
     }.format(Date(epochMillis))
   }
 
-  fun formatShortDateLabel(
-    dateStr: String,
-    language: AppLanguage,
-  ): String {
+  fun formatShortDateLabel(dateStr: String): String {
+    val parsed = runCatching { dateFormatter().parse(dateStr.take(10)) }.getOrNull() ?: return dateStr
+    return SimpleDateFormat("dd/MM", Locale.US).format(parsed)
+  }
+
+  fun formatWeekdayLabel(dateStr: String, language: AppLanguage): String {
     val parsed = runCatching { dateFormatter().parse(dateStr.take(10)) }.getOrNull() ?: return dateStr
     val locale = if (language == AppLanguage.AR) Locale.forLanguageTag("ar-MA") else Locale.ENGLISH
-    return SimpleDateFormat("dd/MM", Locale.US).format(parsed).ifBlank {
-      SimpleDateFormat("MMM d", locale).format(parsed)
-    }
+    return SimpleDateFormat("EEE", locale).apply {
+      timeZone = casablancaTz
+    }.format(parsed)
   }
 
   fun formatLastUpdated(

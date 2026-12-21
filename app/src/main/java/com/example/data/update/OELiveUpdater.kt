@@ -318,8 +318,8 @@ class OELiveUpdater(
   class SignatureMismatchException(message: String) : IOException(message)
 
   companion object {
-    const val LATEST_RELEASE_API = "https://api.github.com/repos/fagmixy/OELive/releases/latest"
-    const val RELEASES_PAGE_FALLBACK = "https://github.com/fagmixy/OELive/releases/latest"
+    const val LATEST_RELEASE_API = "https://api.github.com/repos/fagmixy/oelive/releases/latest"
+    const val RELEASES_PAGE_FALLBACK = "https://github.com/fagmixy/oelive/releases/latest"
     const val PREFERRED_APK_NAME = "OELive-TV-release.apk"
     private const val MIN_APK_BYTES = 100_000L
   }

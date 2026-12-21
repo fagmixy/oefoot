@@ -4,8 +4,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -34,16 +32,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.LeagueCatalog
+import com.example.data.model.AppLanguage
 import com.example.data.model.LeagueEntry
 import com.example.ui.TvUiState
+import com.example.ui.components.CountryFlagBadge
+import com.example.ui.components.LeagueBadgeImage
 import com.example.ui.components.MatchRowCard
 import com.example.ui.components.TvActionButton
+import com.example.ui.components.tvSingleClick
 import com.example.ui.strings.AppStrings
 import com.example.ui.theme.BadgeMonoStyle
 import com.example.ui.theme.OELiveThemeTokens
@@ -75,7 +76,7 @@ fun TvLeaguesScreen(
     modifier = modifier
       .fillMaxSize()
       .testTag("screen_leagues"),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
       Text(
@@ -98,12 +99,13 @@ fun TvLeaguesScreen(
       }
       LazyVerticalGrid(
         columns = GridCells.Fixed(columns),
-        contentPadding = PaddingValues(bottom = 28.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
+        // Leagues 1..24 always shown; 25..32 only shown when count > 0 in current 7-day window
         items(
-          items = LeagueCatalog.leagues,
+          items = state.visibleLeagues,
           key = { it.leagueKey },
         ) { league ->
           LeagueGridCard(
@@ -124,37 +126,43 @@ private fun LeagueGridCard(
   league: LeagueEntry,
   matchCount: Int,
   strings: AppStrings,
-  language: com.example.data.model.AppLanguage,
+  language: AppLanguage,
   onClick: () -> Unit,
 ) {
   var isFocused by remember { mutableStateOf(false) }
   val scale by animateFloatAsState(
-    targetValue = if (isFocused) 1.035f else 1f,
+    targetValue = if (isFocused) 1.025f else 1f,
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "league_card_scale",
   )
   val semantic = OELiveThemeTokens.colors
+  val flagUrl = if (league.countryCode.length == 2 && league.countryCode !in setOf("AF", "AS", "EU")) {
+    "https://flagcdn.com/w80/${league.countryCode.lowercase()}.png"
+  } else {
+    null
+  }
 
   Surface(
     modifier = Modifier
       .fillMaxWidth()
       .scale(scale)
-      .heightIn(min = 104.dp)
-      .onFocusChanged { isFocused = it.isFocused }
-      .focusable()
-      .clickable(onClick = onClick)
+      .heightIn(min = 90.dp)
+      .tvSingleClick(
+        onFocusedChanged = { isFocused = it },
+        onClick = onClick,
+      )
       .testTag("league_card_${league.leagueKey}"),
-    shape = RoundedCornerShape(14.dp),
+    shape = RoundedCornerShape(12.dp),
     color = if (isFocused) semantic.surfaceElevated else MaterialTheme.colorScheme.surface,
     border = BorderStroke(
-      width = if (isFocused) 2.5.dp else 1.dp,
-      color = if (isFocused) semantic.focusRing else semantic.cardBorder.copy(alpha = 0.7f),
+      width = if (isFocused) 1.5.dp else 1.dp,
+      color = if (isFocused) semantic.focusRing.copy(alpha = 0.85f) else semantic.cardBorder.copy(alpha = 0.6f),
     ),
   ) {
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(16.dp),
+        .padding(14.dp),
       verticalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(
@@ -162,37 +170,33 @@ private fun LeagueGridCard(
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        Surface(
-          shape = RoundedCornerShape(8.dp),
-          color = MaterialTheme.colorScheme.primaryContainer,
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          Text(
-            text = "#${league.priorityOrder}",
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = BadgeMonoStyle,
-            color = MaterialTheme.colorScheme.onPrimaryContainer,
-          )
+          Surface(
+            shape = RoundedCornerShape(6.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+          ) {
+            Text(
+              text = "#${league.priorityOrder}",
+              modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp),
+              style = BadgeMonoStyle,
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
+            )
+          }
+          CountryFlagBadge(flagUrl = flagUrl, countryCode = league.countryCode)
         }
-        Surface(
-          shape = RoundedCornerShape(8.dp),
-          color = MaterialTheme.colorScheme.surfaceVariant,
-        ) {
-          Text(
-            text = league.shortCode,
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-            style = BadgeMonoStyle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
+        LeagueBadgeImage(logoUrl = null, league = league, size = 24.dp)
       }
 
       Column(
-        modifier = Modifier.padding(top = 12.dp),
+        modifier = Modifier.padding(top = 10.dp),
         verticalArrangement = Arrangement.spacedBy(2.dp),
       ) {
         Text(
           text = league.displayName(language),
-          style = MaterialTheme.typography.titleMedium,
+          style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onSurface,
           maxLines = 1,
@@ -222,12 +226,12 @@ private fun LeagueFixturesDetailView(
     modifier = modifier
       .fillMaxSize()
       .testTag("screen_league_detail"),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
+    verticalArrangement = Arrangement.spacedBy(10.dp),
   ) {
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(14.dp),
+      horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       TvActionButton(
         label = strings.backToLeagues,
@@ -236,16 +240,17 @@ private fun LeagueFixturesDetailView(
         modifier = Modifier.testTag("back_to_leagues_button"),
       )
       Surface(
-        shape = RoundedCornerShape(8.dp),
+        shape = RoundedCornerShape(6.dp),
         color = MaterialTheme.colorScheme.primaryContainer,
       ) {
         Text(
           text = "#${league.priorityOrder}",
-          modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+          modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp),
           style = BadgeMonoStyle,
           color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
       }
+      LeagueBadgeImage(logoUrl = state.leagueWindowMatches.firstOrNull()?.leagueLogoUrl, league = league, size = 28.dp)
       Text(
         text = league.displayName(lang),
         style = MaterialTheme.typography.headlineMedium,
@@ -260,12 +265,12 @@ private fun LeagueFixturesDetailView(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(14.dp),
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder.copy(alpha = 0.7f)),
+        border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder.copy(alpha = 0.65f)),
       ) {
         Column(
           modifier = Modifier
             .fillMaxWidth()
-            .padding(40.dp),
+            .padding(36.dp),
           horizontalAlignment = Alignment.CenterHorizontally,
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
@@ -283,14 +288,14 @@ private fun LeagueFixturesDetailView(
       }
     } else {
       LazyColumn(
-        contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        contentPadding = PaddingValues(bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         items(
           items = state.leagueWindowMatches,
           key = { it.id },
         ) { match ->
-          Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+          Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
             Text(
               text = match.localDateCasablanca,
               style = BadgeMonoStyle,
@@ -299,6 +304,7 @@ private fun LeagueFixturesDetailView(
             )
             MatchRowCard(
               match = match,
+              defaultCountryCode = league.countryCode,
               language = lang,
               use24Hour = state.settings.use24HourFormat,
               isFavorite = match.id in state.settings.favoriteMatchIds,

@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SportsSoccer
 import androidx.compose.material.icons.outlined.StarOutline
@@ -38,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
@@ -50,6 +53,7 @@ import com.example.ui.TvUiState
 import com.example.ui.components.LeagueSectionHeader
 import com.example.ui.components.LivePulseBadge
 import com.example.ui.components.MatchRowCard
+import com.example.ui.components.TeamCrestImage
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvFilterPill
 import com.example.ui.strings.AppStrings
@@ -61,35 +65,43 @@ import com.example.ui.theme.ScoreDisplayStyle
 fun TvMatchesScreen(
   state: TvUiState,
   isHomeMode: Boolean,
+  isLiveOnlyMode: Boolean,
   strings: AppStrings,
   onSelectDay: (DayBucket) -> Unit,
   onSetFilter: (MatchesFilter) -> Unit,
   onToggleFavorite: (String) -> Unit,
   onRefresh: () -> Unit,
+  onGoToWeekSchedule: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val lang = state.settings.language
   val use24Hour = state.settings.use24HourFormat
   val semantic = OELiveThemeTokens.colors
+  val activeGroups = if (isLiveOnlyMode) state.liveGroupedMatches else state.groupedMatches
 
   LazyColumn(
     modifier = modifier
       .fillMaxSize()
-      .testTag(if (isHomeMode) "screen_home" else "screen_matches"),
-    contentPadding = PaddingValues(bottom = 28.dp),
-    verticalArrangement = Arrangement.spacedBy(8.dp),
+      .testTag(
+        when {
+          isLiveOnlyMode -> "screen_live"
+          isHomeMode -> "screen_home"
+          else -> "screen_matches"
+        },
+      ),
+    contentPadding = PaddingValues(bottom = 24.dp),
+    verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
     if (isHomeMode) {
       item(key = "hero_banner") {
         HeroStadiumBanner(
           featuredMatch = state.featuredMatch,
-          liveCountToday = state.liveCountToday,
+          liveCountNow = state.liveCountNow,
           lastUpdatedText = CasablancaTime.formatLastUpdated(
             state.lastUpdatedEpochMillis,
             lang,
             use24Hour,
           ),
-          sourceLabel = strings.sourceLabel(state.feedSource),
           language = lang,
           use24Hour = use24Hour,
           strings = strings,
@@ -97,24 +109,51 @@ fun TvMatchesScreen(
       }
     }
 
-    item(key = "filters_bar") {
-      Column(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(top = if (isHomeMode) 8.dp else 4.dp, bottom = 6.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp),
-      ) {
+    if (isLiveOnlyMode) {
+      item(key = "live_header") {
         Row(
-          modifier = Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 4.dp),
           horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
         ) {
-          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            DayBucket.entries.forEach { bucket ->
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+          ) {
+            LivePulseBadge(label = strings.liveNowCount(state.liveCountNow))
+            Text(
+              text = strings.tabLive,
+              style = MaterialTheme.typography.headlineMedium,
+              color = MaterialTheme.colorScheme.onBackground,
+            )
+          }
+          TvActionButton(
+            label = strings.backToWeekSchedule,
+            onClick = onGoToWeekSchedule,
+            modifier = Modifier.testTag("live_back_to_week_button"),
+          )
+        }
+      }
+    } else {
+      item(key = "filters_bar") {
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = if (isHomeMode) 6.dp else 2.dp, bottom = 4.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          // Full 7-day rolling schedule strip (-1 .. +5 in Africa/Casablanca)
+          LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            items(DayBucket.entries) { bucket ->
               val dateStr = state.dayWindowDates[bucket].orEmpty()
-              val shortDate = CasablancaTime.formatShortDateLabel(dateStr, lang)
+              val shortDate = CasablancaTime.formatShortDateLabel(dateStr)
               TvFilterPill(
-                label = strings.dayLabel(bucket),
+                label = strings.dayLabel(bucket, dateStr, lang),
                 sublabel = shortDate,
                 selected = state.selectedDay == bucket,
                 onClick = { onSelectDay(bucket) },
@@ -124,7 +163,7 @@ fun TvMatchesScreen(
           }
 
           if (!isHomeMode) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
               TvFilterPill(
                 label = strings.filterAll,
                 selected = state.matchesFilter == MatchesFilter.ALL,
@@ -146,47 +185,40 @@ fun TvMatchesScreen(
                 modifier = Modifier.testTag("filter_favorites"),
               )
             }
-          } else {
-            Surface(
-              shape = RoundedCornerShape(10.dp),
-              color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
-            ) {
-              Text(
-                text = strings.noChannelsBadge,
-                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-              )
-            }
           }
         }
       }
     }
 
-    if (state.groupedMatches.isEmpty()) {
+    if (activeGroups.isEmpty()) {
       item(key = "empty_state") {
         EmptyMatchesCard(
-          isFavoritesFilter = !isHomeMode && state.matchesFilter == MatchesFilter.FAVORITES_ONLY,
+          isLiveOnly = isLiveOnlyMode,
+          isFavoritesFilter = !isHomeMode && !isLiveOnlyMode && state.matchesFilter == MatchesFilter.FAVORITES_ONLY,
           strings = strings,
           onRefresh = onRefresh,
+          onGoToWeekSchedule = onGoToWeekSchedule,
         )
       }
     } else {
-      state.groupedMatches.forEach { group ->
+      activeGroups.forEach { group ->
+        val sampleMatch = group.matches.firstOrNull()
         item(key = "header_${group.league.leagueKey}") {
           LeagueSectionHeader(
-            priorityOrder = group.league.priorityOrder,
-            shortCode = group.league.shortCode,
+            league = group.league,
+            leagueLogoUrl = sampleMatch?.leagueLogoUrl,
+            flagUrl = sampleMatch?.resolvedFlagUrl(group.league.countryCode),
             leagueName = group.league.displayName(lang),
             countText = strings.matchCount(group.matches.size),
           )
         }
         items(
           items = group.matches,
-          key = { it.id },
+          key = { "${if (isLiveOnlyMode) "live" else "list"}_${it.id}" },
         ) { match ->
           MatchRowCard(
             match = match,
+            defaultCountryCode = group.league.countryCode,
             language = lang,
             use24Hour = use24Hour,
             isFavorite = match.id in state.settings.favoriteMatchIds,
@@ -202,20 +234,20 @@ fun TvMatchesScreen(
 @Composable
 private fun HeroStadiumBanner(
   featuredMatch: MatchItem?,
-  liveCountToday: Int,
+  liveCountNow: Int,
   lastUpdatedText: String,
-  sourceLabel: String,
   language: AppLanguage,
   use24Hour: Boolean,
   strings: AppStrings,
 ) {
   val semantic = OELiveThemeTokens.colors
+  // Compact TV hero banner (118.dp) so significantly more matches show above the fold
   Surface(
     modifier = Modifier
       .fillMaxWidth()
-      .height(178.dp),
-    shape = RoundedCornerShape(18.dp),
-    border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.8f)),
+      .height(118.dp),
+    shape = RoundedCornerShape(14.dp),
+    border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.7f)),
   ) {
     Box(modifier = Modifier.fillMaxSize()) {
       Image(
@@ -229,7 +261,7 @@ private fun HeroStadiumBanner(
           .fillMaxSize()
           .background(
             Brush.horizontalGradient(
-              colors = listOf(semantic.heroScrimStart, semantic.heroScrimEnd, Color(0xAA090D12)),
+              colors = listOf(semantic.heroScrimStart, semantic.heroScrimEnd, Color(0xCC0A0B0E)),
             ),
           ),
       )
@@ -237,64 +269,52 @@ private fun HeroStadiumBanner(
       Row(
         modifier = Modifier
           .fillMaxSize()
-          .padding(horizontal = 24.dp, vertical = 18.dp),
+          .padding(horizontal = 20.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
       ) {
         Column(
           modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
           Row(
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
-            LivePulseBadge(label = strings.liveNowCount(liveCountToday))
-            Surface(
-              shape = RoundedCornerShape(999.dp),
-              color = Color.White.copy(alpha = 0.14f),
-            ) {
-              Text(
-                text = sourceLabel,
-                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                style = MaterialTheme.typography.labelSmall,
-                color = Color.White,
-              )
-            }
+            LivePulseBadge(label = strings.liveNowCount(liveCountNow))
+            Text(
+              text = "${strings.lastUpdatedLabel}: $lastUpdatedText",
+              style = MaterialTheme.typography.labelSmall,
+              color = Color.White.copy(alpha = 0.78f),
+            )
           }
-
           Text(
             text = strings.heroTitle,
-            style = MaterialTheme.typography.headlineMedium,
+            style = MaterialTheme.typography.titleLarge,
             color = Color.White,
             maxLines = 1,
           )
           Text(
             text = strings.heroSubtitle,
-            style = MaterialTheme.typography.bodyMedium,
-            color = Color.White.copy(alpha = 0.82f),
+            style = MaterialTheme.typography.labelMedium,
+            color = Color.White.copy(alpha = 0.78f),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-          )
-          Text(
-            text = "${strings.lastUpdatedLabel}: $lastUpdatedText",
-            style = MaterialTheme.typography.labelMedium,
-            color = Color(0xFF6EE7B7),
           )
         }
 
         if (featuredMatch != null) {
-          Spacer(modifier = Modifier.width(18.dp))
+          Spacer(modifier = Modifier.width(16.dp))
           val league = LeagueCatalog.findByKey(featuredMatch.leagueKey)
           Surface(
             modifier = Modifier.width(340.dp),
-            shape = RoundedCornerShape(14.dp),
-            color = Color(0xCC0D141C),
-            border = BorderStroke(1.dp, Color.White.copy(alpha = 0.18f)),
+            shape = RoundedCornerShape(12.dp),
+            color = Color(0xD90E1015),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
           ) {
             Column(
-              modifier = Modifier.padding(horizontal = 18.dp, vertical = 14.dp),
-              verticalArrangement = Arrangement.spacedBy(8.dp),
+              modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+              verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
               Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -303,8 +323,8 @@ private fun HeroStadiumBanner(
               ) {
                 Text(
                   text = league?.displayName(language) ?: strings.featuredMatchLabel,
-                  style = MaterialTheme.typography.labelMedium,
-                  color = Color(0xFF6EE7B7),
+                  style = MaterialTheme.typography.labelSmall,
+                  color = Color(0xFFFFB3BA),
                   maxLines = 1,
                   overflow = TextOverflow.Ellipsis,
                 )
@@ -321,42 +341,58 @@ private fun HeroStadiumBanner(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
               ) {
-                Text(
-                  text = featuredMatch.homeName(language),
+                Row(
                   modifier = Modifier.weight(1f),
-                  style = MaterialTheme.typography.titleSmall,
-                  fontWeight = FontWeight.Bold,
-                  color = Color.White,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-                Box(modifier = Modifier.padding(horizontal = 10.dp)) {
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.End,
+                ) {
+                  Text(
+                    text = featuredMatch.homeName(language),
+                    modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                  TeamCrestImage(featuredMatch.homeLogoUrl, featuredMatch.homeName(language), size = 22.dp)
+                }
+
+                Box(modifier = Modifier.padding(horizontal = 8.dp)) {
                   if (featuredMatch.status == MatchStatus.UPCOMING ||
                     featuredMatch.homeScore == null ||
                     featuredMatch.awayScore == null
                   ) {
                     Text(
                       text = CasablancaTime.formatTimeFrom24(featuredMatch.kickoffTime24, use24Hour),
-                      style = ClockTabularStyle,
-                      color = Color(0xFF34D399),
+                      style = ClockTabularStyle.copy(fontSize = 15.sp),
+                      color = Color.White,
                     )
                   } else {
                     Text(
                       text = "${featuredMatch.homeScore}-${featuredMatch.awayScore}",
-                      style = ScoreDisplayStyle,
+                      style = ScoreDisplayStyle.copy(fontSize = 18.sp),
                       color = Color.White,
                     )
                   }
                 }
-                Text(
-                  text = featuredMatch.awayName(language),
+
+                Row(
                   modifier = Modifier.weight(1f),
-                  style = MaterialTheme.typography.titleSmall,
-                  fontWeight = FontWeight.Bold,
-                  color = Color.White,
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.Start,
+                ) {
+                  TeamCrestImage(featuredMatch.awayLogoUrl, featuredMatch.awayName(language), size = 22.dp)
+                  Text(
+                    text = featuredMatch.awayName(language),
+                    modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp),
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    fontWeight = FontWeight.Bold,
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                  )
+                }
               }
             }
           }
@@ -368,43 +404,64 @@ private fun HeroStadiumBanner(
 
 @Composable
 private fun EmptyMatchesCard(
+  isLiveOnly: Boolean,
   isFavoritesFilter: Boolean,
   strings: AppStrings,
   onRefresh: () -> Unit,
+  onGoToWeekSchedule: () -> Unit,
 ) {
   Surface(
     modifier = Modifier
       .fillMaxWidth()
-      .padding(vertical = 24.dp),
-    shape = RoundedCornerShape(16.dp),
+      .padding(vertical = 20.dp),
+    shape = RoundedCornerShape(14.dp),
     color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder.copy(alpha = 0.7f)),
+    border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder.copy(alpha = 0.65f)),
   ) {
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(vertical = 42.dp, horizontal = 24.dp),
+        .padding(vertical = 36.dp, horizontal = 24.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+      verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Icon(
-        imageVector = if (isFavoritesFilter) Icons.Outlined.StarOutline else Icons.Outlined.SportsSoccer,
+        imageVector = when {
+          isLiveOnly -> Icons.Outlined.LiveTv
+          isFavoritesFilter -> Icons.Outlined.StarOutline
+          else -> Icons.Outlined.SportsSoccer
+        },
         contentDescription = null,
         tint = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.size(44.dp),
+        modifier = Modifier.size(40.dp),
       )
       Text(
-        text = if (isFavoritesFilter) strings.emptyFavoritesTitle else strings.emptyMatchesTitle,
+        text = when {
+          isLiveOnly -> strings.emptyLiveTitle
+          isFavoritesFilter -> strings.emptyFavoritesTitle
+          else -> strings.emptyMatchesTitle
+        },
         style = MaterialTheme.typography.titleLarge,
         color = MaterialTheme.colorScheme.onSurface,
       )
       Text(
-        text = if (isFavoritesFilter) strings.emptyFavoritesBody else strings.emptyMatchesBody,
+        text = when {
+          isLiveOnly -> strings.emptyLiveBody
+          isFavoritesFilter -> strings.emptyFavoritesBody
+          else -> strings.emptyMatchesBody
+        },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
-      if (!isFavoritesFilter) {
-        Spacer(modifier = Modifier.height(6.dp))
+      Spacer(modifier = Modifier.height(4.dp))
+      if (isLiveOnly) {
+        TvActionButton(
+          label = strings.backToWeekSchedule,
+          isPrimary = true,
+          onClick = onGoToWeekSchedule,
+          modifier = Modifier.testTag("empty_live_week_button"),
+        )
+      } else if (!isFavoritesFilter) {
         TvActionButton(
           label = strings.refreshNow,
           icon = Icons.Outlined.Refresh,

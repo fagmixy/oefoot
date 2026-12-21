@@ -18,10 +18,15 @@ data class FixtureEntity(
   @PrimaryKey val id: String,
   val leagueKey: String,
   val priorityOrder: Int,
+  val leagueLogoUrl: String?,
+  val countryCode: String?,
+  val countryFlagUrl: String?,
   val homeTeamAr: String,
   val homeTeamEn: String,
+  val homeLogoUrl: String?,
   val awayTeamAr: String,
   val awayTeamEn: String,
+  val awayLogoUrl: String?,
   val homeScore: Int?,
   val awayScore: Int?,
   val kickoffTime24: String,
@@ -52,6 +57,9 @@ interface FixtureDao {
   @Query("SELECT COUNT(*) FROM fixtures")
   suspend fun countFixtures(): Int
 
+  @Query("SELECT COUNT(*) FROM fixtures WHERE localDateCasablanca IN (:validDates)")
+  suspend fun countInWindow(validDates: List<String>): Int
+
   @Query("DELETE FROM fixtures")
   suspend fun clearFixtures()
 
@@ -71,7 +79,7 @@ interface FixtureDao {
 
 @Database(
   entities = [FixtureEntity::class, CacheMetaEntity::class],
-  version = 1,
+  version = 2,
   exportSchema = false,
 )
 abstract class FixturesDatabase : RoomDatabase() {
