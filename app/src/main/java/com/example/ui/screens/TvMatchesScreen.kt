@@ -1,10 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,8 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -32,35 +27,19 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.example.R
-import com.example.data.LeagueCatalog
-import com.example.data.model.AppLanguage
 import com.example.data.model.DayBucket
-import com.example.data.model.MatchItem
-import com.example.data.model.MatchStatus
 import com.example.data.model.MatchesFilter
 import com.example.data.time.CasablancaTime
 import com.example.ui.TvUiState
 import com.example.ui.components.LeagueSectionHeader
 import com.example.ui.components.LivePulseBadge
 import com.example.ui.components.MatchRowCard
-import com.example.ui.components.TeamCrestImage
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvFilterPill
 import com.example.ui.strings.AppStrings
-import com.example.ui.theme.ClockTabularStyle
 import com.example.ui.theme.OELiveThemeTokens
-import com.example.ui.theme.ScoreDisplayStyle
 
 @Composable
 fun TvMatchesScreen(
@@ -93,23 +72,6 @@ fun TvMatchesScreen(
     contentPadding = PaddingValues(bottom = 24.dp),
     verticalArrangement = Arrangement.spacedBy(6.dp),
   ) {
-    if (isHomeMode) {
-      item(key = "hero_banner") {
-        HeroStadiumBanner(
-          featuredMatch = state.featuredMatch,
-          liveCountNow = state.liveCountNow,
-          lastUpdatedText = CasablancaTime.formatLastUpdated(
-            state.lastUpdatedEpochMillis,
-            lang,
-            use24Hour,
-          ),
-          language = lang,
-          use24Hour = use24Hour,
-          strings = strings,
-        )
-      }
-    }
-
     if (isLiveOnlyMode) {
       item(key = "live_header") {
         Row(
@@ -142,7 +104,7 @@ fun TvMatchesScreen(
         Column(
           modifier = Modifier
             .fillMaxWidth()
-            .padding(top = if (isHomeMode) 6.dp else 2.dp, bottom = 4.dp),
+            .padding(top = 2.dp, bottom = 4.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
           // Full 7-day rolling schedule strip (-1 .. +5 in Africa/Casablanca)
@@ -226,179 +188,6 @@ fun TvMatchesScreen(
             strings = strings,
             onToggleFavorite = { onToggleFavorite(match.id) },
           )
-        }
-      }
-    }
-  }
-}
-
-@Composable
-private fun HeroStadiumBanner(
-  featuredMatch: MatchItem?,
-  liveCountNow: Int,
-  lastUpdatedText: String,
-  language: AppLanguage,
-  use24Hour: Boolean,
-  strings: AppStrings,
-) {
-  val semantic = OELiveThemeTokens.colors
-  // Compact TV hero banner (118.dp) so significantly more matches show above the fold
-  Surface(
-    modifier = Modifier
-      .fillMaxWidth()
-      .height(118.dp),
-    shape = RoundedCornerShape(14.dp),
-    border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.7f)),
-  ) {
-    Box(modifier = Modifier.fillMaxSize()) {
-      Image(
-        painter = painterResource(id = R.drawable.img_hero_stadium),
-        contentDescription = stringResource(R.string.cd_hero_stadium),
-        modifier = Modifier.fillMaxSize(),
-        contentScale = ContentScale.Crop,
-      )
-      Box(
-        modifier = Modifier
-          .fillMaxSize()
-          .background(
-            Brush.horizontalGradient(
-              colors = listOf(semantic.heroScrimStart, semantic.heroScrimEnd, Color(0xCC0A0B0E)),
-            ),
-          ),
-      )
-
-      Row(
-        modifier = Modifier
-          .fillMaxSize()
-          .padding(horizontal = 20.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically,
-      ) {
-        Column(
-          modifier = Modifier.weight(1f),
-          verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-          Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-          ) {
-            LivePulseBadge(label = strings.liveNowCount(liveCountNow))
-            Text(
-              text = "${strings.lastUpdatedLabel}: $lastUpdatedText",
-              style = MaterialTheme.typography.labelSmall,
-              color = Color.White.copy(alpha = 0.78f),
-            )
-          }
-          Text(
-            text = strings.heroTitle,
-            style = MaterialTheme.typography.titleLarge,
-            color = Color.White,
-            maxLines = 1,
-          )
-          Text(
-            text = strings.heroSubtitle,
-            style = MaterialTheme.typography.labelMedium,
-            color = Color.White.copy(alpha = 0.78f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-        }
-
-        if (featuredMatch != null) {
-          Spacer(modifier = Modifier.width(16.dp))
-          val league = LeagueCatalog.findByKey(featuredMatch.leagueKey)
-          Surface(
-            modifier = Modifier.widthIn(min = 340.dp, max = 430.dp),
-            shape = RoundedCornerShape(12.dp),
-            color = Color(0xD90E1015),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
-          ) {
-            Column(
-              modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-              verticalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Text(
-                  text = league?.displayName(language) ?: strings.featuredMatchLabel,
-                  style = MaterialTheme.typography.labelSmall,
-                  color = Color(0xFFFFB3BA),
-                  maxLines = 1,
-                  overflow = TextOverflow.Ellipsis,
-                )
-                if (featuredMatch.status == MatchStatus.LIVE) {
-                  LivePulseBadge(
-                    label = strings.statusLive,
-                    minute = featuredMatch.minute,
-                  )
-                }
-              }
-
-              Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically,
-              ) {
-                Row(
-                  modifier = Modifier.weight(1f),
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.End,
-                ) {
-                  Text(
-                    text = featuredMatch.homeName(language),
-                    modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, lineHeight = 16.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 2,
-                    softWrap = true,
-                  )
-                  TeamCrestImage(featuredMatch.homeLogoUrl, featuredMatch.homeName(language), size = 24.dp)
-                }
-
-                Box(modifier = Modifier.padding(horizontal = 8.dp)) {
-                  if (featuredMatch.status == MatchStatus.UPCOMING ||
-                    featuredMatch.homeScore == null ||
-                    featuredMatch.awayScore == null
-                  ) {
-                    Text(
-                      text = CasablancaTime.formatTimeFrom24(featuredMatch.kickoffTime24, use24Hour),
-                      style = ClockTabularStyle.copy(fontSize = 15.sp),
-                      color = Color.White,
-                    )
-                  } else {
-                    Text(
-                      text = "${featuredMatch.homeScore}-${featuredMatch.awayScore}",
-                      style = ScoreDisplayStyle.copy(fontSize = 18.sp),
-                      color = Color.White,
-                    )
-                  }
-                }
-
-                Row(
-                  modifier = Modifier.weight(1f),
-                  verticalAlignment = Alignment.CenterVertically,
-                  horizontalArrangement = Arrangement.Start,
-                ) {
-                  TeamCrestImage(featuredMatch.awayLogoUrl, featuredMatch.awayName(language), size = 24.dp)
-                  Text(
-                    text = featuredMatch.awayName(language),
-                    modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Start,
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, lineHeight = 16.sp),
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White,
-                    maxLines = 2,
-                    softWrap = true,
-                  )
-                }
-              }
-            }
-          }
         }
       }
     }
