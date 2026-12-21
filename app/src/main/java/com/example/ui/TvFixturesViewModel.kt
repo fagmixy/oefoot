@@ -47,6 +47,7 @@ data class TvUiState(
   val visibleLeagues: List<LeagueEntry> = LeagueCatalog.visibleLeagues(emptyMap()),
   val leagueWindowMatches: List<MatchItem> = emptyList(),
   val leagueCounts: Map<String, Int> = emptyMap(),
+  val leagueLogoUrls: Map<String, String> = emptyMap(),
   val liveCountNow: Int = 0,
   val favoriteCount: Int = 0,
   val featuredMatch: MatchItem? = null,
@@ -93,6 +94,14 @@ class TvFixturesViewModel(
     }
 
     val leagueCounts = windowMatches.groupingBy { it.leagueKey }.eachCount()
+    val leagueLogoUrls = buildMap {
+      for (match in windowMatches) {
+        val url = match.leagueLogoUrl
+        if (!url.isNullOrBlank() && match.leagueKey !in this) {
+          put(match.leagueKey, url)
+        }
+      }
+    }
     // Leagues 1..24 always visible; 25..32 only visible when count > 0 in current 7-day window
     val visibleLeagues = LeagueCatalog.visibleLeagues(leagueCounts)
     val visibleKeySet = visibleLeagues.mapTo(mutableSetOf()) { it.leagueKey }
@@ -142,6 +151,7 @@ class TvFixturesViewModel(
       visibleLeagues = visibleLeagues,
       leagueWindowMatches = leagueMatches,
       leagueCounts = leagueCounts,
+      leagueLogoUrls = leagueLogoUrls,
       liveCountNow = liveMatchesAll.size,
       favoriteCount = settings.favoriteMatchIds.size,
       featuredMatch = featured,

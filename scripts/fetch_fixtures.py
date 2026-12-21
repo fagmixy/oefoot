@@ -20,6 +20,7 @@ Preserves the previous valid fixtures.json when no valid matches can be fetched.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError, as_completed
 import hashlib
 import html
 import json
@@ -35,7 +36,9 @@ from urllib.request import Request, urlopen
 from zoneinfo import ZoneInfo
 
 CASABLANCA_TZ = ZoneInfo("Africa/Casablanca")
-REQUEST_TIMEOUT_SECONDS = 15
+PRIMARY_TIMEOUT_SECONDS = 12
+FALLBACK_TIMEOUT_SECONDS = 10
+REQUEST_TIMEOUT_SECONDS = PRIMARY_TIMEOUT_SECONDS
 
 # Strict catalog of 32 leagues (priorityOrder 1 -> 32).
 # Leagues 1..24 are always visible; 25..32 are conditional (shown in UI when count > 0).
@@ -467,7 +470,11 @@ def casablanca_window_dates() -> List[Tuple[int, str]]:
     return [(offset, (today + timedelta(days=offset)).isoformat()) for offset in WINDOW_OFFSETS]
 
 
-def http_get_text(url: str, accept: str = "application/json,text/html,*/*") -> Optional[str]:
+def http_get_text(
+    url: str,
+    accept: str = "application/json,text/html,*/*",
+    timeout_seconds: int = REQUEST_TIMEOUT_SECONDS,
+) -> Optional[str]:
     req = Request(
         url,
         headers={
@@ -477,15 +484,15 @@ def http_get_text(url: str, accept: str = "application/json,text/html,*/*") -> O
         },
     )
     try:
-        with urlopen(req, timeout=REQUEST_TIMEOUT_SECONDS) as resp:
+        with urlopen(req, timeout=timeout_seconds) as resp:
             return resp.read().decode("utf-8", errors="ignore")
     except (URLError, ValueError, TimeoutError, OSError) as exc:
         print(f"[collector] skip {url}: {exc}", file=sys.stderr)
         return None
 
 
-def http_get_json(url: str) -> Optional[Dict[str, Any]]:
-    raw = http_get_text(url, accept="application/json,text/plain,*/*")
+def http_get_json(url: str, timeout_seconds: int = PRIMARY_TIMEOUT_SECONDS) -> Optional[Dict[str, Any]]:
+    raw = http_get_text(url, accept="application/json,text/plain,*/*", timeout_seconds=timeout_seconds)
     if not raw:
         return None
     try:
@@ -558,12 +565,20 @@ def fetch_365scores_adapter(target_date: str, day_offset: int) -> List[Dict[str,
         f"&startDate={formatted}&endDate={formatted}&sports=1"
     )
 
-    payload_ar = http_get_json(ar_url)
+    # Fetch Arabic & English feeds concurrently so both languages receive FULL team names.
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        ar_future = pool.submit(http_get_json, ar_url, PRIMARY_TIMEOUT_SECONDS)
+        en_future = pool.submit(http_get_json, en_url, PRIMARY_TIMEOUT_SECONDS)
+        try:
+            payload_ar = ar_future.result(timeout=PRIMARY_TIMEOUT_SECONDS + 2)
+        except FuturesTimeoutError:
+            payload_ar = None
+        try:
+            payload_en = en_future.result(timeout=PRIMARY_TIMEOUT_SECONDS + 2) or {}
+        except FuturesTimeoutError:
+            payload_en = {}
     if not payload_ar:
         return []
-
-    # Optional English lookup so English mode displays full team names instead of abbreviations.
-    payload_en = http_get_json(en_url) or {}
     en_games: Dict[Any, Dict[str, Any]] = {
         g.get("id"): g for g in payload_en.get("games", []) if isinstance(g, dict) and "id" in g
     }
@@ -609,10 +624,15 @@ def fetch_365scores_adapter(target_date: str, day_offset: int) -> List[Dict[str,
         # Always prefer full team names (never short symbolic codes unless full name is absent).
         home_name_ar = strip_forbidden(home_ar.get("name") or home_en.get("name") or "")
         away_name_ar = strip_forbidden(away_ar.get("name") or away_en.get("name") or "")
-        home_name_en = strip_forbidden(home_en.get("name") or home_ar.get("longName") or home_name_ar)
-        away_name_en = strip_forbidden(away_en.get("name") or away_ar.get("longName") or away_name_ar)
+        home_name_en = strip_forbidden(home_en.get("name") or home_ar.get("longName") or home_ar.get("name") or "")
+        away_name_en = strip_forbidden(away_en.get("name") or away_ar.get("longName") or away_ar.get("name") or "")
         if not home_name_ar or not away_name_ar:
             continue
+        # Guard against rare 2-3 char uppercase abbreviations when a fuller name exists
+        if len(home_name_en) <= 3 and home_ar.get("name") and len(str(home_ar.get("name")).strip()) > 3:
+            home_name_en = strip_forbidden(home_ar.get("longName") or home_name_ar)
+        if len(away_name_en) <= 3 and away_ar.get("name") and len(str(away_ar.get("name")).strip()) > 3:
+            away_name_en = strip_forbidden(away_ar.get("longName") or away_name_ar)
 
         status, minute_val = map_365scores_status(game)
         home_score = parse_score(home_ar.get("score"))
@@ -663,7 +683,7 @@ def _normalize_fallback_status(raw: str) -> Tuple[str, Optional[str]]:
 def fetch_btolat_fallback(target_date: str, day_offset: int) -> List[Dict[str, Any]]:
     """Fallback adapter 1: Btolat match schedule page parser (metadata only)."""
     url = f"https://www.btolat.com/matches?date={target_date}"
-    body = http_get_text(url, accept="text/html,*/*")
+    body = http_get_text(url, accept="text/html,*/*", timeout_seconds=FALLBACK_TIMEOUT_SECONDS)
     if not body:
         return []
 
@@ -725,7 +745,7 @@ def fetch_btolat_fallback(target_date: str, day_offset: int) -> List[Dict[str, A
 def fetch_filgoal_fallback(target_date: str, day_offset: int) -> List[Dict[str, Any]]:
     """Fallback adapter 2: Filgoal match center parser (metadata only)."""
     url = f"https://www.filgoal.com/matches/?date={target_date}"
-    body = http_get_text(url, accept="text/html,*/*")
+    body = http_get_text(url, accept="text/html,*/*", timeout_seconds=FALLBACK_TIMEOUT_SECONDS)
     if not body:
         return []
 
@@ -788,12 +808,31 @@ def collect_for_date(target_date: str, day_offset: int) -> List[Dict[str, Any]]:
     primary = fetch_365scores_adapter(target_date, day_offset)
     if primary:
         return primary
-    print(f"[collector] primary empty for {target_date}; trying fallback 1", file=sys.stderr)
-    fb1 = fetch_btolat_fallback(target_date, day_offset)
-    if fb1:
-        return fb1
-    print(f"[collector] fallback 1 empty for {target_date}; trying fallback 2", file=sys.stderr)
-    return fetch_filgoal_fallback(target_date, day_offset)
+    print(
+        f"[collector] primary (365Scores) empty/failed for {target_date}; launching async fallbacks ({FALLBACK_TIMEOUT_SECONDS}s timeout)",
+        file=sys.stderr,
+    )
+    fallback_results: List[Dict[str, Any]] = []
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futures = {
+            pool.submit(fetch_btolat_fallback, target_date, day_offset): "btolat",
+            pool.submit(fetch_filgoal_fallback, target_date, day_offset): "filgoal",
+        }
+        try:
+            for fut in as_completed(futures, timeout=FALLBACK_TIMEOUT_SECONDS + 3):
+                src = futures[fut]
+                try:
+                    rows = fut.result()
+                    if rows:
+                        print(f"[collector] fallback '{src}' returned {len(rows)} fixtures for {target_date}", file=sys.stderr)
+                        fallback_results.extend(rows)
+                        if fallback_results:
+                            break
+                except Exception as exc:
+                    print(f"[collector] fallback '{src}' failed for {target_date}: {exc}", file=sys.stderr)
+        except FuturesTimeoutError:
+            print(f"[collector] fallback timeout reached for {target_date}", file=sys.stderr)
+    return fallback_results
 
 
 def sort_matches(matches: List[Dict[str, Any]]) -> List[Dict[str, Any]]:

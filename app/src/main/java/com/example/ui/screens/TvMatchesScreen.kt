@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -307,7 +308,7 @@ private fun HeroStadiumBanner(
           Spacer(modifier = Modifier.width(16.dp))
           val league = LeagueCatalog.findByKey(featuredMatch.leagueKey)
           Surface(
-            modifier = Modifier.width(340.dp),
+            modifier = Modifier.widthIn(min = 340.dp, max = 430.dp),
             shape = RoundedCornerShape(12.dp),
             color = Color(0xD90E1015),
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)),
@@ -349,13 +350,14 @@ private fun HeroStadiumBanner(
                   Text(
                     text = featuredMatch.homeName(language),
                     modifier = Modifier.weight(1f, fill = false).padding(end = 6.dp),
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, lineHeight = 16.sp),
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    softWrap = true,
                   )
-                  TeamCrestImage(featuredMatch.homeLogoUrl, featuredMatch.homeName(language), size = 22.dp)
+                  TeamCrestImage(featuredMatch.homeLogoUrl, featuredMatch.homeName(language), size = 24.dp)
                 }
 
                 Box(modifier = Modifier.padding(horizontal = 8.dp)) {
@@ -382,15 +384,16 @@ private fun HeroStadiumBanner(
                   verticalAlignment = Alignment.CenterVertically,
                   horizontalArrangement = Arrangement.Start,
                 ) {
-                  TeamCrestImage(featuredMatch.awayLogoUrl, featuredMatch.awayName(language), size = 22.dp)
+                  TeamCrestImage(featuredMatch.awayLogoUrl, featuredMatch.awayName(language), size = 24.dp)
                   Text(
                     text = featuredMatch.awayName(language),
                     modifier = Modifier.weight(1f, fill = false).padding(start = 6.dp),
-                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+                    style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp, lineHeight = 16.sp),
                     fontWeight = FontWeight.Bold,
                     color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
+                    maxLines = 2,
+                    softWrap = true,
                   )
                 }
               }

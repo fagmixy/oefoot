@@ -14,7 +14,9 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -75,6 +77,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -82,7 +85,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,6 +93,7 @@ import androidx.compose.ui.window.DialogProperties
 import coil.compose.SubcomposeAsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
+import coil.size.Precision
 import com.example.R
 import com.example.data.model.AppLanguage
 import com.example.data.model.LeagueEntry
@@ -118,6 +121,12 @@ fun Modifier.tvSingleClick(
   val currentOnClick by rememberUpdatedState(onClick)
   val lastFireAt = remember { mutableLongStateOf(0L) }
   val interactionSource = remember { MutableInteractionSource() }
+  val isHovered by interactionSource.collectIsHoveredAsState()
+  var isFocused by remember { mutableStateOf(false) }
+
+  LaunchedEffect(isFocused, isHovered) {
+    onFocusedChanged(isFocused || isHovered)
+  }
 
   val fireOnce = {
     val now = SystemClock.elapsedRealtime()
@@ -128,7 +137,8 @@ fun Modifier.tvSingleClick(
   }
 
   this
-    .onFocusChanged { onFocusedChanged(it.isFocused) }
+    .hoverable(interactionSource = interactionSource, enabled = enabled)
+    .onFocusChanged { isFocused = it.isFocused }
     .onKeyEvent { keyEvent ->
       if (!enabled) return@onKeyEvent false
       val isConfirmKey = keyEvent.key == Key.DirectionCenter ||
@@ -295,15 +305,14 @@ private fun TopNavTabItem(
   )
   val semantic = OELiveThemeTokens.colors
 
-  // Inactive & unfocused tabs MUST be completely transparent with zero fixed background
-  val containerColor = when {
-    selected -> MaterialTheme.colorScheme.primary
-    isFocused -> semantic.surfaceElevated.copy(alpha = 0.9f)
-    else -> Color.Transparent
-  }
+  // Transparent background for ALL states (no solid red fill).
+  // Active tab uses a thin crimson underline; focused/hovered tab adds a crisp crimson border.
   val contentColor = when {
-    selected -> Color.White
-    isFocused -> MaterialTheme.colorScheme.onBackground
+    selected || isFocused -> MaterialTheme.colorScheme.onBackground
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
+  }
+  val iconTint = when {
+    selected || isFocused -> MaterialTheme.colorScheme.primary
     else -> MaterialTheme.colorScheme.onSurfaceVariant
   }
 
@@ -316,39 +325,55 @@ private fun TopNavTabItem(
         onClick = onClick,
       ),
     shape = RoundedCornerShape(10.dp),
-    color = containerColor,
+    color = Color.Transparent,
     border = if (isFocused) {
-      BorderStroke(1.5.dp, if (selected) Color.White.copy(alpha = 0.85f) else semantic.focusRing.copy(alpha = 0.8f))
+      BorderStroke(1.5.dp, semantic.focusRing)
     } else {
       null
     },
   ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    Box(
+      modifier = Modifier.heightIn(min = 48.dp),
+      contentAlignment = Alignment.Center,
     ) {
-      if (showLiveDot) {
-        PulsingDot(
-          color = if (selected) Color.White else semantic.livePulse,
-          size = 7.dp,
-        )
-      } else {
-        Icon(
-          imageVector = icon,
-          contentDescription = null,
-          tint = contentColor,
-          modifier = Modifier.size(16.dp),
+      Row(
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        if (showLiveDot) {
+          PulsingDot(
+            color = semantic.livePulse,
+            size = 7.dp,
+          )
+        } else {
+          Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = iconTint,
+            modifier = Modifier.size(16.dp),
+          )
+        }
+        Text(
+          text = label,
+          color = contentColor,
+          style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+          fontWeight = if (selected || isFocused) FontWeight.Bold else FontWeight.Medium,
+          maxLines = 1,
+          softWrap = false,
         )
       }
-      Text(
-        text = label,
-        color = contentColor,
-        style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
-        fontWeight = if (selected || isFocused) FontWeight.Bold else FontWeight.Medium,
-        maxLines = 1,
-        softWrap = false,
-      )
+      if (selected) {
+        Box(
+          modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .width(26.dp)
+            .height(2.5.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(MaterialTheme.colorScheme.primary),
+        )
+      }
     }
   }
 }
@@ -474,14 +499,11 @@ fun TvFilterPill(
     label = "pill_scale",
   )
   val semantic = OELiveThemeTokens.colors
-  val bg = when {
-    selected -> MaterialTheme.colorScheme.primary
-    isFocused -> semantic.surfaceElevated
-    else -> MaterialTheme.colorScheme.surface
-  }
+  // Transparent background for ALL filter pills (no solid red fill).
+  // Active pill uses a crisp thin crimson bottom underline; focused/hovered pill adds a red border.
   val fg = when {
-    selected -> Color.White
-    else -> MaterialTheme.colorScheme.onSurface
+    selected || isFocused -> MaterialTheme.colorScheme.onBackground
+    else -> MaterialTheme.colorScheme.onSurfaceVariant
   }
 
   Surface(
@@ -493,46 +515,60 @@ fun TvFilterPill(
         onClick = onClick,
       ),
     shape = RoundedCornerShape(10.dp),
-    color = bg,
-    border = BorderStroke(
-      width = if (isFocused) 1.5.dp else 1.dp,
-      color = when {
-        isFocused && selected -> Color.White.copy(alpha = 0.85f)
-        isFocused -> semantic.focusRing.copy(alpha = 0.8f)
-        selected -> MaterialTheme.colorScheme.primary
-        else -> semantic.cardBorder.copy(alpha = 0.65f)
-      },
-    ),
+    color = Color.Transparent,
+    border = if (isFocused) {
+      BorderStroke(1.5.dp, semantic.focusRing)
+    } else if (!selected) {
+      BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.35f))
+    } else {
+      null
+    },
   ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(6.dp),
+    Box(
+      modifier = Modifier.heightIn(min = 48.dp),
+      contentAlignment = Alignment.Center,
     ) {
-      if (leadingDotColor != null) {
-        Box(
-          modifier = Modifier
-            .size(7.dp)
-            .clip(CircleShape)
-            .background(if (selected) Color.White else leadingDotColor),
-        )
-      }
-      Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-          text = label,
-          color = fg,
-          style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
-          fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-          maxLines = 1,
-        )
-        if (!sublabel.isNullOrBlank()) {
-          Text(
-            text = sublabel,
-            color = fg.copy(alpha = if (selected) 0.88f else 0.68f),
-            style = BadgeMonoStyle.copy(fontSize = 10.sp),
-            maxLines = 1,
+      Row(
+        modifier = Modifier.padding(horizontal = 12.dp, vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+      ) {
+        if (leadingDotColor != null) {
+          Box(
+            modifier = Modifier
+              .size(7.dp)
+              .clip(CircleShape)
+              .background(leadingDotColor),
           )
         }
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+          Text(
+            text = label,
+            color = fg,
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 12.sp),
+            fontWeight = if (selected || isFocused) FontWeight.Bold else FontWeight.Medium,
+            maxLines = 1,
+          )
+          if (!sublabel.isNullOrBlank()) {
+            Text(
+              text = sublabel,
+              color = fg.copy(alpha = if (selected) 0.9f else 0.65f),
+              style = BadgeMonoStyle.copy(fontSize = 10.sp),
+              maxLines = 1,
+            )
+          }
+        }
+      }
+      if (selected) {
+        Box(
+          modifier = Modifier
+            .align(Alignment.BottomCenter)
+            .padding(bottom = 3.dp)
+            .width(24.dp)
+            .height(2.dp)
+            .clip(RoundedCornerShape(999.dp))
+            .background(MaterialTheme.colorScheme.primary),
+        )
       }
     }
   }
@@ -588,6 +624,21 @@ fun LivePulseBadge(
   }
 }
 
+private val MONOGRAM_SKIP_PREFIXES = setOf(
+  "fc", "sc", "ac", "as", "cf", "afc", "rc", "cd", "club", "team", "the",
+  "نادي", "منتخب", "فريق", "الجمعية",
+)
+
+private fun extractClubMonogram(rawName: String): String {
+  val words = rawName
+    .trim()
+    .split(Regex("\\s+"))
+    .filter { it.isNotBlank() }
+  val meaningful = words.firstOrNull { it.lowercase() !in MONOGRAM_SKIP_PREFIXES } ?: words.firstOrNull()
+  val clean = meaningful?.filter { it.isLetterOrDigit() }.orEmpty()
+  return clean.take(2).uppercase()
+}
+
 @Composable
 fun TeamCrestImage(
   logoUrl: String?,
@@ -596,14 +647,20 @@ fun TeamCrestImage(
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
+  val density = LocalDensity.current
   val semantic = OELiveThemeTokens.colors
-  val monogram = teamName.trim().take(2).uppercase()
+  val monogram = remember(teamName) { extractClubMonogram(teamName) }
+  val sizePx = remember(size, density) { with(density) { size.roundToPx().coerceAtLeast(32) } }
 
   if (!logoUrl.isNullOrBlank()) {
-    val request = remember(logoUrl) {
+    val request = remember(logoUrl, sizePx) {
       ImageRequest.Builder(context)
         .data(logoUrl)
+        .size(sizePx, sizePx)
+        .precision(Precision.INEXACT)
         .crossfade(true)
+        .memoryCacheKey(logoUrl)
+        .diskCacheKey(logoUrl)
         .diskCachePolicy(CachePolicy.ENABLED)
         .memoryCachePolicy(CachePolicy.ENABLED)
         .build()
@@ -665,15 +722,22 @@ fun CountryFlagBadge(
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
+  val density = LocalDensity.current
   val semantic = OELiveThemeTokens.colors
   val width = 20.dp
   val height = 14.dp
+  val widthPx = remember(density) { with(density) { width.roundToPx().coerceAtLeast(24) } }
+  val heightPx = remember(density) { with(density) { height.roundToPx().coerceAtLeast(16) } }
 
   if (!flagUrl.isNullOrBlank()) {
-    val request = remember(flagUrl) {
+    val request = remember(flagUrl, widthPx, heightPx) {
       ImageRequest.Builder(context)
         .data(flagUrl)
+        .size(widthPx, heightPx)
+        .precision(Precision.INEXACT)
         .crossfade(true)
+        .memoryCacheKey(flagUrl)
+        .diskCacheKey(flagUrl)
         .diskCachePolicy(CachePolicy.ENABLED)
         .memoryCachePolicy(CachePolicy.ENABLED)
         .build()
@@ -734,14 +798,20 @@ fun LeagueBadgeImage(
   modifier: Modifier = Modifier,
 ) {
   val context = LocalContext.current
+  val density = LocalDensity.current
   val semantic = OELiveThemeTokens.colors
   val resolvedUrl = logoUrl ?: league.defaultLogoUrl
+  val sizePx = remember(size, density) { with(density) { size.roundToPx().coerceAtLeast(32) } }
 
   if (!resolvedUrl.isNullOrBlank()) {
-    val request = remember(resolvedUrl) {
+    val request = remember(resolvedUrl, sizePx) {
       ImageRequest.Builder(context)
         .data(resolvedUrl)
+        .size(sizePx, sizePx)
+        .precision(Precision.INEXACT)
         .crossfade(true)
+        .memoryCacheKey(resolvedUrl)
+        .diskCacheKey(resolvedUrl)
         .diskCachePolicy(CachePolicy.ENABLED)
         .memoryCachePolicy(CachePolicy.ENABLED)
         .build()
@@ -891,7 +961,7 @@ fun MatchRowCard(
         }
       }
 
-      // Home Team (full name + crest)
+      // Home Team (full name without ellipsis truncation + crest)
       Row(
         modifier = Modifier.weight(1f),
         verticalAlignment = Alignment.CenterVertically,
@@ -903,16 +973,16 @@ fun MatchRowCard(
             .weight(1f, fill = false)
             .padding(end = 8.dp),
           textAlign = TextAlign.End,
-          style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+          style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 19.sp),
           fontWeight = FontWeight.SemiBold,
           color = MaterialTheme.colorScheme.onSurface,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
+          maxLines = 3,
+          softWrap = true,
         )
         TeamCrestImage(
           logoUrl = match.homeLogoUrl,
           teamName = match.homeName(language),
-          size = 26.dp,
+          size = 28.dp,
         )
       }
 
@@ -960,7 +1030,7 @@ fun MatchRowCard(
         }
       }
 
-      // Away Team (crest + full name)
+      // Away Team (crest + full name without ellipsis truncation)
       Row(
         modifier = Modifier.weight(1f),
         verticalAlignment = Alignment.CenterVertically,
@@ -969,7 +1039,7 @@ fun MatchRowCard(
         TeamCrestImage(
           logoUrl = match.awayLogoUrl,
           teamName = match.awayName(language),
-          size = 26.dp,
+          size = 28.dp,
         )
         Text(
           text = match.awayName(language),
@@ -977,11 +1047,11 @@ fun MatchRowCard(
             .weight(1f, fill = false)
             .padding(start = 8.dp),
           textAlign = TextAlign.Start,
-          style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+          style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 19.sp),
           fontWeight = FontWeight.SemiBold,
           color = MaterialTheme.colorScheme.onSurface,
-          maxLines = 2,
-          overflow = TextOverflow.Ellipsis,
+          maxLines = 3,
+          softWrap = true,
         )
       }
 
@@ -1038,14 +1108,11 @@ fun TvActionButton(
     label = "action_btn_scale",
   )
   val semantic = OELiveThemeTokens.colors
-  val bg = when {
-    isPrimary -> MaterialTheme.colorScheme.primary
-    isFocused -> semantic.surfaceElevated
-    else -> MaterialTheme.colorScheme.surfaceVariant
-  }
-  val fg = when {
-    isPrimary -> Color.White
-    else -> MaterialTheme.colorScheme.onSurface
+  // Transparent surface with subtle accent outline; solid crimson focus border on D-pad / hover
+  val fg = if (isFocused || isPrimary) {
+    MaterialTheme.colorScheme.onBackground
+  } else {
+    MaterialTheme.colorScheme.onSurface
   }
 
   Surface(
@@ -1058,13 +1125,13 @@ fun TvActionButton(
         onClick = onClick,
       ),
     shape = RoundedCornerShape(10.dp),
-    color = bg,
+    color = if (isFocused) semantic.surfaceElevated.copy(alpha = 0.25f) else Color.Transparent,
     border = BorderStroke(
-      width = if (isFocused) 1.5.dp else if (!isPrimary) 1.dp else 0.dp,
+      width = if (isFocused) 1.5.dp else 1.dp,
       color = when {
-        isFocused && isPrimary -> Color.White.copy(alpha = 0.85f)
-        isFocused -> semantic.focusRing.copy(alpha = 0.85f)
-        else -> semantic.cardBorder
+        isFocused -> semantic.focusRing
+        isPrimary -> MaterialTheme.colorScheme.primary.copy(alpha = 0.65f)
+        else -> semantic.cardBorder.copy(alpha = 0.7f)
       },
     ),
   ) {

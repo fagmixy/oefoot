@@ -110,6 +110,7 @@ fun TvLeaguesScreen(
         ) { league ->
           LeagueGridCard(
             league = league,
+            leagueLogoUrl = state.leagueLogoUrls[league.leagueKey],
             matchCount = state.leagueCounts[league.leagueKey] ?: 0,
             strings = strings,
             language = state.settings.language,
@@ -124,6 +125,7 @@ fun TvLeaguesScreen(
 @Composable
 private fun LeagueGridCard(
   league: LeagueEntry,
+  leagueLogoUrl: String?,
   matchCount: Int,
   strings: AppStrings,
   language: AppLanguage,
@@ -187,7 +189,7 @@ private fun LeagueGridCard(
           }
           CountryFlagBadge(flagUrl = flagUrl, countryCode = league.countryCode)
         }
-        LeagueBadgeImage(logoUrl = null, league = league, size = 24.dp)
+        LeagueBadgeImage(logoUrl = leagueLogoUrl, league = league, size = 26.dp)
       }
 
       Column(
@@ -199,8 +201,8 @@ private fun LeagueGridCard(
           style = MaterialTheme.typography.titleSmall,
           fontWeight = FontWeight.Bold,
           color = MaterialTheme.colorScheme.onSurface,
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
+          maxLines = 2,
+          softWrap = true,
         )
         Text(
           text = strings.matchCount(matchCount),

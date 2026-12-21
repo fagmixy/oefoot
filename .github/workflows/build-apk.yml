@@ -15,7 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Optional GitHub Release tag (e.g. v1.0). Leave empty to build Artifact only."
+        description: "GitHub Release tag (e.g. v1.1). Defaults to 'latest' so the APK is published directly."
         required: false
         default: ""
 
@@ -32,11 +32,14 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Java 17
+      - name: Set up Java 21
         uses: actions/setup-java@v4
         with:
           distribution: "temurin"
-          java-version: "17"
+          java-version: "21"
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v4
 
       - name: Set up Gradle cache
         uses: gradle/actions/setup-gradle@v4
@@ -64,7 +67,7 @@ jobs:
             echo "key_alias=${KEY_ALIAS}" >> "$GITHUB_OUTPUT"
             echo "Signing configured using GitHub Secrets (alias: ${KEY_ALIAS})."
           else
-            echo "::warning::One or more signing secrets are missing (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Building an ephemeral CI-signed fallback APK Artifact; GitHub Release publishing will be skipped until all 4 secrets are configured."
+            echo "::warning::Signing secrets missing (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Building an ephemeral CI-signed APK; GitHub Release direct APK publish requires all 4 secrets."
             keytool -genkeypair -noprompt \
               -keystore "${GITHUB_WORKSPACE}/my-upload-key.jks" \
               -alias upload \
@@ -84,7 +87,7 @@ jobs:
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD != '' && secrets.KEY_PASSWORD || 'ephemeral_ci_pass' }}
           KEY_ALIAS: ${{ steps.signing.outputs.key_alias }}
         run: |
-          ./gradlew assembleRelease --no-daemon \
+          ./gradlew assembleRelease --no-daemon --stacktrace \
             -Pandroid.injected.signing.store.file="${KEYSTORE_PATH}" \
             -Pandroid.injected.signing.store.password="${STORE_PASSWORD}" \
             -Pandroid.injected.signing.key.alias="${KEY_ALIAS}" \
@@ -95,33 +98,37 @@ jobs:
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/OELive-TV-release.apk
           sha256sum dist/OELive-TV-release.apk > dist/OELive-TV-release.apk.sha256
-          if [ "${{ steps.signing.outputs.is_signed_release }}" != "true" ]; then
-            cat > dist/SIGNING_NOTICE.txt <<'EOF'
-          WARNING: One or more GitHub Secrets (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD) were not configured.
-          This APK was built with an ephemeral CI signing key for verification only.
-          Add all 4 secrets before distributing or using OTA updates.
-          EOF
-          fi
           ls -lh dist/
 
-      - name: Upload OELive-TV-release.apk Artifact
+      - name: Determine Release Tag
+        id: release_meta
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+          elif [ -n "${{ inputs.release_tag }}" ]; then
+            echo "tag=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
+          else
+            VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | cut -d'"' -f2)
+            echo "tag=v${VERSION_NAME:-1.1}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish direct OELive-TV-release.apk to GitHub Releases (no zip)
+        if: steps.signing.outputs.is_signed_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: OELive TV ${{ steps.release_meta.outputs.tag }}
+          files: |
+            dist/OELive-TV-release.apk
+            dist/OELive-TV-release.apk.sha256
+          make_latest: "true"
+          generate_release_notes: true
+
+      - name: Upload backup Artifact (Actions tab)
         uses: actions/upload-artifact@v4
         with:
           name: OELive-TV-release
           path: dist/
-
-      - name: Create or update GitHub Release
-        if: |
-          steps.signing.outputs.is_signed_release == 'true' &&
-          (startsWith(github.ref, 'refs/tags/v') || inputs.release_tag != '')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
-          name: OELive TV ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || inputs.release_tag }}
-          files: |
-            dist/OELive-TV-release.apk
-            dist/OELive-TV-release.apk.sha256
-          generate_release_notes: true
 
       - name: Clean up temporary keystore
         if: always()
