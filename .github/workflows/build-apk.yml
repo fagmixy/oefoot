@@ -10,12 +10,14 @@ on:
       - "docs/**"
       - "fixtures.json"
       - "app/src/main/assets/fixtures.json"
+      - "standings.json"
+      - "app/src/main/assets/standings.json"
     tags:
       - "v*"
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "GitHub Release tag (e.g. v1.1). Defaults to 'latest' so the APK is published directly."
+        description: "GitHub Release tag (e.g. v1.2). Defaults to versionName so the APK is published directly."
         required: false
         default: ""
 
@@ -137,7 +139,7 @@ jobs:
             echo "tag=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
           else
             VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | cut -d'"' -f2)
-            echo "tag=v${VERSION_NAME:-1.1}" >> "$GITHUB_OUTPUT"
+            echo "tag=v${VERSION_NAME:-1.2}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish direct OELive-TV-release.apk to GitHub Releases (no zip)

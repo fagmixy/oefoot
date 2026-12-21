@@ -47,6 +47,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,7 +67,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.data.FixturesRepository
 import com.example.data.local.FixturesDatabase
@@ -82,6 +86,7 @@ import com.example.ui.components.ExitConfirmationDialog
 import com.example.ui.components.OELiveBrandMark
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvTopNavBar
+import com.example.ui.components.UpdateAvailableDialog
 import com.example.ui.components.tvSingleClick
 import com.example.ui.screens.TvLeaguesScreen
 import com.example.ui.screens.TvMatchesScreen
@@ -126,6 +131,7 @@ private fun OELiveApp(
   onExitApp: () -> Unit,
 ) {
   val context = LocalContext.current
+  val lifecycleOwner = LocalLifecycleOwner.current
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val strings = remember(state.settings.language) { stringsFor(state.settings.language) }
   val layoutDirection = if (state.settings.language == AppLanguage.AR) {
@@ -134,6 +140,17 @@ private fun OELiveApp(
     LayoutDirection.Ltr
   }
   val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
+
+  // Automatically re-check for newer GitHub Releases when returning to foreground (throttled)
+  DisposableEffect(lifecycleOwner) {
+    val observer = LifecycleEventObserver { _, event ->
+      if (event == Lifecycle.Event.ON_RESUME) {
+        viewModel.checkForUpdatesIfStale()
+      }
+    }
+    lifecycleOwner.lifecycle.addObserver(observer)
+    onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+  }
 
   // Intercept Back globally: closes Exit dialog -> League detail -> Home -> opens Exit confirmation
   BackHandler(enabled = true) {
@@ -407,6 +424,19 @@ private fun OELiveApp(
               onSelectTab = viewModel::selectTab,
             )
           }
+        }
+
+        val pendingUpdate = state.updateState
+        if (pendingUpdate is UpdateState.UpdateAvailable && !state.updateDialogDismissed) {
+          UpdateAvailableDialog(
+            update = pendingUpdate,
+            strings = strings,
+            onUpdateNow = {
+              viewModel.dismissUpdateDialog()
+              viewModel.downloadAndInstallUpdate(context, pendingUpdate)
+            },
+            onDismissLater = viewModel::dismissUpdateDialog,
+          )
         }
 
         if (state.showExitDialog) {

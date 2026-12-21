@@ -67,6 +67,7 @@ data class TvUiState(
   val bannerMessage: String? = null,
   val updateState: UpdateState = UpdateState.Idle,
   val updateBannerDismissed: Boolean = false,
+  val updateDialogDismissed: Boolean = false,
   val showExitDialog: Boolean = false,
 )
 
@@ -80,6 +81,7 @@ private data class LocalNavState(
   val bannerMessage: String? = null,
   val updateState: UpdateState = UpdateState.Idle,
   val updateBannerDismissed: Boolean = false,
+  val updateDialogDismissed: Boolean = false,
   val showExitDialog: Boolean = false,
 )
 
@@ -89,6 +91,7 @@ class TvFixturesViewModel(
 ) : ViewModel() {
 
   private val navState = MutableStateFlow(LocalNavState())
+  private var lastUpdateCheckEpochMs: Long = 0L
 
   val uiState: StateFlow<TvUiState> = combine(
     repository.settingsFlow,
@@ -193,6 +196,7 @@ class TvFixturesViewModel(
       bannerMessage = nav.bannerMessage,
       updateState = nav.updateState,
       updateBannerDismissed = nav.updateBannerDismissed,
+      updateDialogDismissed = nav.updateDialogDismissed,
       showExitDialog = nav.showExitDialog,
     )
   }.stateIn(
@@ -375,15 +379,33 @@ class TvFixturesViewModel(
     navState.update { it.copy(updateBannerDismissed = true) }
   }
 
+  fun dismissUpdateDialog() {
+    navState.update { it.copy(updateDialogDismissed = true) }
+  }
+
+  fun checkForUpdatesIfStale() {
+    val now = System.currentTimeMillis()
+    if (now - lastUpdateCheckEpochMs >= UPDATE_CHECK_INTERVAL_MS) {
+      checkForUpdates(silent = true)
+    }
+  }
+
   fun checkForUpdates(silent: Boolean = false) {
     if (navState.value.updateState is UpdateState.Checking ||
       navState.value.updateState is UpdateState.Downloading
     ) {
       return
     }
+    lastUpdateCheckEpochMs = System.currentTimeMillis()
     viewModelScope.launch {
       if (!silent) {
-        navState.update { it.copy(updateState = UpdateState.Checking, updateBannerDismissed = false) }
+        navState.update {
+          it.copy(
+            updateState = UpdateState.Checking,
+            updateBannerDismissed = false,
+            updateDialogDismissed = false,
+          )
+        }
       }
       val result = updater.checkForUpdates()
       if (silent && result is UpdateState.Error) {
@@ -393,6 +415,7 @@ class TvFixturesViewModel(
         it.copy(
           updateState = result,
           updateBannerDismissed = if (result is UpdateState.UpdateAvailable) false else it.updateBannerDismissed,
+          updateDialogDismissed = if (result is UpdateState.UpdateAvailable) false else it.updateDialogDismissed,
         )
       }
     }
@@ -514,5 +537,9 @@ class TvFixturesViewModel(
     override fun <T : ViewModel> create(modelClass: Class<T>): T {
       return TvFixturesViewModel(repository, updater) as T
     }
+  }
+
+  companion object {
+    private const val UPDATE_CHECK_INTERVAL_MS = 10L * 60L * 1000L
   }
 }
