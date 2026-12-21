@@ -1,4 +1,4 @@
-name: Update fixtures.json
+name: Update fixtures and standings
 
 on:
   schedule:
@@ -24,18 +24,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Collect clean fixtures for 7-day Casablanca window (32 leagues)
+      - name: Collect clean fixtures (8-day / 46-league / 10-source) and standings
         run: >
           python3 scripts/fetch_fixtures.py
           --output fixtures.json
           --sync-assets app/src/main/assets/fixtures.json
+          --standings-output standings.json
+          --sync-standings-assets app/src/main/assets/standings.json
 
       - name: Validate JSON schema and hygiene
         run: |
           python3 - <<'PY'
           import json
 
-          BANNED_TEXT = ("jdwel", "jdwal", "btolat", "filgoal", "365scores", "oefoot", "commentator", "broadcaster", "channel")
+          BANNED_TEXT = (
+              "jdwel", "jdwal", "btolat", "filgoal", "365scores",
+              "kooora", "elbotola", "jadwallive", "liveonsat", "livescore",
+              "oefoot", "commentator", "broadcaster", "channel",
+          )
           BANNED_KEYS = {"channel", "channels", "broadcaster", "broadcasters", "commentator", "commentators", "ad", "ads", "donate"}
           BANNED_IMAGE_HOSTS = ("jdwel", "jdwal", "oefoot")
 
@@ -48,6 +54,7 @@ jobs:
                   assert isinstance(m, dict), f"Match must be dict in {path}"
                   bad_keys = set(k.lower() for k in m.keys()) & BANNED_KEYS
                   assert not bad_keys, f"Forbidden keys {bad_keys} in {path}"
+                  # Validate ONLY display text fields; sourceIds & sourceSnapshots are allowed metadata keys
                   for field in ("id", "leagueKey", "leagueName", "homeTeamAr", "homeTeamEn", "awayTeamAr", "awayTeamEn", "minute", "status"):
                       val = m.get(field)
                       if isinstance(val, str):
@@ -62,16 +69,33 @@ jobs:
                           for banned_host in BANNED_IMAGE_HOSTS:
                               assert banned_host not in low_u, f"Banned image host '{banned_host}' in {path}.{url_field}"
               print(f"Validated {len(matches)} fixtures in {path}.")
+
+          for spath in ("standings.json", "app/src/main/assets/standings.json"):
+              sdata = json.load(open(spath, encoding="utf-8"))
+              leagues = sdata.get("leagues")
+              assert isinstance(leagues, list), f"leagues must be list in {spath}"
+              for lg in leagues:
+                  assert lg.get("leagueKey"), f"Missing leagueKey in {spath}"
+                  rows = lg.get("rows")
+                  assert isinstance(rows, list), f"rows must be list in {spath}"
+                  for r in rows:
+                      for field in ("teamAr", "teamEn"):
+                          val = r.get(field)
+                          if isinstance(val, str):
+                              low = val.lower()
+                              for banned in BANNED_TEXT:
+                                  assert banned not in low, f"Forbidden token '{banned}' in {spath}.{field}: {val}"
+              print(f"Validated {len(leagues)} standings tables in {spath}.")
           PY
 
-      - name: Commit synced fixtures.json files
+      - name: Commit synced fixtures.json and standings.json files
         run: |
-          if git diff --quiet fixtures.json app/src/main/assets/fixtures.json; then
-            echo "No fixture changes to commit."
+          if git diff --quiet fixtures.json app/src/main/assets/fixtures.json standings.json app/src/main/assets/standings.json; then
+            echo "No fixture or standings changes to commit."
             exit 0
           fi
           git config user.name "oelive-bot"
           git config user.email "oelive-bot@users.noreply.github.com"
-          git add fixtures.json app/src/main/assets/fixtures.json
-          git commit -m "chore(data): sync clean 7-day fixtures.json"
+          git add fixtures.json app/src/main/assets/fixtures.json standings.json app/src/main/assets/standings.json
+          git commit -m "chore(data): sync clean 8-day fixtures.json and standings.json"
           git push

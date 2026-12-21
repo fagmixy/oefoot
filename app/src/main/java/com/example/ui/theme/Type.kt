@@ -32,7 +32,7 @@ val ScoreDisplayStyle = TextStyle(
 
 val ClockTabularStyle = TextStyle(
   fontFamily = JetBrainsMonoFontFamily,
-  fontWeight = FontWeight.SemiBold,
+  fontWeight = FontWeight.Bold,
   fontSize = 18.sp,
   lineHeight = 22.sp,
   fontFeatureSettings = "tnum",
@@ -41,71 +41,79 @@ val ClockTabularStyle = TextStyle(
 val BadgeMonoStyle = TextStyle(
   fontFamily = JetBrainsMonoFontFamily,
   fontWeight = FontWeight.Bold,
-  fontSize = 11.sp,
-  lineHeight = 14.sp,
-  letterSpacing = 0.6.sp,
+  fontSize = 12.sp,
+  lineHeight = 15.sp,
+  letterSpacing = 0.4.sp,
   fontFeatureSettings = "tnum",
 )
 
-val OELiveTypography = Typography(
-  displaySmall = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 30.sp,
-    lineHeight = 36.sp,
-  ),
-  headlineMedium = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 24.sp,
-    lineHeight = 30.sp,
-  ),
-  titleLarge = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.Bold,
-    fontSize = 20.sp,
-    lineHeight = 26.sp,
-  ),
-  titleMedium = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 17.sp,
-    lineHeight = 23.sp,
-  ),
-  titleSmall = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 14.sp,
-    lineHeight = 20.sp,
-  ),
-  bodyLarge = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.Medium,
-    fontSize = 16.sp,
-    lineHeight = 22.sp,
-  ),
-  bodyMedium = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.Normal,
-    fontSize = 14.sp,
-    lineHeight = 20.sp,
-  ),
-  labelLarge = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.SemiBold,
-    fontSize = 14.sp,
-    lineHeight = 18.sp,
-  ),
-  labelMedium = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.Medium,
-    fontSize = 12.sp,
-    lineHeight = 16.sp,
-  ),
-  labelSmall = TextStyle(
-    fontFamily = CairoFontFamily,
-    fontWeight = FontWeight.Medium,
-    fontSize = 11.sp,
-    lineHeight = 14.sp,
-  ),
-)
+/**
+ * Generates bold, TV-optimized typography scaled by the user's chosen FontScalePreset.
+ */
+fun scaledOELiveTypography(scale: Float = 1.0f): Typography {
+  val s = scale.coerceIn(0.95f, 1.35f)
+  return Typography(
+    displaySmall = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (30f * s).sp,
+      lineHeight = (36f * s).sp,
+    ),
+    headlineMedium = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (25f * s).sp,
+      lineHeight = (31f * s).sp,
+    ),
+    titleLarge = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (21f * s).sp,
+      lineHeight = (27f * s).sp,
+    ),
+    titleMedium = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (18f * s).sp,
+      lineHeight = (24f * s).sp,
+    ),
+    titleSmall = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (15f * s).sp,
+      lineHeight = (21f * s).sp,
+    ),
+    bodyLarge = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (16f * s).sp,
+      lineHeight = (22f * s).sp,
+    ),
+    bodyMedium = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.SemiBold,
+      fontSize = (15f * s).sp,
+      lineHeight = (21f * s).sp,
+    ),
+    labelLarge = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (15f * s).sp,
+      lineHeight = (20f * s).sp,
+    ),
+    labelMedium = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (13f * s).sp,
+      lineHeight = (18f * s).sp,
+    ),
+    labelSmall = TextStyle(
+      fontFamily = CairoFontFamily,
+      fontWeight = FontWeight.Bold,
+      fontSize = (12f * s).sp,
+      lineHeight = (16f * s).sp,
+    ),
+  )
+}
+
+val OELiveTypography: Typography = scaledOELiveTypography(1.0f)

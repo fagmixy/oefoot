@@ -41,6 +41,11 @@ import com.example.ui.components.TvFilterPill
 import com.example.ui.strings.AppStrings
 import com.example.ui.theme.OELiveThemeTokens
 
+/**
+ * Matches / Home / Live screen.
+ * Starts directly with the bold 8-day rolling strip (-1..+6 covering Sunday)
+ * followed immediately by league headers and match rows (Hero banner removed).
+ */
 @Composable
 fun TvMatchesScreen(
   state: TvUiState,
@@ -56,6 +61,7 @@ fun TvMatchesScreen(
 ) {
   val lang = state.settings.language
   val use24Hour = state.settings.use24HourFormat
+  val timezoneId = state.settings.timezoneId
   val semantic = OELiveThemeTokens.colors
   val activeGroups = if (isLiveOnlyMode) state.liveGroupedMatches else state.groupedMatches
 
@@ -89,7 +95,7 @@ fun TvMatchesScreen(
             Text(
               text = strings.tabLive,
               style = MaterialTheme.typography.headlineMedium,
-              color = MaterialTheme.colorScheme.onBackground,
+              color = semantic.primaryTextColor,
             )
           }
           TvActionButton(
@@ -107,16 +113,16 @@ fun TvMatchesScreen(
             .padding(top = 2.dp, bottom = 4.dp),
           verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-          // Full 7-day rolling schedule strip (-1 .. +5 in Africa/Casablanca)
+          // Full 8-day rolling schedule strip (-1 .. +6 in selected timezone, always covers Sunday)
           LazyRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically,
           ) {
             items(DayBucket.entries) { bucket ->
               val dateStr = state.dayWindowDates[bucket].orEmpty()
-              val shortDate = CasablancaTime.formatShortDateLabel(dateStr)
+              val shortDate = CasablancaTime.formatShortDateLabel(dateStr, timezoneId)
               TvFilterPill(
-                label = strings.dayLabel(bucket, dateStr, lang),
+                label = strings.dayLabel(bucket, dateStr, lang, timezoneId),
                 sublabel = shortDate,
                 selected = state.selectedDay == bucket,
                 onClick = { onSelectDay(bucket) },
@@ -158,6 +164,7 @@ fun TvMatchesScreen(
         EmptyMatchesCard(
           isLiveOnly = isLiveOnlyMode,
           isFavoritesFilter = !isHomeMode && !isLiveOnlyMode && state.matchesFilter == MatchesFilter.FAVORITES_ONLY,
+          allSourcesDisabled = state.allSourcesDisabled,
           strings = strings,
           onRefresh = onRefresh,
           onGoToWeekSchedule = onGoToWeekSchedule,
@@ -186,6 +193,7 @@ fun TvMatchesScreen(
             use24Hour = use24Hour,
             isFavorite = match.id in state.settings.favoriteMatchIds,
             strings = strings,
+            timezoneId = timezoneId,
             onToggleFavorite = { onToggleFavorite(match.id) },
           )
         }
@@ -198,17 +206,19 @@ fun TvMatchesScreen(
 private fun EmptyMatchesCard(
   isLiveOnly: Boolean,
   isFavoritesFilter: Boolean,
+  allSourcesDisabled: Boolean,
   strings: AppStrings,
   onRefresh: () -> Unit,
   onGoToWeekSchedule: () -> Unit,
 ) {
+  val semantic = OELiveThemeTokens.colors
   Surface(
     modifier = Modifier
       .fillMaxWidth()
       .padding(vertical = 20.dp),
     shape = RoundedCornerShape(14.dp),
     color = MaterialTheme.colorScheme.surface,
-    border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder.copy(alpha = 0.65f)),
+    border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
   ) {
     Column(
       modifier = Modifier
@@ -224,17 +234,18 @@ private fun EmptyMatchesCard(
           else -> Icons.Outlined.SportsSoccer
         },
         contentDescription = null,
-        tint = MaterialTheme.colorScheme.primary,
+        tint = semantic.focusRing,
         modifier = Modifier.size(40.dp),
       )
       Text(
         text = when {
+          allSourcesDisabled -> strings.settingsAllSourcesOffWarning
           isLiveOnly -> strings.emptyLiveTitle
           isFavoritesFilter -> strings.emptyFavoritesTitle
           else -> strings.emptyMatchesTitle
         },
         style = MaterialTheme.typography.titleLarge,
-        color = MaterialTheme.colorScheme.onSurface,
+        color = semantic.primaryTextColor,
       )
       Text(
         text = when {
@@ -243,7 +254,7 @@ private fun EmptyMatchesCard(
           else -> strings.emptyMatchesBody
         },
         style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        color = semantic.primaryTextColor.copy(alpha = 0.72f),
       )
       Spacer(modifier = Modifier.height(4.dp))
       if (isLiveOnly) {

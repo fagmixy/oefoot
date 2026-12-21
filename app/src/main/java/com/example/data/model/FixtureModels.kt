@@ -12,6 +12,140 @@ enum class AppLanguage(val code: String) {
   }
 }
 
+enum class TvTimezoneOption(
+  val zoneId: String,
+  val labelAr: String,
+  val labelEn: String,
+) {
+  CASABLANCA("Africa/Casablanca", "الدار البيضاء (UTC+1)", "Casablanca (UTC+1)"),
+  GMT("GMT", "GMT", "GMT"),
+  GMT_PLUS_1("GMT+1", "GMT+1", "GMT+1"),
+  GMT_MINUS_1("GMT-1", "GMT-1", "GMT-1");
+
+  fun displayLabel(language: AppLanguage): String =
+    if (language == AppLanguage.AR) labelAr else labelEn
+
+  companion object {
+    fun fromId(id: String?): TvTimezoneOption =
+      entries.firstOrNull { it.zoneId.equals(id?.trim(), ignoreCase = true) } ?: CASABLANCA
+  }
+}
+
+enum class FontScalePreset(
+  val code: String,
+  val scale: Float,
+  val labelAr: String,
+  val labelEn: String,
+) {
+  MEDIUM("medium", 1.0f, "متوسط", "Medium"),
+  LARGE("large", 1.15f, "كبير", "Large"),
+  XLARGE("xlarge", 1.28f, "كبير جداً", "Extra Large");
+
+  fun displayLabel(language: AppLanguage): String =
+    if (language == AppLanguage.AR) labelAr else labelEn
+
+  companion object {
+    fun fromCode(code: String?): FontScalePreset =
+      entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: MEDIUM
+  }
+}
+
+enum class FontColorPreset(
+  val code: String,
+  val colorHex: Long,
+  val lightModeHex: Long,
+  val labelAr: String,
+  val labelEn: String,
+) {
+  WHITE("white", 0xFFF8FAFC, 0xFF0F172A, "أبيض", "White"),
+  YELLOW("yellow", 0xFFFDE047, 0xFF854D0E, "أصفر", "Yellow"),
+  LIGHT_BLUE("light_blue", 0xFF7DD3FC, 0xFF0369A1, "أزرق فاتح", "Light Blue"),
+  PINK("pink", 0xFFF9A8D4, 0xFFBE185D, "وردي", "Pink"),
+  RED("red", 0xFFFF6B7A, 0xFFB91C1C, "أحمر", "Red"),
+  GREEN("green", 0xFF86EFAC, 0xFF15803D, "أخضر", "Green"),
+  BLUE("blue", 0xFF93C5FD, 0xFF1D4ED8, "أزرق", "Blue"),
+  CYAN("cyan", 0xFF67E8F9, 0xFF0E7490, "سماوي", "Cyan"),
+  PEACH("peach", 0xFFFDBA74, 0xFFC2410C, "مشمشي", "Peach"),
+  LAVENDER("lavender", 0xFFD8B4FE, 0xFF6D28D9, "بنفسجي فاتح", "Lavender");
+
+  fun displayLabel(language: AppLanguage): String =
+    if (language == AppLanguage.AR) labelAr else labelEn
+
+  companion object {
+    fun fromCode(code: String?): FontColorPreset =
+      entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: WHITE
+  }
+}
+
+enum class BorderColorPreset(
+  val code: String,
+  val colorHex: Long,
+  val lightModeHex: Long,
+  val labelAr: String,
+  val labelEn: String,
+) {
+  LIGHT_RED("light_red", 0xFFFF5C6C, 0xFFC8102E, "أحمر فاتح", "Light Red"),
+  WHITE("white", 0xFFF8FAFC, 0xFF334155, "أبيض", "White"),
+  YELLOW("yellow", 0xFFFACC15, 0xFFA16207, "أصفر", "Yellow"),
+  LIGHT_BLUE("light_blue", 0xFF38BDF8, 0xFF0284C7, "أزرق فاتح", "Light Blue"),
+  PINK("pink", 0xFFF472B6, 0xFFDB2777, "وردي", "Pink"),
+  RED("red", 0xFFEF4444, 0xFFB91C1C, "أحمر", "Red"),
+  GREEN("green", 0xFF4ADE80, 0xFF16A34A, "أخضر", "Green"),
+  BLUE("blue", 0xFF60A5FA, 0xFF2563EB, "أزرق", "Blue"),
+  CYAN("cyan", 0xFF22D3EE, 0xFF0891B2, "سماوي", "Cyan"),
+  AMBER("amber", 0xFFFBBF24, 0xFFD97706, "كهرماني", "Amber"),
+  SOFT_VIOLET("soft_violet", 0xFFC084FC, 0xFF7C3AED, "بنفسجي فاتح", "Soft Violet");
+
+  fun displayLabel(language: AppLanguage): String =
+    if (language == AppLanguage.AR) labelAr else labelEn
+
+  companion object {
+    fun fromCode(code: String?): BorderColorPreset =
+      entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: LIGHT_RED
+  }
+}
+
+data class DataSourceConfig(
+  val id: String,
+  val displayName: String,
+  val url: String,
+  val priority: Int,
+  val enabled: Boolean = true,
+) {
+  companion object {
+    val DEFAULT_SOURCES: List<DataSourceConfig> = listOf(
+      DataSourceConfig("btolat", "Btolat", "https://www.btolat.com/", 1, true),
+      DataSourceConfig("jdwal", "Jdwal", "https://jdwal.co/", 2, true),
+      DataSourceConfig("jdwel", "Jdwel", "https://jdwel.com/", 3, true),
+      DataSourceConfig("elbotola", "ElBotola", "https://m.elbotola.com/", 4, true),
+      DataSourceConfig("scores365", "365Scores", "https://www.365scores.com/", 5, true),
+      DataSourceConfig("kooora", "Kooora", "https://www.kooora.com/", 6, true),
+      DataSourceConfig("jadwallive", "JadwalLive", "https://jadwallive.com/", 7, true),
+      DataSourceConfig("filgoal", "Filgoal", "https://www.filgoal.com", 8, true),
+      DataSourceConfig("liveonsat", "LiveOnSat", "https://m.liveonsat.com", 9, true),
+      DataSourceConfig("livescore", "LiveScore", "https://www.livescore.com", 10, true),
+    )
+
+    fun normalize(items: List<DataSourceConfig>): List<DataSourceConfig> {
+      val defaultsById = DEFAULT_SOURCES.associateBy { it.id }
+      val seen = mutableSetOf<String>()
+      val ordered = mutableListOf<DataSourceConfig>()
+      for (item in items.sortedBy { it.priority }) {
+        val base = defaultsById[item.id] ?: continue
+        if (seen.add(base.id)) {
+          ordered.add(base.copy(enabled = item.enabled))
+        }
+      }
+      for (base in DEFAULT_SOURCES) {
+        if (seen.add(base.id)) {
+          ordered.add(base)
+        }
+      }
+      return ordered.mapIndexed { idx, src -> src.copy(priority = idx + 1) }
+    }
+  }
+}
+
 enum class MatchStatus(val sortOrder: Int) {
   LIVE(0),
   UPCOMING(1),
@@ -28,8 +162,9 @@ enum class MatchStatus(val sortOrder: Int) {
 }
 
 /**
- * Full 7-day rolling window in Africa/Casablanca:
- * Yesterday (-1), Today (0), and the next 5 days (+1 .. +5).
+ * Full 8-day rolling window in the selected timezone:
+ * Yesterday (-1), Today (0), and the next 6 days (+1 .. +6),
+ * ensuring Sunday and every weekday are always reachable.
  */
 enum class DayBucket(val offsetDays: Int) {
   YESTERDAY(-1),
@@ -39,6 +174,7 @@ enum class DayBucket(val offsetDays: Int) {
   DAY_PLUS_3(3),
   DAY_PLUS_4(4),
   DAY_PLUS_5(5),
+  DAY_PLUS_6(6),
 }
 
 enum class MatchesFilter {
@@ -56,17 +192,36 @@ data class LeagueEntry(
   val region: String,
   val countryCode: String,
   val aliases: List<String>,
+  val competitionIds: Set<String> = emptySet(),
   val defaultLogoUrl: String? = null,
 ) {
-  /** Leagues 25..32 only appear in UI when they have at least one match in the 7-day window. */
+  /** Leagues 25..46 only appear in UI when they have at least one match in the active window. */
   val hideWhenEmpty: Boolean get() = priorityOrder >= 25
 
   fun displayName(language: AppLanguage): String = if (language == AppLanguage.AR) nameAr else nameEn
 }
 
+@JsonClass(generateAdapter = true)
+data class FixtureSourceSnapshotDto(
+  val homeTeamAr: String? = null,
+  val homeTeamEn: String? = null,
+  val awayTeamAr: String? = null,
+  val awayTeamEn: String? = null,
+  val homeLogoUrl: String? = null,
+  val awayLogoUrl: String? = null,
+  val leagueLogoUrl: String? = null,
+  val countryFlagUrl: String? = null,
+  val homeScore: Int? = null,
+  val awayScore: Int? = null,
+  val kickoffTime: String? = null,
+  val status: String? = null,
+  val minute: String? = null,
+)
+
 /**
  * Clean match payload DTO. Strictly excludes broadcast channels, commentators,
- * ads, donation links, and third-party source identifiers.
+ * ads, and donation links. Optional source metadata powers local priority ordering
+ * and ON/OFF source toggling in Settings.
  */
 @JsonClass(generateAdapter = true)
 data class FixtureDto(
@@ -90,14 +245,75 @@ data class FixtureDto(
   val dayOffset: Int? = null,
   val status: String,
   val minute: String? = null,
+  val sourceIds: List<String>? = null,
+  val sourceSnapshots: Map<String, FixtureSourceSnapshotDto>? = null,
 )
 
 @JsonClass(generateAdapter = true)
 data class FixturesPayloadDto(
-  val version: Int = 2,
+  val version: Int = 3,
   val timezone: String = "Africa/Casablanca",
   val updatedAtEpochMillis: Long = 0L,
   val matches: List<FixtureDto> = emptyList(),
+)
+
+@JsonClass(generateAdapter = true)
+data class StandingRowDto(
+  val rank: Int,
+  val teamAr: String,
+  val teamEn: String,
+  val teamLogoUrl: String? = null,
+  val played: Int = 0,
+  val won: Int = 0,
+  val drawn: Int = 0,
+  val lost: Int = 0,
+  val goalsFor: Int = 0,
+  val goalsAgainst: Int = 0,
+  val goalDiff: Int = 0,
+  val points: Int = 0,
+  val form: String? = null,
+)
+
+@JsonClass(generateAdapter = true)
+data class LeagueStandingsDto(
+  val leagueKey: String,
+  val season: String = "2026/2027",
+  val leagueLogoUrl: String? = null,
+  val rows: List<StandingRowDto> = emptyList(),
+)
+
+@JsonClass(generateAdapter = true)
+data class StandingsPayloadDto(
+  val version: Int = 1,
+  val timezone: String = "Africa/Casablanca",
+  val updatedAtEpochMillis: Long = 0L,
+  val leagues: List<LeagueStandingsDto> = emptyList(),
+)
+
+data class StandingRow(
+  val rank: Int,
+  val teamAr: String,
+  val teamEn: String,
+  val teamLogoUrl: String?,
+  val played: Int,
+  val won: Int,
+  val drawn: Int,
+  val lost: Int,
+  val goalsFor: Int,
+  val goalsAgainst: Int,
+  val goalDiff: Int,
+  val points: Int,
+  val form: String?,
+) {
+  fun teamName(language: AppLanguage): String =
+    if (language == AppLanguage.AR) teamAr.ifBlank { teamEn } else teamEn.ifBlank { teamAr }
+}
+
+data class LeagueStandings(
+  val leagueKey: String,
+  val season: String,
+  val leagueLogoUrl: String?,
+  val rows: List<StandingRow>,
 )
 
 data class MatchItem(
@@ -120,6 +336,8 @@ data class MatchItem(
   val localDateCasablanca: String,
   val status: MatchStatus,
   val minute: String?,
+  val sourceIds: List<String> = emptyList(),
+  val sourceSnapshots: Map<String, FixtureSourceSnapshotDto> = emptyMap(),
 ) {
   /** Always prefer full team name in active language; fall back to the other language if blank. */
   fun homeName(language: AppLanguage): String =
@@ -136,6 +354,51 @@ data class MatchItem(
     } else {
       null
     }
+  }
+
+  /**
+   * Resolves match fields dynamically according to the user's enabled data sources
+   * and priority order (1..10). Source #1 wins on conflicts; remaining enabled sources
+   * fill any missing crest, flag, score, minute, or team name fields.
+   */
+  fun resolveForSources(orderedSources: List<DataSourceConfig>): MatchItem? {
+    val enabledOrdered = orderedSources.filter { it.enabled }.sortedBy { it.priority }
+    if (sourceIds.isEmpty() && sourceSnapshots.isEmpty()) return this
+    if (enabledOrdered.isEmpty()) return null
+
+    val contributingIds = (sourceIds + sourceSnapshots.keys).toSet()
+    val matchedEnabled = enabledOrdered.filter { it.id in contributingIds }
+    if (matchedEnabled.isEmpty()) return null
+
+    if (sourceSnapshots.isEmpty()) return this
+
+    val orderedSnaps = matchedEnabled.mapNotNull { sourceSnapshots[it.id] }
+    if (orderedSnaps.isEmpty()) return this
+
+    fun pickStr(primary: String?, getter: (FixtureSourceSnapshotDto) -> String?): String? =
+      orderedSnaps.firstNotNullOfOrNull { s -> getter(s)?.takeIf { it.isNotBlank() } } ?: primary
+
+    fun pickInt(primary: Int?, getter: (FixtureSourceSnapshotDto) -> Int?): Int? =
+      orderedSnaps.firstNotNullOfOrNull { s -> getter(s) } ?: primary
+
+    val statusRaw = pickStr(status.name) { it.status }
+    val resolvedStatus = MatchStatus.fromRaw(statusRaw)
+
+    return copy(
+      homeTeamAr = pickStr(homeTeamAr) { it.homeTeamAr }.orEmpty(),
+      homeTeamEn = pickStr(homeTeamEn) { it.homeTeamEn }.orEmpty(),
+      awayTeamAr = pickStr(awayTeamAr) { it.awayTeamAr }.orEmpty(),
+      awayTeamEn = pickStr(awayTeamEn) { it.awayTeamEn }.orEmpty(),
+      homeLogoUrl = pickStr(homeLogoUrl) { it.homeLogoUrl },
+      awayLogoUrl = pickStr(awayLogoUrl) { it.awayLogoUrl },
+      leagueLogoUrl = pickStr(leagueLogoUrl) { it.leagueLogoUrl },
+      countryFlagUrl = pickStr(countryFlagUrl) { it.countryFlagUrl },
+      homeScore = pickInt(homeScore) { it.homeScore },
+      awayScore = pickInt(awayScore) { it.awayScore },
+      kickoffTime24 = pickStr(kickoffTime24) { it.kickoffTime } ?: kickoffTime24,
+      status = resolvedStatus,
+      minute = if (resolvedStatus == MatchStatus.LIVE) pickStr(minute) { it.minute } else null,
+    )
   }
 }
 
@@ -154,12 +417,20 @@ data class TvSettings(
   val language: AppLanguage = AppLanguage.AR,
   val isDarkMode: Boolean = true,
   val use24HourFormat: Boolean = true,
+  val timezoneId: String = "Africa/Casablanca",
+  val fontScalePreset: FontScalePreset = FontScalePreset.MEDIUM,
+  val fontColorPreset: FontColorPreset = FontColorPreset.WHITE,
+  val borderColorPreset: BorderColorPreset = BorderColorPreset.LIGHT_RED,
+  val sourceConfigs: List<DataSourceConfig> = DataSourceConfig.DEFAULT_SOURCES,
   val fixturesUrl: String = DEFAULT_FIXTURES_URL,
+  val standingsUrl: String = DEFAULT_STANDINGS_URL,
   val favoriteMatchIds: Set<String> = emptySet(),
 ) {
   companion object {
     const val DEFAULT_FIXTURES_URL =
       "https://raw.githubusercontent.com/fagmixy/oelive/main/fixtures.json"
+    const val DEFAULT_STANDINGS_URL =
+      "https://raw.githubusercontent.com/fagmixy/oelive/main/standings.json"
   }
 }
 

@@ -9,7 +9,12 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.data.model.AppLanguage
+import com.example.data.model.BorderColorPreset
+import com.example.data.model.DataSourceConfig
+import com.example.data.model.FontColorPreset
+import com.example.data.model.FontScalePreset
 import com.example.data.model.TvSettings
+import com.example.data.model.TvTimezoneOption
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -23,7 +28,13 @@ class SettingsStore(private val context: Context) {
     val LANGUAGE = stringPreferencesKey("language")
     val IS_DARK_MODE = booleanPreferencesKey("is_dark_mode")
     val USE_24_HOUR = booleanPreferencesKey("use_24_hour")
+    val TIMEZONE_ID = stringPreferencesKey("timezone_id")
+    val FONT_SCALE = stringPreferencesKey("font_scale_preset")
+    val FONT_COLOR = stringPreferencesKey("font_color_preset")
+    val BORDER_COLOR = stringPreferencesKey("border_color_preset")
+    val SOURCE_CONFIGS = stringPreferencesKey("source_configs_v1")
     val FIXTURES_URL = stringPreferencesKey("fixtures_url")
+    val STANDINGS_URL = stringPreferencesKey("standings_url")
     val FAVORITE_MATCH_IDS = stringSetPreferencesKey("favorite_match_ids")
   }
 
@@ -32,8 +43,15 @@ class SettingsStore(private val context: Context) {
       language = AppLanguage.fromCode(prefs[Keys.LANGUAGE]),
       isDarkMode = prefs[Keys.IS_DARK_MODE] ?: true,
       use24HourFormat = prefs[Keys.USE_24_HOUR] ?: true,
+      timezoneId = TvTimezoneOption.fromId(prefs[Keys.TIMEZONE_ID]).zoneId,
+      fontScalePreset = FontScalePreset.fromCode(prefs[Keys.FONT_SCALE]),
+      fontColorPreset = FontColorPreset.fromCode(prefs[Keys.FONT_COLOR]),
+      borderColorPreset = BorderColorPreset.fromCode(prefs[Keys.BORDER_COLOR]),
+      sourceConfigs = decodeSources(prefs[Keys.SOURCE_CONFIGS]),
       fixturesUrl = prefs[Keys.FIXTURES_URL]?.takeIf { it.isNotBlank() }
         ?: TvSettings.DEFAULT_FIXTURES_URL,
+      standingsUrl = prefs[Keys.STANDINGS_URL]?.takeIf { it.isNotBlank() }
+        ?: TvSettings.DEFAULT_STANDINGS_URL,
       favoriteMatchIds = prefs[Keys.FAVORITE_MATCH_IDS] ?: emptySet(),
     )
   }
@@ -48,6 +66,49 @@ class SettingsStore(private val context: Context) {
 
   suspend fun setUse24Hour(use24Hour: Boolean) {
     context.oeliveDataStore.edit { it[Keys.USE_24_HOUR] = use24Hour }
+  }
+
+  suspend fun setTimezone(option: TvTimezoneOption) {
+    context.oeliveDataStore.edit { it[Keys.TIMEZONE_ID] = option.zoneId }
+  }
+
+  suspend fun setFontScale(preset: FontScalePreset) {
+    context.oeliveDataStore.edit { it[Keys.FONT_SCALE] = preset.code }
+  }
+
+  suspend fun setFontColor(preset: FontColorPreset) {
+    context.oeliveDataStore.edit { it[Keys.FONT_COLOR] = preset.code }
+  }
+
+  suspend fun setBorderColor(preset: BorderColorPreset) {
+    context.oeliveDataStore.edit { it[Keys.BORDER_COLOR] = preset.code }
+  }
+
+  suspend fun saveSourceConfigs(configs: List<DataSourceConfig>) {
+    val normalized = DataSourceConfig.normalize(configs)
+    context.oeliveDataStore.edit { it[Keys.SOURCE_CONFIGS] = encodeSources(normalized) }
+  }
+
+  suspend fun moveSource(sourceId: String, delta: Int) {
+    context.oeliveDataStore.edit { prefs ->
+      val list = decodeSources(prefs[Keys.SOURCE_CONFIGS]).toMutableList()
+      val idx = list.indexOfFirst { it.id == sourceId }
+      if (idx == -1) return@edit
+      val target = (idx + delta).coerceIn(0, list.lastIndex)
+      if (target == idx) return@edit
+      val item = list.removeAt(idx)
+      list.add(target, item)
+      prefs[Keys.SOURCE_CONFIGS] = encodeSources(list.mapIndexed { i, s -> s.copy(priority = i + 1) })
+    }
+  }
+
+  suspend fun toggleSourceEnabled(sourceId: String) {
+    context.oeliveDataStore.edit { prefs ->
+      val list = decodeSources(prefs[Keys.SOURCE_CONFIGS]).map { src ->
+        if (src.id == sourceId) src.copy(enabled = !src.enabled) else src
+      }
+      prefs[Keys.SOURCE_CONFIGS] = encodeSources(DataSourceConfig.normalize(list))
+    }
   }
 
   suspend fun setFixturesUrl(url: String) {
@@ -69,5 +130,23 @@ class SettingsStore(private val context: Context) {
       prefs[Keys.FAVORITE_MATCH_IDS] =
         if (current.contains(matchId)) current - matchId else current + matchId
     }
+  }
+
+  private fun encodeSources(list: List<DataSourceConfig>): String =
+    list.sortedBy { it.priority }.joinToString("|") { src ->
+      "${src.id}:${if (src.enabled) 1 else 0}"
+    }
+
+  private fun decodeSources(raw: String?): List<DataSourceConfig> {
+    if (raw.isNullOrBlank()) return DataSourceConfig.DEFAULT_SOURCES
+    val defaultsById = DataSourceConfig.DEFAULT_SOURCES.associateBy { it.id }
+    val parsed = raw.split("|").mapIndexedNotNull { index, token ->
+      val parts = token.split(":")
+      val id = parts.getOrNull(0)?.trim().orEmpty()
+      val base = defaultsById[id] ?: return@mapIndexedNotNull null
+      val enabled = parts.getOrNull(1)?.trim() != "0"
+      base.copy(priority = index + 1, enabled = enabled)
+    }
+    return DataSourceConfig.normalize(parsed)
   }
 }

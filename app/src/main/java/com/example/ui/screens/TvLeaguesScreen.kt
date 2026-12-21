@@ -103,7 +103,7 @@ fun TvLeaguesScreen(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        // Leagues 1..24 always shown; 25..32 only shown when count > 0 in current 7-day window
+        // Leagues 1..24 always shown; 25..46 only shown when count > 0 in current 8-day window
         items(
           items = state.visibleLeagues,
           key = { it.leagueKey },
@@ -309,6 +309,7 @@ private fun LeagueFixturesDetailView(
               defaultCountryCode = league.countryCode,
               language = lang,
               use24Hour = state.settings.use24HourFormat,
+              timezoneId = state.settings.timezoneId,
               isFavorite = match.id in state.settings.favoriteMatchIds,
               strings = strings,
               onToggleFavorite = { onToggleFavorite(match.id) },

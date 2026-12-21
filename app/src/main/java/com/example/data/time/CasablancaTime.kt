@@ -9,42 +9,84 @@ import java.util.Locale
 import java.util.TimeZone
 
 /**
- * API-24+ safe timezone utility pinned to Africa/Casablanca.
- * Guarantees full 7-day rolling window (Yesterday -1, Today 0, +1..+5)
- * and 24-hour HH:mm formatting without AM/PM by default.
+ * API-24+ safe timezone utility supporting:
+ * - Africa/Casablanca (default)
+ * - GMT
+ * - GMT+1
+ * - GMT-1
+ *
+ * Fixes date-shift bugs by always formatting dates/weekdays with the EXACT same
+ * TimeZone instance used to parse them (never falling back to device default TZ).
+ * Covers the full 8-day rolling window: Yesterday (-1), Today (0), +1..+6.
  */
 object CasablancaTime {
 
   const val TIMEZONE_ID = "Africa/Casablanca"
-  private val casablancaTz: TimeZone get() = TimeZone.getTimeZone(TIMEZONE_ID)
 
-  fun dateForOffset(offsetDays: Int, nowMillis: Long = System.currentTimeMillis()): String {
-    val cal = Calendar.getInstance(casablancaTz).apply {
+  private fun resolveTz(timezoneId: String = TIMEZONE_ID): TimeZone =
+    when (timezoneId.trim().uppercase(Locale.US)) {
+      "GMT", "UTC" -> TimeZone.getTimeZone("GMT")
+      "GMT+1", "UTC+1" -> TimeZone.getTimeZone("GMT+1")
+      "GMT-1", "UTC-1" -> TimeZone.getTimeZone("GMT-1")
+      else -> TimeZone.getTimeZone(TIMEZONE_ID)
+    }
+
+  fun dateForOffset(
+    offsetDays: Int,
+    nowMillis: Long = System.currentTimeMillis(),
+    timezoneId: String = TIMEZONE_ID,
+  ): String {
+    val tz = resolveTz(timezoneId)
+    val cal = Calendar.getInstance(tz).apply {
       timeInMillis = nowMillis
       add(Calendar.DAY_OF_YEAR, offsetDays)
     }
-    return dateFormatter().format(cal.time)
+    return dateFormatter(tz).format(cal.time)
   }
 
-  fun windowDates(nowMillis: Long = System.currentTimeMillis()): Map<DayBucket, String> =
-    DayBucket.entries.associateWith { bucket -> dateForOffset(bucket.offsetDays, nowMillis) }
+  fun windowDates(
+    nowMillis: Long = System.currentTimeMillis(),
+    timezoneId: String = TIMEZONE_ID,
+  ): Map<DayBucket, String> =
+    DayBucket.entries.associateWith { bucket -> dateForOffset(bucket.offsetDays, nowMillis, timezoneId) }
 
   fun resolveDayBucket(
     dateString: String,
     nowMillis: Long = System.currentTimeMillis(),
+    timezoneId: String = TIMEZONE_ID,
   ): DayBucket? {
     val normalized = dateString.trim().take(10)
-    return windowDates(nowMillis).entries.firstOrNull { it.value == normalized }?.key
+    return windowDates(nowMillis, timezoneId).entries.firstOrNull { it.value == normalized }?.key
   }
 
-  fun parseKickoffEpoch(dateStr: String, time24: String): Long {
+  fun parseKickoffEpoch(
+    dateStr: String,
+    time24: String,
+    timezoneId: String = TIMEZONE_ID,
+  ): Long {
     val cleanDate = dateStr.trim().take(10)
     val cleanTime = time24.trim().take(5).ifBlank { "00:00" }
     val parser = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US).apply {
-      timeZone = casablancaTz
+      timeZone = resolveTz(timezoneId)
       isLenient = false
     }
     return runCatching { parser.parse("$cleanDate $cleanTime")?.time ?: 0L }.getOrDefault(0L)
+  }
+
+  fun formatEpochDate(
+    epochMillis: Long,
+    timezoneId: String = TIMEZONE_ID,
+  ): String = dateFormatter(resolveTz(timezoneId)).format(Date(epochMillis))
+
+  fun formatEpochTime(
+    epochMillis: Long,
+    use24Hour: Boolean,
+    timezoneId: String = TIMEZONE_ID,
+  ): String {
+    val pattern = if (use24Hour) "HH:mm" else "hh:mm"
+    return SimpleDateFormat(pattern, Locale.US).apply {
+      timeZone = resolveTz(timezoneId)
+    }.format(Date(epochMillis))
   }
 
   fun formatTimeFrom24(time24: String, use24Hour: Boolean): String {
@@ -63,23 +105,34 @@ object CasablancaTime {
     }
   }
 
-  fun formatEpochTime(epochMillis: Long, use24Hour: Boolean): String {
-    val pattern = if (use24Hour) "HH:mm" else "hh:mm"
-    return SimpleDateFormat(pattern, Locale.US).apply {
-      timeZone = casablancaTz
-    }.format(Date(epochMillis))
+  /**
+   * Formats a yyyy-MM-dd string as dd/MM strictly in the same timezone so
+   * "Today" never shifts back to yesterday on devices west of UTC/Casablanca.
+   */
+  fun formatShortDateLabel(
+    dateStr: String,
+    timezoneId: String = TIMEZONE_ID,
+  ): String {
+    val clean = dateStr.trim().take(10)
+    if (clean.length != 10) return dateStr
+    val tz = resolveTz(timezoneId)
+    val parsed = runCatching { dateFormatter(tz).parse(clean) }.getOrNull() ?: return clean
+    return SimpleDateFormat("dd/MM", Locale.US).apply {
+      timeZone = tz
+    }.format(parsed)
   }
 
-  fun formatShortDateLabel(dateStr: String): String {
-    val parsed = runCatching { dateFormatter().parse(dateStr.take(10)) }.getOrNull() ?: return dateStr
-    return SimpleDateFormat("dd/MM", Locale.US).format(parsed)
-  }
-
-  fun formatWeekdayLabel(dateStr: String, language: AppLanguage): String {
-    val parsed = runCatching { dateFormatter().parse(dateStr.take(10)) }.getOrNull() ?: return dateStr
+  fun formatWeekdayLabel(
+    dateStr: String,
+    language: AppLanguage,
+    timezoneId: String = TIMEZONE_ID,
+  ): String {
+    val clean = dateStr.trim().take(10)
+    val tz = resolveTz(timezoneId)
+    val parsed = runCatching { dateFormatter(tz).parse(clean) }.getOrNull() ?: return clean
     val locale = if (language == AppLanguage.AR) Locale.forLanguageTag("ar-MA") else Locale.ENGLISH
-    return SimpleDateFormat("EEE", locale).apply {
-      timeZone = casablancaTz
+    return SimpleDateFormat("EEEE", locale).apply {
+      timeZone = tz
     }.format(parsed)
   }
 
@@ -87,19 +140,21 @@ object CasablancaTime {
     epochMillis: Long?,
     language: AppLanguage,
     use24Hour: Boolean,
+    timezoneId: String = TIMEZONE_ID,
   ): String {
     if (epochMillis == null || epochMillis <= 0L) {
       return if (language == AppLanguage.AR) "غير محدّث بعد" else "Not synced yet"
     }
     val timePattern = if (use24Hour) "HH:mm" else "hh:mm"
     val fmt = SimpleDateFormat("dd/MM $timePattern", Locale.US).apply {
-      timeZone = casablancaTz
+      timeZone = resolveTz(timezoneId)
     }
     return fmt.format(Date(epochMillis))
   }
 
-  private fun dateFormatter(): SimpleDateFormat =
+  private fun dateFormatter(tz: TimeZone): SimpleDateFormat =
     SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
-      timeZone = casablancaTz
+      timeZone = tz
+      isLenient = false
     }
 }

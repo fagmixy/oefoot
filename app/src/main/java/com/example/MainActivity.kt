@@ -57,6 +57,7 @@ import com.example.ui.components.TvTopNavBar
 import com.example.ui.screens.TvLeaguesScreen
 import com.example.ui.screens.TvMatchesScreen
 import com.example.ui.screens.TvSettingsScreen
+import com.example.ui.screens.TvStandingsScreen
 import com.example.ui.strings.stringsFor
 import com.example.ui.theme.OELiveTheme
 import com.example.ui.theme.OELiveThemeTokens
@@ -109,7 +110,12 @@ private fun OELiveApp(
   }
 
   CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-    OELiveTheme(darkTheme = state.settings.isDarkMode) {
+    OELiveTheme(
+      darkTheme = state.settings.isDarkMode,
+      fontScalePreset = state.settings.fontScalePreset,
+      fontColorPreset = state.settings.fontColorPreset,
+      borderColorPreset = state.settings.borderColorPreset,
+    ) {
       Box(
         modifier = Modifier
           .fillMaxSize()
@@ -308,12 +314,25 @@ private fun OELiveApp(
                 onBackToGrid = viewModel::closeLeagueDetail,
                 onToggleFavorite = viewModel::toggleFavorite,
               )
+              TvDestination.STANDINGS -> TvStandingsScreen(
+                state = state,
+                strings = strings,
+                onSelectLeague = viewModel::selectStandingsLeague,
+                onRefresh = { viewModel.refreshFixtures(silent = false) },
+              )
               TvDestination.SETTINGS -> TvSettingsScreen(
                 state = state,
                 strings = strings,
                 onSetLanguage = viewModel::setLanguage,
                 onSetDarkMode = viewModel::setDarkMode,
                 onSetUse24Hour = viewModel::setUse24Hour,
+                onSetTimezone = viewModel::setTimezone,
+                onSetFontScale = viewModel::setFontScale,
+                onSetFontColor = viewModel::setFontColor,
+                onSetBorderColor = viewModel::setBorderColor,
+                onMoveSourceUp = viewModel::moveSourceUp,
+                onMoveSourceDown = viewModel::moveSourceDown,
+                onToggleSourceEnabled = viewModel::toggleSourceEnabled,
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
                 onCheckForUpdates = { viewModel.checkForUpdates(silent = false) },
                 onDownloadUpdate = viewModel::downloadAndInstallUpdate,

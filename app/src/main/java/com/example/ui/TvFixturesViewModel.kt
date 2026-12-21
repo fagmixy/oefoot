@@ -7,14 +7,19 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.FixturesRepository
 import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
+import com.example.data.model.BorderColorPreset
 import com.example.data.model.DayBucket
 import com.example.data.model.FeedSource
+import com.example.data.model.FontColorPreset
+import com.example.data.model.FontScalePreset
 import com.example.data.model.LeagueEntry
 import com.example.data.model.LeagueMatchGroup
+import com.example.data.model.LeagueStandings
 import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
 import com.example.data.model.MatchesFilter
 import com.example.data.model.TvSettings
+import com.example.data.model.TvTimezoneOption
 import com.example.data.model.UpdateState
 import com.example.data.time.CasablancaTime
 import com.example.data.update.OELiveUpdater
@@ -32,6 +37,7 @@ enum class TvDestination {
   LIVE,
   MATCHES,
   LEAGUES,
+  STANDINGS,
   SETTINGS,
 }
 
@@ -41,6 +47,9 @@ data class TvUiState(
   val selectedDay: DayBucket = DayBucket.TODAY,
   val matchesFilter: MatchesFilter = MatchesFilter.ALL,
   val selectedLeagueKey: String? = null,
+  val selectedStandingsLeagueKey: String? = null,
+  val standingsList: List<LeagueStandings> = emptyList(),
+  val allSourcesDisabled: Boolean = false,
   val dayWindowDates: Map<DayBucket, String> = CasablancaTime.windowDates(),
   val groupedMatches: List<LeagueMatchGroup> = emptyList(),
   val liveGroupedMatches: List<LeagueMatchGroup> = emptyList(),
@@ -50,7 +59,6 @@ data class TvUiState(
   val leagueLogoUrls: Map<String, String> = emptyMap(),
   val liveCountNow: Int = 0,
   val favoriteCount: Int = 0,
-  val featuredMatch: MatchItem? = null,
   val lastUpdatedEpochMillis: Long? = null,
   val feedSource: FeedSource = FeedSource.BUNDLED_SAMPLE,
   val isRefreshing: Boolean = false,
@@ -65,6 +73,7 @@ private data class LocalNavState(
   val selectedDay: DayBucket = DayBucket.TODAY,
   val matchesFilter: MatchesFilter = MatchesFilter.ALL,
   val selectedLeagueKey: String? = null,
+  val selectedStandingsLeagueKey: String? = null,
   val isRefreshing: Boolean = false,
   val bannerMessage: String? = null,
   val updateState: UpdateState = UpdateState.Idle,
@@ -82,14 +91,32 @@ class TvFixturesViewModel(
   val uiState: StateFlow<TvUiState> = combine(
     repository.settingsFlow,
     repository.fixturesFlow,
+    repository.standingsFlow,
     repository.cacheMetaFlow,
     navState,
-  ) { settings, allFixtures, metaPair, nav ->
-    val windowDates = CasablancaTime.windowDates()
+  ) { settings, allFixtures, standingsList, metaPair, nav ->
+    val tzId = settings.timezoneId
+    val windowDates = CasablancaTime.windowDates(timezoneId = tzId)
     val validDateSet = windowDates.values.toSet()
+    val allDisabled = settings.sourceConfigs.none { it.enabled }
 
-    // Strict 7-day rolling window & 32-league catalog filter
-    val windowMatches = allFixtures.filter { match ->
+    // Apply user's source priority & ON/OFF toggles + timezone-aware date projection
+    val resolvedFixtures = allFixtures.mapNotNull { raw ->
+      val resolved = raw.resolveForSources(settings.sourceConfigs) ?: return@mapNotNull null
+      val league = LeagueCatalog.findByKey(resolved.leagueKey) ?: return@mapNotNull null
+      val projectedDate = if (resolved.kickoffEpochMillis > 0L) {
+        CasablancaTime.formatEpochDate(resolved.kickoffEpochMillis, tzId)
+      } else {
+        resolved.localDateCasablanca
+      }
+      resolved.copy(
+        priorityOrder = league.priorityOrder,
+        localDateCasablanca = projectedDate,
+      )
+    }
+
+    // Strict 8-day rolling window (-1..+6) & 46-league catalog filter
+    val windowMatches = resolvedFixtures.filter { match ->
       match.localDateCasablanca in validDateSet && LeagueCatalog.findByKey(match.leagueKey) != null
     }
 
@@ -101,14 +128,19 @@ class TvFixturesViewModel(
           put(match.leagueKey, url)
         }
       }
+      for (st in standingsList) {
+        val url = st.leagueLogoUrl
+        if (!url.isNullOrBlank() && st.leagueKey !in this) {
+          put(st.leagueKey, url)
+        }
+      }
     }
-    // Leagues 1..24 always visible; 25..32 only visible when count > 0 in current 7-day window
+
+    // Leagues 1..24 always visible; 25..46 only visible when count > 0
     val visibleLeagues = LeagueCatalog.visibleLeagues(leagueCounts)
     val visibleKeySet = visibleLeagues.mapTo(mutableSetOf()) { it.leagueKey }
 
     val selectedDateStr = windowDates[nav.selectedDay] ?: windowDates.getValue(DayBucket.TODAY)
-    val todayDateStr = windowDates.getValue(DayBucket.TODAY)
-
     val dayMatches = windowMatches.filter {
       it.localDateCasablanca == selectedDateStr && it.leagueKey in visibleKeySet
     }
@@ -131,13 +163,9 @@ class TvFixturesViewModel(
         .sortedBy { it.localDateCasablanca }
     } ?: emptyList()
 
-    val todayMatchesSorted = groupAndSortMatches(
-      windowMatches.filter { it.localDateCasablanca == todayDateStr },
-    ).flatMap { it.matches }
-
-    val featured = liveGrouped.flatMap { it.matches }.firstOrNull()
-      ?: todayMatchesSorted.firstOrNull { it.status == MatchStatus.UPCOMING }
-      ?: todayMatchesSorted.firstOrNull()
+    val effectiveStandingsKey = nav.selectedStandingsLeagueKey
+      ?.takeIf { key -> standingsList.any { it.leagueKey == key } }
+      ?: standingsList.firstOrNull()?.leagueKey
 
     TvUiState(
       settings = settings,
@@ -145,6 +173,9 @@ class TvFixturesViewModel(
       selectedDay = nav.selectedDay,
       matchesFilter = nav.matchesFilter,
       selectedLeagueKey = nav.selectedLeagueKey,
+      selectedStandingsLeagueKey = effectiveStandingsKey,
+      standingsList = standingsList,
+      allSourcesDisabled = allDisabled,
       dayWindowDates = windowDates,
       groupedMatches = grouped,
       liveGroupedMatches = liveGrouped,
@@ -154,7 +185,6 @@ class TvFixturesViewModel(
       leagueLogoUrls = leagueLogoUrls,
       liveCountNow = liveMatchesAll.size,
       favoriteCount = settings.favoriteMatchIds.size,
-      featuredMatch = featured,
       lastUpdatedEpochMillis = metaPair.first,
       feedSource = metaPair.second,
       isRefreshing = nav.isRefreshing,
@@ -174,7 +204,6 @@ class TvFixturesViewModel(
       repository.ensureSeeded()
       refreshFixtures(silent = true)
     }
-    // Automatic background check for GitHub Releases updates on startup
     viewModelScope.launch {
       checkForUpdates(silent = true)
     }
@@ -195,6 +224,10 @@ class TvFixturesViewModel(
 
   fun setMatchesFilter(filter: MatchesFilter) {
     navState.update { it.copy(matchesFilter = filter) }
+  }
+
+  fun selectStandingsLeague(leagueKey: String) {
+    navState.update { it.copy(selectedStandingsLeagueKey = leagueKey) }
   }
 
   fun openWeekSchedule() {
@@ -246,16 +279,12 @@ class TvFixturesViewModel(
   }
 
   fun toggleFavorite(matchId: String) {
-    viewModelScope.launch {
-      repository.toggleFavorite(matchId)
-    }
+    viewModelScope.launch { repository.toggleFavorite(matchId) }
   }
 
   fun toggleTheme() {
     val target = !uiState.value.settings.isDarkMode
-    viewModelScope.launch {
-      repository.setDarkMode(target)
-    }
+    viewModelScope.launch { repository.setDarkMode(target) }
   }
 
   fun setDarkMode(isDark: Boolean) {
@@ -268,6 +297,34 @@ class TvFixturesViewModel(
 
   fun setUse24Hour(use24Hour: Boolean) {
     viewModelScope.launch { repository.setUse24Hour(use24Hour) }
+  }
+
+  fun setTimezone(option: TvTimezoneOption) {
+    viewModelScope.launch { repository.setTimezone(option) }
+  }
+
+  fun setFontScale(preset: FontScalePreset) {
+    viewModelScope.launch { repository.setFontScale(preset) }
+  }
+
+  fun setFontColor(preset: FontColorPreset) {
+    viewModelScope.launch { repository.setFontColor(preset) }
+  }
+
+  fun setBorderColor(preset: BorderColorPreset) {
+    viewModelScope.launch { repository.setBorderColor(preset) }
+  }
+
+  fun moveSourceUp(sourceId: String) {
+    viewModelScope.launch { repository.moveSource(sourceId, -1) }
+  }
+
+  fun moveSourceDown(sourceId: String) {
+    viewModelScope.launch { repository.moveSource(sourceId, +1) }
+  }
+
+  fun toggleSourceEnabled(sourceId: String) {
+    viewModelScope.launch { repository.toggleSourceEnabled(sourceId) }
   }
 
   fun refreshFixtures(silent: Boolean = false) {
@@ -376,7 +433,6 @@ class TvFixturesViewModel(
               ),
             )
           }
-          // Directly prompt in-place APK installer without opening browser
           installReadyApk(context, verified.file.absolutePath, update.latestVersion)
         },
         onFailure = { err ->
@@ -436,8 +492,8 @@ class TvFixturesViewModel(
   private fun sortWithinLeague(matches: List<MatchItem>): List<MatchItem> =
     matches.sortedWith(
       compareBy<MatchItem> { it.status.sortOrder }
-        .thenBy { it.kickoffTime24 }
-        .thenBy { it.kickoffEpochMillis },
+        .thenBy { it.kickoffEpochMillis }
+        .thenBy { it.kickoffTime24 },
     )
 
   class Factory(

@@ -34,6 +34,8 @@ data class FixtureEntity(
   val localDateCasablanca: String,
   val statusRaw: String,
   val minute: String?,
+  val sourceIdsRaw: String? = null,
+  val sourceSnapshotsJson: String? = null,
 )
 
 @Entity(tableName = "cache_meta")
@@ -43,6 +45,14 @@ data class CacheMetaEntity(
   val sourceType: String,
   val sourceUrl: String,
   val matchCount: Int,
+)
+
+@Entity(tableName = "standings_cache")
+data class StandingsEntity(
+  @PrimaryKey val id: Int = 1,
+  val payloadJson: String,
+  val updatedAtEpochMillis: Long,
+  val sourceType: String,
 )
 
 @Dao
@@ -75,11 +85,20 @@ interface FixtureDao {
     insertFixtures(items)
     upsertMeta(meta)
   }
+
+  @Query("SELECT * FROM standings_cache WHERE id = 1")
+  fun observeStandings(): Flow<StandingsEntity?>
+
+  @Query("SELECT COUNT(*) FROM standings_cache")
+  suspend fun countStandings(): Int
+
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  suspend fun upsertStandings(entity: StandingsEntity)
 }
 
 @Database(
-  entities = [FixtureEntity::class, CacheMetaEntity::class],
-  version = 2,
+  entities = [FixtureEntity::class, CacheMetaEntity::class, StandingsEntity::class],
+  version = 3,
   exportSchema = false,
 )
 abstract class FixturesDatabase : RoomDatabase() {
