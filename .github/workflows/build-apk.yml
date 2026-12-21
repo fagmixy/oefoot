@@ -33,7 +33,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: "temurin"
           java-version: "21"
@@ -52,7 +52,13 @@ jobs:
           fi
           chmod +x ./gradlew
 
-      - name: Configure release signing from GitHub Secrets
+      - name: Remove stale duplicate resources from previous uploads
+        run: |
+          rm -f app/src/main/res/drawable/img_launcher_foreground.jpg
+          rm -f app/src/main/res/mipmap-*/ic_launcher.webp app/src/main/res/mipmap-*/ic_launcher_round.webp
+          echo "Checked drawable and mipmap directories for stale duplicates."
+
+      - name: Configure release signing (zero-setup fallback enabled)
         id: signing
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -62,31 +68,48 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ] && [ -n "$KEY_ALIAS" ] && [ -n "$KEY_PASSWORD" ]; then
             echo "$KEYSTORE_BASE64" | tr -d '\r\n' | base64 --decode > "${GITHUB_WORKSPACE}/my-upload-key.jks"
-            echo "is_signed_release=true" >> "$GITHUB_OUTPUT"
+            echo "signing_mode=secrets" >> "$GITHUB_OUTPUT"
             echo "keystore_path=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_OUTPUT"
             echo "key_alias=${KEY_ALIAS}" >> "$GITHUB_OUTPUT"
-            echo "Signing configured using GitHub Secrets (alias: ${KEY_ALIAS})."
+            echo "Signing configured from GitHub Secrets (alias: ${KEY_ALIAS})."
+          elif [ -f debug.keystore.base64 ]; then
+            tr -d '\r\n' < debug.keystore.base64 | base64 --decode > "${GITHUB_WORKSPACE}/ci-release-key.jks"
+            echo "signing_mode=repo_fallback" >> "$GITHUB_OUTPUT"
+            echo "keystore_path=${GITHUB_WORKSPACE}/ci-release-key.jks" >> "$GITHUB_OUTPUT"
+            echo "key_alias=androiddebugkey" >> "$GITHUB_OUTPUT"
+            echo "Signing configured with consistent repository fallback keystore (no GitHub Secrets required)."
           else
-            echo "::warning::Signing secrets missing (KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS, KEY_PASSWORD). Building an ephemeral CI-signed APK; GitHub Release direct APK publish requires all 4 secrets."
             keytool -genkeypair -noprompt \
               -keystore "${GITHUB_WORKSPACE}/my-upload-key.jks" \
               -alias upload \
-              -keyalg RSA -keysize 2048 -validity 365 \
-              -storepass "ephemeral_ci_pass" \
-              -keypass "ephemeral_ci_pass" \
-              -dname "CN=OELive CI Fallback,O=OELive,C=MA"
-            echo "is_signed_release=false" >> "$GITHUB_OUTPUT"
+              -keyalg RSA -keysize 2048 -validity 3650 \
+              -storepass "oelive_ci_pass" \
+              -keypass "oelive_ci_pass" \
+              -dname "CN=OELive CI,O=OELive,C=MA"
+            echo "signing_mode=ephemeral" >> "$GITHUB_OUTPUT"
             echo "keystore_path=${GITHUB_WORKSPACE}/my-upload-key.jks" >> "$GITHUB_OUTPUT"
             echo "key_alias=upload" >> "$GITHUB_OUTPUT"
+            echo "Signing configured with generated CI keystore."
           fi
 
       - name: Build release APK
         env:
+          SIGNING_MODE: ${{ steps.signing.outputs.signing_mode }}
           KEYSTORE_PATH: ${{ steps.signing.outputs.keystore_path }}
-          STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD != '' && secrets.KEYSTORE_PASSWORD || 'ephemeral_ci_pass' }}
-          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD != '' && secrets.KEY_PASSWORD || 'ephemeral_ci_pass' }}
           KEY_ALIAS: ${{ steps.signing.outputs.key_alias }}
+          SECRET_STORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
+          if [ "$SIGNING_MODE" = "secrets" ]; then
+            STORE_PASSWORD="$SECRET_STORE_PASSWORD"
+            KEY_PASSWORD="$SECRET_KEY_PASSWORD"
+          elif [ "$SIGNING_MODE" = "repo_fallback" ]; then
+            STORE_PASSWORD="android"
+            KEY_PASSWORD="android"
+          else
+            STORE_PASSWORD="oelive_ci_pass"
+            KEY_PASSWORD="oelive_ci_pass"
+          fi
           ./gradlew assembleRelease --no-daemon --stacktrace \
             -Pandroid.injected.signing.store.file="${KEYSTORE_PATH}" \
             -Pandroid.injected.signing.store.password="${STORE_PASSWORD}" \
@@ -96,6 +119,11 @@ jobs:
       - name: Copy APK to OELive-TV-release.apk
         run: |
           mkdir -p dist
+          if [ ! -f app/build/outputs/apk/release/app-release.apk ]; then
+            echo "::error::Expected app/build/outputs/apk/release/app-release.apk not found."
+            ls -la app/build/outputs/apk/release/ || true
+            exit 1
+          fi
           cp app/build/outputs/apk/release/app-release.apk dist/OELive-TV-release.apk
           sha256sum dist/OELive-TV-release.apk > dist/OELive-TV-release.apk.sha256
           ls -lh dist/
@@ -113,7 +141,6 @@ jobs:
           fi
 
       - name: Publish direct OELive-TV-release.apk to GitHub Releases (no zip)
-        if: steps.signing.outputs.is_signed_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag }}
@@ -132,4 +159,4 @@ jobs:
 
       - name: Clean up temporary keystore
         if: always()
-        run: rm -f "${GITHUB_WORKSPACE}/my-upload-key.jks"
+        run: rm -f "${GITHUB_WORKSPACE}/my-upload-key.jks" "${GITHUB_WORKSPACE}/ci-release-key.jks"
