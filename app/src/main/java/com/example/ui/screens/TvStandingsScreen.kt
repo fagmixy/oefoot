@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Leaderboard
@@ -37,11 +39,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
 import com.example.data.model.StandingRow
+import com.example.data.model.UiLayoutMode
 import com.example.ui.TvUiState
 import com.example.ui.components.LeagueBadgeImage
 import com.example.ui.components.TeamCrestImage
@@ -55,7 +59,8 @@ import com.example.ui.theme.OELiveThemeTokens
 /**
  * Standings tab positioned between Leagues and Settings.
  * Displays horizontal D-Pad league selector pills above the standings table
- * (Rank, Club + Crest, P, W, D, L, GD, PTS) with clean offline fallback.
+ * (Rank, Club + Crest, P, W, D, L, GD, PTS) with group headers for multi-group
+ * competitions, direct live refresh button, and Phone-friendly horizontal table scrolling.
  */
 @Composable
 fun TvStandingsScreen(
@@ -67,6 +72,7 @@ fun TvStandingsScreen(
 ) {
   val lang = state.settings.language
   val semantic = OELiveThemeTokens.colors
+  val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
   val activeStandings = state.standingsList.firstOrNull {
     it.leagueKey == state.selectedStandingsLeagueKey
   } ?: state.standingsList.firstOrNull()
@@ -82,7 +88,10 @@ fun TvStandingsScreen(
       horizontalArrangement = Arrangement.SpaceBetween,
       verticalAlignment = Alignment.CenterVertically,
     ) {
-      Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Column(
+        modifier = Modifier.weight(1f),
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+      ) {
         Text(
           text = strings.standingsTitle,
           style = MaterialTheme.typography.headlineMedium,
@@ -94,19 +103,32 @@ fun TvStandingsScreen(
           color = semantic.primaryTextColor.copy(alpha = 0.72f),
         )
       }
-      activeStandings?.let { st ->
-        Surface(
-          shape = RoundedCornerShape(8.dp),
-          color = MaterialTheme.colorScheme.surfaceVariant,
-          border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.6f)),
-        ) {
-          Text(
-            text = st.season,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-            style = BadgeMonoStyle.copy(fontSize = (12f * semantic.fontScale).sp),
-            color = semantic.focusRing,
-          )
+      Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+      ) {
+        if (!isPhoneLayout && activeStandings != null) {
+          Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.6f)),
+          ) {
+            Text(
+              text = activeStandings.season,
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+              style = BadgeMonoStyle.copy(fontSize = (12f * semantic.fontScale).sp),
+              color = semantic.focusRing,
+            )
+          }
         }
+        TvActionButton(
+          label = if (state.isRefreshingStandings) strings.refreshing else strings.refreshNow,
+          icon = Icons.Outlined.Refresh,
+          isLoading = state.isRefreshingStandings,
+          onClick = onRefresh,
+          contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+          modifier = Modifier.testTag("standings_refresh_button"),
+        )
       }
     }
 
@@ -167,7 +189,7 @@ fun TvStandingsScreen(
             label = strings.refreshNow,
             icon = Icons.Outlined.Refresh,
             isPrimary = true,
-            isLoading = state.isRefreshing,
+            isLoading = state.isRefreshingStandings || state.isRefreshing,
             onClick = onRefresh,
             modifier = Modifier.testTag("standings_empty_refresh_button"),
           )
@@ -175,6 +197,12 @@ fun TvStandingsScreen(
       }
     } else {
       val leagueEntry = LeagueCatalog.findByKey(activeStandings.leagueKey)
+      val groupedRows = remember(activeStandings) {
+        activeStandings.rows.groupBy { it.groupName.orEmpty() }
+      }
+      val hasGroups = groupedRows.size > 1 || (groupedRows.keys.firstOrNull()?.isNotBlank() == true)
+      val tableScrollState = rememberScrollState()
+
       Surface(
         modifier = Modifier
           .fillMaxWidth()
@@ -184,7 +212,6 @@ fun TvStandingsScreen(
         border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
       ) {
         Column(modifier = Modifier.fillMaxSize()) {
-          // Table Title Strip
           if (leagueEntry != null) {
             Row(
               modifier = Modifier
@@ -192,39 +219,76 @@ fun TvStandingsScreen(
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
                 .padding(horizontal = 16.dp, vertical = 10.dp),
               verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.spacedBy(10.dp),
+              horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-              LeagueBadgeImage(
-                logoUrl = activeStandings.leagueLogoUrl ?: state.leagueLogoUrls[leagueEntry.leagueKey],
-                league = leagueEntry,
-                size = 26.dp,
-              )
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+              ) {
+                LeagueBadgeImage(
+                  logoUrl = activeStandings.leagueLogoUrl ?: state.leagueLogoUrls[leagueEntry.leagueKey],
+                  league = leagueEntry,
+                  size = 26.dp,
+                )
+                Text(
+                  text = leagueEntry.displayName(lang),
+                  style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                  color = semantic.primaryTextColor,
+                )
+              }
               Text(
-                text = leagueEntry.displayName(lang),
-                style = MaterialTheme.typography.titleMedium,
-                color = semantic.primaryTextColor,
+                text = activeStandings.season,
+                style = BadgeMonoStyle.copy(fontSize = (11.5f * semantic.fontScale).sp),
+                color = semantic.primaryTextColor.copy(alpha = 0.7f),
               )
             }
           }
 
-          // Column Headers
-          StandingsHeaderRow(strings = strings)
+          val contentModifier = if (isPhoneLayout) {
+            Modifier
+              .fillMaxSize()
+              .horizontalScroll(tableScrollState)
+          } else {
+            Modifier.fillMaxSize()
+          }
 
-          // Table Rows
-          LazyColumn(
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(2.dp),
-          ) {
-            items(
-              items = activeStandings.rows,
-              key = { "${activeStandings.leagueKey}_${it.rank}_${it.teamEn}" },
-            ) { row ->
-              StandingsTableRow(
-                row = row,
-                totalRows = activeStandings.rows.size,
-                language = lang,
-              )
+          Box(modifier = contentModifier) {
+            Column(
+              modifier = if (isPhoneLayout) Modifier.width(620.dp) else Modifier.fillMaxWidth(),
+            ) {
+              StandingsHeaderRow(strings = strings)
+
+              LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = PaddingValues(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+              ) {
+                groupedRows.forEach { (groupLabel, rowsInGroup) ->
+                  if (hasGroups && groupLabel.isNotBlank()) {
+                    item(key = "${activeStandings.leagueKey}_grp_$groupLabel") {
+                      Text(
+                        text = groupLabel,
+                        modifier = Modifier
+                          .fillMaxWidth()
+                          .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
+                          .padding(horizontal = 14.dp, vertical = 6.dp),
+                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                        color = semantic.focusRing,
+                      )
+                    }
+                  }
+                  items(
+                    items = rowsInGroup,
+                    key = { "${activeStandings.leagueKey}_${groupLabel}_${it.rank}_${it.teamEn}" },
+                  ) { row ->
+                    StandingsTableRow(
+                      row = row,
+                      totalRows = rowsInGroup.size,
+                      language = lang,
+                    )
+                  }
+                }
+              }
             }
           }
         }
@@ -247,14 +311,14 @@ private fun StandingsHeaderRow(strings: AppStrings) {
     Text(
       text = strings.standingsColRank,
       modifier = Modifier.width(42.dp),
-      style = MaterialTheme.typography.labelMedium,
+      style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
       color = headerColor,
       textAlign = TextAlign.Center,
     )
     Text(
       text = strings.standingsColTeam,
       modifier = Modifier.weight(1f),
-      style = MaterialTheme.typography.labelMedium,
+      style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
       color = headerColor,
     )
     TableStatHeader(strings.standingsColPlayed, 48.dp, headerColor)
@@ -267,7 +331,7 @@ private fun StandingsHeaderRow(strings: AppStrings) {
 }
 
 @Composable
-private fun TableStatHeader(label: String, width: androidx.compose.ui.unit.Dp, color: Color) {
+private fun TableStatHeader(label: String, width: Dp, color: Color) {
   Text(
     text = label,
     modifier = Modifier.width(width),
@@ -377,7 +441,7 @@ private fun StandingsTableRow(
 @Composable
 private fun TableStatCell(
   text: String,
-  width: androidx.compose.ui.unit.Dp,
+  width: Dp,
   color: Color,
   fontSizeScale: Float = 1.0f,
 ) {

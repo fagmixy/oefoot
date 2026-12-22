@@ -74,6 +74,7 @@ private fun ensureReadableContrast(
 fun OELiveTheme(
   darkTheme: Boolean = true,
   fontScalePreset: FontScalePreset = FontScalePreset.MEDIUM,
+  fontScaleFloat: Float = fontScalePreset.scale,
   fontColorPreset: FontColorPreset = FontColorPreset.WHITE,
   borderColorPreset: BorderColorPreset = BorderColorPreset.LIGHT_RED,
   backgroundColorPreset: BackgroundColorPreset = if (darkTheme) BackgroundColorPreset.DEEP_BLACK else BackgroundColorPreset.CLEAN_LIGHT,
@@ -100,8 +101,9 @@ fun OELiveTheme(
   val resolvedKickoffText = remember(kickoffPillColor, resolvedTextColor) {
     if (contrastRatio(Color.White, kickoffPillColor) >= 4.5f) Color.White else Color(0xFF0F172A)
   }
-  val typography = remember(fontScalePreset) {
-    scaledOELiveTypography(fontScalePreset.scale)
+  val clampedFontScale = remember(fontScaleFloat) { fontScaleFloat.coerceIn(0.70f, 1.60f) }
+  val typography = remember(clampedFontScale) {
+    scaledOELiveTypography(clampedFontScale)
   }
 
   val colorScheme = remember(
@@ -154,7 +156,7 @@ fun OELiveTheme(
 
   val semanticColors = remember(
     effectiveIsDark,
-    fontScalePreset,
+    clampedFontScale,
     resolvedTextColor,
     resolvedFocusRing,
     borderColor,
@@ -174,7 +176,7 @@ fun OELiveTheme(
         kickoffText = resolvedKickoffText,
         heroScrimStart = Color(0xF00A0B0E),
         heroScrimEnd = Color(0x880A0B0E),
-        fontScale = fontScalePreset.scale,
+        fontScale = clampedFontScale,
         primaryTextColor = resolvedTextColor,
         isDark = true,
       )
@@ -190,7 +192,7 @@ fun OELiveTheme(
         kickoffText = resolvedKickoffText,
         heroScrimStart = Color(0xF00A0B0E),
         heroScrimEnd = Color(0x880A0B0E),
-        fontScale = fontScalePreset.scale,
+        fontScale = clampedFontScale,
         primaryTextColor = resolvedTextColor,
         isDark = false,
       )

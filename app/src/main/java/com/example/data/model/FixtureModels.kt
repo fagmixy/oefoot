@@ -50,6 +50,22 @@ enum class FontScalePreset(
   }
 }
 
+enum class LeagueCategory(
+  val code: String,
+  val labelAr: String,
+  val labelEn: String,
+) {
+  ALL("all", "الكل", "All"),
+  ARAB("arab", "عربية", "Arab"),
+  EUROPE("europe", "أوروبا", "Europe"),
+  NATIONAL("national", "منتخبات", "National"),
+  CUPS("cups", "كؤوس وسوبر", "Cups & Super"),
+  WORLD("world", "عالمية وأخرى", "World & Other");
+
+  fun displayLabel(language: AppLanguage): String =
+    if (language == AppLanguage.AR) labelAr else labelEn
+}
+
 enum class FontColorPreset(
   val code: String,
   val colorHex: Long,
@@ -353,8 +369,11 @@ data class LeagueEntry(
   val aliases: List<String>,
   val competitionIds: Set<String> = emptySet(),
   val defaultLogoUrl: String? = null,
+  val category: LeagueCategory = LeagueCategory.EUROPE,
+  val expectedCountryName: String? = null,
+  val hasStandings: Boolean = false,
 ) {
-  /** Leagues 25..46 only appear in UI when they have at least one match in the active window. */
+  /** Leagues with priorityOrder >= 25 only appear in Match day lists when they have active matches. */
   val hideWhenEmpty: Boolean get() = priorityOrder >= 25
 
   fun displayName(language: AppLanguage): String = if (language == AppLanguage.AR) nameAr else nameEn
@@ -431,6 +450,7 @@ data class StandingRowDto(
   val goalDiff: Int = 0,
   val points: Int = 0,
   val form: String? = null,
+  val groupName: String? = null,
 )
 
 @JsonClass(generateAdapter = true)
@@ -463,6 +483,7 @@ data class StandingRow(
   val goalDiff: Int,
   val points: Int,
   val form: String?,
+  val groupName: String? = null,
 ) {
   fun teamName(language: AppLanguage): String =
     if (language == AppLanguage.AR) teamAr.ifBlank { teamEn } else teamEn.ifBlank { teamAr }
@@ -559,6 +580,21 @@ data class MatchItem(
       minute = if (resolvedStatus == MatchStatus.LIVE) pickStr(minute) { it.minute } else null,
     )
   }
+
+  /**
+   * Automatically downgrades any LIVE match whose kickoff was more than 165 minutes ago
+   * to FINISHED so completed games never linger inside the Live tab.
+   */
+  fun withStaleLiveExpired(nowMillis: Long = System.currentTimeMillis()): MatchItem {
+    if (status == MatchStatus.LIVE && kickoffEpochMillis > 0L && (nowMillis - kickoffEpochMillis) > STALE_LIVE_MAX_MS) {
+      return copy(status = MatchStatus.FINISHED, minute = null)
+    }
+    return this
+  }
+
+  companion object {
+    const val STALE_LIVE_MAX_MS: Long = 165L * 60L * 1000L
+  }
 }
 
 data class LeagueMatchGroup(
@@ -578,6 +614,7 @@ data class TvSettings(
   val use24HourFormat: Boolean = true,
   val timezoneId: String = "Africa/Casablanca",
   val fontScalePreset: FontScalePreset = FontScalePreset.MEDIUM,
+  val fontSizePercent: Int = DEFAULT_FONT_SIZE_PERCENT,
   val fontColorPreset: FontColorPreset = FontColorPreset.WHITE,
   val borderColorPreset: BorderColorPreset = BorderColorPreset.LIGHT_RED,
   val backgroundColorPreset: BackgroundColorPreset = BackgroundColorPreset.DEEP_BLACK,
@@ -587,11 +624,22 @@ data class TvSettings(
   val standingsUrl: String = DEFAULT_STANDINGS_URL,
   val favoriteMatchIds: Set<String> = emptySet(),
 ) {
+  val effectiveFontScale: Float
+    get() = fontScaleFromPercent(fontSizePercent)
+
   companion object {
+    const val DEFAULT_FONT_SIZE_PERCENT = 34
     const val DEFAULT_FIXTURES_URL =
       "https://raw.githubusercontent.com/fagmixy/oelive/main/fixtures.json"
     const val DEFAULT_STANDINGS_URL =
       "https://raw.githubusercontent.com/fagmixy/oelive/main/standings.json"
+
+    /**
+     * Maps slider value 1..100 comfortably to font scale 0.70..1.60:
+     * 1% -> 0.70x, 34% -> 1.00x (default), 100% -> 1.60x.
+     */
+    fun fontScaleFromPercent(percent: Int): Float =
+      0.70f + ((percent.coerceIn(1, 100) - 1) / 99f) * 0.90f
   }
 }
 

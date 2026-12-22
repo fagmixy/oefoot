@@ -8,6 +8,7 @@ import com.example.data.local.StandingsEntity
 import com.example.data.model.AppLanguage
 import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
+import com.example.data.model.DayBucket
 import com.example.data.model.FeedSource
 import com.example.data.model.FixtureSourceSnapshotDto
 import com.example.data.model.FontColorPreset
@@ -24,6 +25,7 @@ import com.squareup.moshi.Moshi
 import com.squareup.moshi.Types
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class FixturesRepository(
@@ -47,7 +49,8 @@ class FixturesRepository(
   val settingsFlow: Flow<TvSettings> = settingsStore.settingsFlow
 
   val fixturesFlow: Flow<List<MatchItem>> = fixtureDao.observeAllFixtures().map { rows ->
-    rows.mapNotNull { it.toDomainOrNull() }
+    val now = System.currentTimeMillis()
+    rows.mapNotNull { it.toDomainOrNull()?.withStaleLiveExpired(now) }
   }
 
   val standingsFlow: Flow<List<LeagueStandings>> = fixtureDao.observeStandings().map { entity ->
@@ -96,12 +99,28 @@ class FixturesRepository(
     }
   }
 
+  /**
+   * Full 8-day refresh priority:
+   * 1) Direct live 365Scores API (strict competitionId + countryName verified)
+   * 2) GitHub raw fixtures.json with cache-busting
+   */
   suspend fun refreshFromRemote(
     fixturesUrl: String = TvSettings.DEFAULT_FIXTURES_URL,
     standingsUrl: String = TvSettings.DEFAULT_STANDINGS_URL,
   ): Result<Int> {
     return runCatching {
-      val (matches, timestamp) = provider.fetchRemote(fixturesUrl)
+      val windowDates = CasablancaTime.windowDates(timezoneId = CasablancaTime.TIMEZONE_ID)
+      val startIso = windowDates[DayBucket.YESTERDAY] ?: CasablancaTime.dateForOffset(-1)
+      val endIso = windowDates[DayBucket.DAY_PLUS_6] ?: CasablancaTime.dateForOffset(6)
+
+      val directResult = runCatching { provider.fetchLive365Scores(startIso, endIso) }.getOrNull()
+      val (matches, timestamp, sourceUrl) = if (directResult != null && directResult.first.isNotEmpty()) {
+        Triple(directResult.first, directResult.second, "live://365scores")
+      } else {
+        val (ghMatches, ghTs) = provider.fetchRemote(fixturesUrl)
+        Triple(ghMatches, ghTs, fixturesUrl)
+      }
+
       if (matches.isEmpty()) {
         throw IllegalStateException("No matching fixtures in 8-day window")
       }
@@ -109,23 +128,67 @@ class FixturesRepository(
         matches = matches,
         updatedAt = timestamp,
         source = FeedSource.REMOTE,
-        sourceUrl = fixturesUrl,
+        sourceUrl = sourceUrl,
       )
-      // Refresh standings opportunistically without breaking fixture sync if unavailable
-      runCatching {
-        val (standings, sTimestamp, rawJson) = provider.fetchRemoteStandings(standingsUrl)
-        if (standings.isNotEmpty()) {
-          fixtureDao.upsertStandings(
-            StandingsEntity(
-              id = 1,
-              payloadJson = rawJson,
-              updatedAtEpochMillis = sTimestamp,
-              sourceType = FeedSource.REMOTE.name,
-            ),
-          )
-        }
-      }
+
+      // Opportunistically refresh standings directly from 365Scores first, then GitHub fallback
+      refreshStandingsOnly(standingsUrl)
       matches.size
+    }
+  }
+
+  /**
+   * Lightweight 60-second foreground sync for Yesterday..Tomorrow (-1..+1) so live scores,
+   * kickoffs, and ended matches update immediately without stale LIVE entries sticking.
+   */
+  suspend fun refreshLiveTodayOnly(): Result<Int> {
+    return runCatching {
+      val startIso = CasablancaTime.dateForOffset(-1, timezoneId = CasablancaTime.TIMEZONE_ID)
+      val endIso = CasablancaTime.dateForOffset(1, timezoneId = CasablancaTime.TIMEZONE_ID)
+      val targetDates = setOf(
+        startIso,
+        CasablancaTime.dateForOffset(0, timezoneId = CasablancaTime.TIMEZONE_ID),
+        endIso,
+      )
+      val (freshWindow, timestamp) = provider.fetchLive365Scores(startIso, endIso)
+      if (freshWindow.isEmpty()) return@runCatching 0
+
+      val existing = fixtureDao.observeAllFixtures().first().mapNotNull { it.toDomainOrNull() }
+      val preservedFuture = existing.filter { it.localDateCasablanca !in targetDates }
+      val merged = (preservedFuture + freshWindow).distinctBy { it.id }
+
+      persistMatches(
+        matches = merged,
+        updatedAt = timestamp,
+        source = FeedSource.REMOTE,
+        sourceUrl = "live://365scores-60s",
+      )
+      freshWindow.size
+    }
+  }
+
+  suspend fun refreshStandingsOnly(
+    standingsUrl: String = TvSettings.DEFAULT_STANDINGS_URL,
+  ): Result<Int> {
+    return runCatching {
+      val direct = runCatching { provider.fetchLive365ScoresStandings() }.getOrNull()
+      val (standings, sTimestamp, rawJson) = if (direct != null && direct.first.isNotEmpty()) {
+        direct
+      } else {
+        provider.fetchRemoteStandings(standingsUrl)
+      }
+      if (standings.isEmpty()) {
+        throw IllegalStateException("Empty standings response")
+      }
+      fixtureDao.upsertStandings(
+        StandingsEntity(
+          id = 1,
+          payloadJson = rawJson,
+          updatedAtEpochMillis = sTimestamp,
+          sourceType = FeedSource.REMOTE.name,
+        ),
+      )
+      standings.size
     }
   }
 
@@ -134,6 +197,7 @@ class FixturesRepository(
   suspend fun setUse24Hour(use24Hour: Boolean) = settingsStore.setUse24Hour(use24Hour)
   suspend fun setTimezone(option: TvTimezoneOption) = settingsStore.setTimezone(option)
   suspend fun setFontScale(preset: FontScalePreset) = settingsStore.setFontScale(preset)
+  suspend fun setFontSizePercent(percent: Int) = settingsStore.setFontSizePercent(percent)
   suspend fun setFontColor(preset: FontColorPreset) = settingsStore.setFontColor(preset)
   suspend fun setBorderColor(preset: BorderColorPreset) = settingsStore.setBorderColor(preset)
   suspend fun setBackgroundColor(preset: BackgroundColorPreset) = settingsStore.setBackgroundColor(preset)

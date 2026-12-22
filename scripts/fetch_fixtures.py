@@ -78,59 +78,103 @@ SOURCE_URLS: Dict[str, str] = {
     "livescore": "https://www.livescore.com",
 }
 
-# Strict catalog of 46 leagues (priorityOrder 1 -> 46).
-# 1..24 always visible in UI; 25..46 conditional (shown when count > 0).
+# Verified catalog of Arab, European, World, National Team & Cup/Super Cup competitions
+# anchored to exact live-verified 365Scores competitionIds + expectedCountryName checks.
 LEAGUE_CATALOG: List[Dict[str, Any]] = [
-    {"leagueKey": "botola_pro", "priorityOrder": 1, "countryCode": "MA", "competitionIds": {"557"}, "nameAr": "البطولة الاحترافية المغربية", "nameEn": "Botola Pro", "aliases": ["botola pro", "botola", "moroccan botola", "championnat du maroc", "البطولة المغربية", "الدوري المغربي", "البطولة الاحترافية", "البطولة الاحترافية المغربية"]},
-    {"leagueKey": "moroccan_throne_cup", "priorityOrder": 2, "countryCode": "MA", "competitionIds": {"558"}, "nameAr": "كأس العرش المغربية", "nameEn": "Moroccan Throne Cup", "aliases": ["moroccan throne cup", "throne cup", "coupe du trone", "coupe du trône", "كأس العرش", "كأس العرش المغربية"]},
-    {"leagueKey": "caf_champions_league", "priorityOrder": 3, "countryCode": "AF", "competitionIds": {"624"}, "nameAr": "دوري أبطال أفريقيا", "nameEn": "CAF Champions League", "aliases": ["caf champions league", "caf cl", "ligue des champions caf", "دوري أبطال أفريقيا", "دوري ابطال افريقيا"]},
-    {"leagueKey": "caf_confederation_cup", "priorityOrder": 4, "countryCode": "AF", "competitionIds": {"627"}, "nameAr": "كأس الكونفدرالية الأفريقي", "nameEn": "CAF Confederation Cup", "aliases": ["caf confederation cup", "confederation cup", "coupe de la confederation", "كأس الكونفدرالية", "الكونفدرالية الأفريقية", "كأس الكونفدرالية الأفريقي"]},
-    {"leagueKey": "afc_champions_league_elite", "priorityOrder": 5, "countryCode": "AS", "competitionIds": {"623"}, "nameAr": "دوري أبطال آسيا للنخبة", "nameEn": "AFC Champions League Elite", "aliases": ["afc champions league elite", "acl elite", "afc champions league 1", "دوري أبطال آسيا 1", "دوري أبطال آسيا للنخبة", "دوري ابطال اسيا للنخبة"]},
-    {"leagueKey": "afc_champions_league_two", "priorityOrder": 6, "countryCode": "AS", "competitionIds": {"625"}, "nameAr": "دوري أبطال آسيا 2", "nameEn": "AFC Champions League Two", "aliases": ["afc champions league two", "acl two", "afc champions league 2", "دوري أبطال آسيا 2", "دوري ابطال اسيا 2"]},
-    {"leagueKey": "uefa_champions_league", "priorityOrder": 7, "countryCode": "EU", "competitionIds": {"572"}, "nameAr": "دوري أبطال أوروبا", "nameEn": "UEFA Champions League", "aliases": ["uefa champions league", "champions league", "ucl", "ligue des champions", "دوري أبطال أوروبا", "دوري ابطال اوروبا"]},
-    {"leagueKey": "uefa_europa_league", "priorityOrder": 8, "countryCode": "EU", "competitionIds": {"573"}, "nameAr": "الدوري الأوروبي", "nameEn": "UEFA Europa League", "aliases": ["uefa europa league", "europa league", "uel", "ligue europa", "الدوري الأوروبي", "الدوري الاوروبي"]},
-    {"leagueKey": "uefa_conference_league", "priorityOrder": 9, "countryCode": "EU", "competitionIds": {"7685"}, "nameAr": "دوري المؤتمر الأوروبي", "nameEn": "UEFA Conference League", "aliases": ["uefa conference league", "europa conference league", "uecl", "ligue conference", "دوري المؤتمر الأوروبي", "دوري المؤتمر الاوروبي"]},
-    {"leagueKey": "premier_league", "priorityOrder": 10, "countryCode": "GB", "competitionIds": {"7"}, "nameAr": "الدوري الإنجليزي الممتاز", "nameEn": "Premier League", "aliases": ["english premier league", "england premier league", "premier league", "epl", "الدوري الإنجليزي الممتاز", "الدوري الانجليزي الممتاز", "الدوري الإنجليزي", "الدوري الانجليزي", "البريميرليج"]},
-    {"leagueKey": "la_liga", "priorityOrder": 11, "countryCode": "ES", "competitionIds": {"11"}, "nameAr": "الدوري الإسباني", "nameEn": "La Liga", "aliases": ["la liga", "laliga", "la liga ea sports", "primera division spain", "الدوري الإسباني", "الدوري الاسباني", "لاليجا"]},
-    {"leagueKey": "serie_a", "priorityOrder": 12, "countryCode": "IT", "competitionIds": {"17"}, "nameAr": "الدوري الإيطالي", "nameEn": "Serie A", "aliases": ["serie a", "italian serie a", "serie a enilive", "الدوري الإيطالي", "الدوري الايطالي", "الكالتشيو"]},
-    {"leagueKey": "bundesliga", "priorityOrder": 13, "countryCode": "DE", "competitionIds": {"25"}, "nameAr": "الدوري الألماني", "nameEn": "Bundesliga", "aliases": ["bundesliga", "german bundesliga", "1 bundesliga", "الدوري الألماني", "الدوري الالماني", "البوندسليغا"]},
-    {"leagueKey": "ligue_1", "priorityOrder": 14, "countryCode": "FR", "competitionIds": {"35"}, "nameAr": "الدوري الفرنسي", "nameEn": "Ligue 1", "aliases": ["ligue 1", "french ligue 1", "ligue 1 mcdonalds", "ligue 1 uber eats", "الدوري الفرنسي"]},
-    {"leagueKey": "eredivisie", "priorityOrder": 15, "countryCode": "NL", "competitionIds": {"57"}, "nameAr": "الدوري الهولندي", "nameEn": "Eredivisie", "aliases": ["eredivisie", "dutch eredivisie", "الدوري الهولندي"]},
-    {"leagueKey": "primeira_liga", "priorityOrder": 16, "countryCode": "PT", "competitionIds": {"73"}, "nameAr": "الدوري البرتغالي", "nameEn": "Primeira Liga", "aliases": ["primeira liga", "liga portugal", "liga portugal betclic", "الدوري البرتغالي"]},
-    {"leagueKey": "fa_cup", "priorityOrder": 17, "countryCode": "GB", "competitionIds": {"49"}, "nameAr": "كأس الاتحاد الإنجليزي", "nameEn": "FA Cup", "aliases": ["fa cup", "english fa cup", "emirates fa cup", "كأس الاتحاد الإنجليزي", "كاس الاتحاد الانجليزي"]},
-    {"leagueKey": "efl_cup", "priorityOrder": 18, "countryCode": "GB", "competitionIds": {"51"}, "nameAr": "كأس الرابطة الإنجليزية", "nameEn": "EFL Cup", "aliases": ["efl cup", "carabao cup", "english league cup", "كأس الرابطة الإنجليزية", "كأس كاراباو", "كاس الرابطة الانجليزية"]},
-    {"leagueKey": "copa_del_rey", "priorityOrder": 19, "countryCode": "ES", "competitionIds": {"13"}, "nameAr": "كأس ملك إسبانيا", "nameEn": "Copa del Rey", "aliases": ["copa del rey", "coupe du roi", "كأس ملك إسبانيا", "كاس ملك اسبانيا"]},
-    {"leagueKey": "coppa_italia", "priorityOrder": 20, "countryCode": "IT", "competitionIds": {"19"}, "nameAr": "كأس إيطاليا", "nameEn": "Coppa Italia", "aliases": ["coppa italia", "coupe d'italie", "كأس إيطاليا", "كاس ايطاليا"]},
-    {"leagueKey": "dfb_pokal", "priorityOrder": 21, "countryCode": "DE", "competitionIds": {"27"}, "nameAr": "كأس ألمانيا", "nameEn": "DFB-Pokal", "aliases": ["dfb-pokal", "dfb pokal", "german cup", "coupe d'allemagne", "كأس ألمانيا", "كاس المانيا"]},
-    {"leagueKey": "coupe_de_france", "priorityOrder": 22, "countryCode": "FR", "competitionIds": {"37"}, "nameAr": "كأس فرنسا", "nameEn": "Coupe de France", "aliases": ["coupe de france", "french cup", "كأس فرنسا", "كاس فرنسا"]},
-    {"leagueKey": "knvb_cup", "priorityOrder": 23, "countryCode": "NL", "competitionIds": {"59"}, "nameAr": "كأس هولندا", "nameEn": "KNVB Cup", "aliases": ["knvb cup", "knvb beker", "dutch cup", "كأس هولندا", "كاس هولندا"]},
-    {"leagueKey": "taca_de_portugal", "priorityOrder": 24, "countryCode": "PT", "competitionIds": {"75"}, "nameAr": "كأس البرتغال", "nameEn": "Taca de Portugal", "aliases": ["taca de portugal", "taça de portugal", "portuguese cup", "coupe du portugal", "كأس البرتغال", "كاس البرتغال"]},
-    # --- Conditional Leagues (25..46) ---
-    {"leagueKey": "saudi_pro_league", "priorityOrder": 25, "countryCode": "SA", "competitionIds": {"649"}, "nameAr": "الدوري السعودي", "nameEn": "Saudi Pro League", "aliases": ["saudi pro league", "roshn saudi league", "spl", "championnat d'arabie saoudite", "الدوري السعودي", "دوري روشن السعودي", "الدوري السعودي للمحترفين"]},
-    {"leagueKey": "saudi_kings_cup", "priorityOrder": 26, "countryCode": "SA", "competitionIds": {"650"}, "nameAr": "كأس خادم الحرمين الشريفين", "nameEn": "King's Cup", "aliases": ["king's cup", "kings cup", "king cup", "saudi king cup", "custodian of the two holy mosques cup", "كأس خادم الحرمين الشريفين", "كأس الملك السعودي", "كاس الملك السعودي"]},
-    {"leagueKey": "afcon_qualifiers", "priorityOrder": 27, "countryCode": "AF", "competitionIds": set(), "nameAr": "تصفيات كأس إفريقيا", "nameEn": "AFCON Qualifiers", "aliases": ["afcon qualifiers", "africa cup of nations qualification", "qualifications can", "elim can", "تصفيات كأس إفريقيا", "تصفيات كأس أمم إفريقيا", "تصفيات امم افريقيا"]},
-    {"leagueKey": "euro_qualifiers", "priorityOrder": 28, "countryCode": "EU", "competitionIds": set(), "nameAr": "تصفيات كأس أوروبا", "nameEn": "Euro Qualifiers", "aliases": ["euro qualifiers", "uefa euro qualification", "qualifications euro", "elim euro", "تصفيات كأس أوروبا", "تصفيات اليورو", "تصفيات أمم أوروبا"]},
-    {"leagueKey": "asian_cup_qualifiers", "priorityOrder": 29, "countryCode": "AS", "competitionIds": set(), "nameAr": "تصفيات كأس آسيا", "nameEn": "Asian Cup Qualifiers", "aliases": ["asian cup qualifiers", "afc asian cup qualification", "qualifications coupe d'asie", "تصفيات كأس آسيا", "تصفيات امم اسيا"]},
-    {"leagueKey": "conmebol_qualifiers", "priorityOrder": 30, "countryCode": "INT", "competitionIds": set(), "nameAr": "تصفيات أمريكا الجنوبية", "nameEn": "CONMEBOL Qualifiers", "aliases": ["conmebol qualifiers", "south america qualifiers", "world cup qualification conmebol", "qualifications amerique du sud", "تصفيات أمريكا الجنوبية", "تصفيات امريكا الجنوبية"]},
-    {"leagueKey": "world_cup_qualifiers", "priorityOrder": 31, "countryCode": "INT", "competitionIds": set(), "nameAr": "تصفيات كأس العالم", "nameEn": "FIFA World Cup Qualifiers", "aliases": ["fifa world cup qualifiers", "world cup qualifiers", "world cup qualification", "qualifications coupe du monde", "تصفيات كأس العالم", "تصفيات كاس العالم"]},
-    {"leagueKey": "uefa_nations_league", "priorityOrder": 32, "countryCode": "EU", "competitionIds": set(), "nameAr": "دوري الأمم الأوروبية", "nameEn": "UEFA Nations League", "aliases": ["uefa nations league", "nations league", "ligue des nations", "دوري الأمم الأوروبية", "دوري الامم الاوروبية"]},
-    {"leagueKey": "international_friendlies", "priorityOrder": 33, "countryCode": "INT", "competitionIds": set(), "nameAr": "مباريات المنتخبات الودية", "nameEn": "International Friendlies", "aliases": ["international friendlies", "international friendly", "matchs amicaux", "amicaux internationaux", "مباريات المنتخبات الودية", "مباريات ودية دولية", "وديات المنتخبات"]},
-    {"leagueKey": "argentina_primera", "priorityOrder": 34, "countryCode": "AR", "competitionIds": {"72"}, "nameAr": "الدوري الأرجنتيني", "nameEn": "Argentine Primera Division", "aliases": ["argentine primera division", "liga profesional argentina", "primera division argentina", "torneo betano", "الدوري الأرجنتيني", "الدوري الارجنتيني"]},
-    {"leagueKey": "copa_argentina", "priorityOrder": 35, "countryCode": "AR", "competitionIds": set(), "nameAr": "كأس الأرجنتين", "nameEn": "Copa Argentina", "aliases": ["copa argentina", "argentine cup", "كأس الأرجنتين", "كاس الارجنتين"]},
-    {"leagueKey": "brazil_serie_a", "priorityOrder": 36, "countryCode": "BR", "competitionIds": {"113"}, "nameAr": "الدوري البرازيلي", "nameEn": "Brasileiro Serie A", "aliases": ["brasileirao", "brasileiro serie a", "brazilian serie a", "campeonato brasileiro", "الدوري البرازيلي"]},
-    {"leagueKey": "copa_do_brasil", "priorityOrder": 37, "countryCode": "BR", "competitionIds": set(), "nameAr": "كأس البرازيل", "nameEn": "Copa do Brasil", "aliases": ["copa do brasil", "brazil cup", "كأس البرازيل", "كاس البرازيل"]},
-    {"leagueKey": "mls", "priorityOrder": 38, "countryCode": "US", "competitionIds": {"104"}, "nameAr": "الدوري الأمريكي", "nameEn": "Major League Soccer", "aliases": ["major league soccer", "mls", "usa mls", "الدوري الأمريكي", "الدوري الامريكي"]},
-    {"leagueKey": "us_open_cup", "priorityOrder": 39, "countryCode": "US", "competitionIds": set(), "nameAr": "كأس الولايات المتحدة", "nameEn": "US Open Cup", "aliases": ["us open cup", "lamar hunt us open cup", "كأس الولايات المتحدة", "كاس الولايات المتحدة"]},
-    {"leagueKey": "copa_libertadores", "priorityOrder": 40, "countryCode": "INT", "competitionIds": {"102"}, "nameAr": "كأس ليبرتادوريس", "nameEn": "Copa Libertadores", "aliases": ["copa libertadores", "conmebol libertadores", "كأس ليبرتادوريس", "كاس ليبرتادوريس", "كوبا ليبرتادوريس"]},
-    {"leagueKey": "scottish_premiership", "priorityOrder": 41, "countryCode": "GB", "competitionIds": {"43"}, "nameAr": "الدوري الاسكتلندي", "nameEn": "Scottish Premiership", "aliases": ["scottish premiership", "scotland premiership", "spfl", "الدوري الاسكتلندي", "الدوري الإسكتلندي"]},
-    {"leagueKey": "scottish_cup", "priorityOrder": 42, "countryCode": "GB", "competitionIds": set(), "nameAr": "كأس اسكتلندا", "nameEn": "Scottish Cup", "aliases": ["scottish cup", "scotland cup", "كأس اسكتلندا", "كاس اسكتلندا"]},
-    {"leagueKey": "belgian_pro_league", "priorityOrder": 43, "countryCode": "BE", "competitionIds": {"63"}, "nameAr": "الدوري البلجيكي", "nameEn": "Belgian Pro League", "aliases": ["belgian pro league", "jupiler pro league", "belgium pro league", "الدوري البلجيكي"]},
-    {"leagueKey": "belgian_cup", "priorityOrder": 44, "countryCode": "BE", "competitionIds": set(), "nameAr": "كأس بلجيكا", "nameEn": "Belgian Cup", "aliases": ["belgian cup", "croky cup", "beker van belgie", "coupe de belgique", "كأس بلجيكا", "كاس بلجيكا"]},
-    {"leagueKey": "turkish_super_lig", "priorityOrder": 45, "countryCode": "TR", "competitionIds": {"52"}, "nameAr": "الدوري التركي", "nameEn": "Turkish Super Lig", "aliases": ["turkish super lig", "super lig", "süper lig", "trendyol super lig", "الدوري التركي"]},
-    {"leagueKey": "turkish_cup", "priorityOrder": 46, "countryCode": "TR", "competitionIds": set(), "nameAr": "كأس تركيا", "nameEn": "Turkish Cup", "aliases": ["turkish cup", "turkiye kupasi", "türkiye kupası", "ziraat turkiye kupasi", "كأس تركيا", "كاس تركيا"]},
+    {"leagueKey": "botola_pro", "priorityOrder": 1, "countryCode": "MA", "expectedCountry": "Morocco", "competitionIds": {"557"}, "nameAr": "البطولة الاحترافية المغربية", "nameEn": "Botola Pro", "aliases": ["botola pro", "botola", "moroccan botola", "البطولة المغربية", "الدوري المغربي"]},
+    {"leagueKey": "moroccan_throne_cup", "priorityOrder": 2, "countryCode": "MA", "expectedCountry": "Morocco", "competitionIds": {"5420"}, "nameAr": "كأس العرش المغربية", "nameEn": "Moroccan Throne Cup", "aliases": ["moroccan throne cup", "throne cup", "coupe du trone", "كأس العرش المغربية"]},
+    {"leagueKey": "moroccan_excellence_cup", "priorityOrder": 3, "countryCode": "MA", "expectedCountry": "Morocco", "competitionIds": {"8286"}, "nameAr": "كأس التميز المغربي", "nameEn": "Moroccan Excellence Cup", "aliases": ["moroccan excellence cup", "كأس التميز المغربي"]},
+    {"leagueKey": "caf_champions_league", "priorityOrder": 4, "countryCode": "AF", "expectedCountry": "Africa", "competitionIds": {"624"}, "nameAr": "دوري أبطال أفريقيا", "nameEn": "CAF Champions League", "aliases": ["caf champions league", "دوري أبطال أفريقيا"]},
+    {"leagueKey": "caf_confederation_cup", "priorityOrder": 5, "countryCode": "AF", "expectedCountry": "Africa", "competitionIds": {"627"}, "nameAr": "كأس الكونفدرالية الأفريقي", "nameEn": "CAF Confederation Cup", "aliases": ["caf confederation cup", "كأس الكونفدرالية الأفريقي"]},
+    {"leagueKey": "caf_super_cup", "priorityOrder": 6, "countryCode": "AF", "expectedCountry": "Africa", "competitionIds": {"5581"}, "nameAr": "كأس السوبر الأفريقي", "nameEn": "CAF Super Cup", "aliases": ["caf super cup", "كأس السوبر الأفريقي"]},
+    {"leagueKey": "afc_champions_league_elite", "priorityOrder": 7, "countryCode": "AS", "expectedCountry": "Asia", "competitionIds": {"623"}, "nameAr": "دوري أبطال آسيا للنخبة", "nameEn": "AFC Champions League Elite", "aliases": ["afc champions league elite", "دوري أبطال آسيا للنخبة"]},
+    {"leagueKey": "afc_champions_league_two", "priorityOrder": 8, "countryCode": "AS", "expectedCountry": "Asia", "competitionIds": {"568"}, "nameAr": "دوري أبطال آسيا 2", "nameEn": "AFC Champions League Two", "aliases": ["afc champions league two", "دوري أبطال آسيا 2"]},
+    {"leagueKey": "uefa_champions_league", "priorityOrder": 9, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": {"572"}, "nameAr": "دوري أبطال أوروبا", "nameEn": "UEFA Champions League", "aliases": ["uefa champions league", "champions league", "ucl", "دوري أبطال أوروبا"]},
+    {"leagueKey": "uefa_europa_league", "priorityOrder": 10, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": {"573"}, "nameAr": "الدوري الأوروبي", "nameEn": "UEFA Europa League", "aliases": ["uefa europa league", "europa league", "الدوري الأوروبي"]},
+    {"leagueKey": "uefa_conference_league", "priorityOrder": 11, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": {"7685"}, "nameAr": "دوري المؤتمر الأوروبي", "nameEn": "UEFA Conference League", "aliases": ["uefa conference league", "دوري المؤتمر الأوروبي"]},
+    {"leagueKey": "uefa_super_cup", "priorityOrder": 12, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": {"472"}, "nameAr": "كأس السوبر الأوروبي", "nameEn": "UEFA Super Cup", "aliases": ["uefa super cup", "كأس السوبر الأوروبي"]},
+    {"leagueKey": "premier_league", "priorityOrder": 13, "countryCode": "GB", "expectedCountry": "England", "competitionIds": {"7"}, "nameAr": "الدوري الإنجليزي الممتاز", "nameEn": "Premier League", "aliases": ["english premier league", "premier league", "epl", "الدوري الإنجليزي الممتاز"]},
+    {"leagueKey": "la_liga", "priorityOrder": 14, "countryCode": "ES", "expectedCountry": "Spain", "competitionIds": {"11"}, "nameAr": "الدوري الإسباني", "nameEn": "La Liga", "aliases": ["la liga", "laliga", "الدوري الإسباني"]},
+    {"leagueKey": "serie_a", "priorityOrder": 15, "countryCode": "IT", "expectedCountry": "Italy", "competitionIds": {"17"}, "nameAr": "الدوري الإيطالي", "nameEn": "Serie A", "aliases": ["serie a", "الدوري الإيطالي"]},
+    {"leagueKey": "bundesliga", "priorityOrder": 16, "countryCode": "DE", "expectedCountry": "Germany", "competitionIds": {"25"}, "nameAr": "الدوري الألماني", "nameEn": "Bundesliga", "aliases": ["bundesliga", "الدوري الألماني"]},
+    {"leagueKey": "ligue_1", "priorityOrder": 17, "countryCode": "FR", "expectedCountry": "France", "competitionIds": {"35"}, "nameAr": "الدوري الفرنسي", "nameEn": "Ligue 1", "aliases": ["ligue 1", "الدوري الفرنسي"]},
+    {"leagueKey": "eredivisie", "priorityOrder": 18, "countryCode": "NL", "expectedCountry": "Netherlands", "competitionIds": {"57"}, "nameAr": "الدوري الهولندي", "nameEn": "Eredivisie", "aliases": ["eredivisie", "الدوري الهولندي"]},
+    {"leagueKey": "primeira_liga", "priorityOrder": 19, "countryCode": "PT", "expectedCountry": "Portugal", "competitionIds": {"73"}, "nameAr": "الدوري البرتغالي", "nameEn": "Primeira Liga", "aliases": ["primeira liga", "liga portugal", "الدوري البرتغالي"]},
+    {"leagueKey": "fa_cup", "priorityOrder": 20, "countryCode": "GB", "expectedCountry": "England", "competitionIds": {"8"}, "nameAr": "كأس الاتحاد الإنجليزي", "nameEn": "FA Cup", "aliases": ["fa cup", "english fa cup", "emirates fa cup", "كأس الاتحاد الإنجليزي"]},
+    {"leagueKey": "efl_cup", "priorityOrder": 21, "countryCode": "GB", "expectedCountry": "England", "competitionIds": {"9"}, "nameAr": "كأس الرابطة الإنجليزية", "nameEn": "EFL Cup", "aliases": ["efl cup", "carabao cup", "كأس الرابطة الإنجليزية"]},
+    {"leagueKey": "community_shield", "priorityOrder": 22, "countryCode": "GB", "expectedCountry": "England", "competitionIds": {"10"}, "nameAr": "درع المجتمع الإنجليزي", "nameEn": "FA Community Shield", "aliases": ["community shield", "درع المجتمع الإنجليزي"]},
+    {"leagueKey": "copa_del_rey", "priorityOrder": 23, "countryCode": "ES", "expectedCountry": "Spain", "competitionIds": {"13"}, "nameAr": "كأس ملك إسبانيا", "nameEn": "Copa del Rey", "aliases": ["copa del rey", "كأس ملك إسبانيا"]},
+    {"leagueKey": "coppa_italia", "priorityOrder": 24, "countryCode": "IT", "expectedCountry": "Italy", "competitionIds": {"20"}, "nameAr": "كأس إيطاليا", "nameEn": "Coppa Italia", "aliases": ["coppa italia", "كأس إيطاليا"]},
+    {"leagueKey": "supercopa_spain", "priorityOrder": 25, "countryCode": "ES", "expectedCountry": "Spain", "competitionIds": {"15"}, "nameAr": "كأس السوبر الإسباني", "nameEn": "Supercopa de Espana", "aliases": ["supercopa de espana", "كأس السوبر الإسباني"]},
+    {"leagueKey": "supercoppa_italiana", "priorityOrder": 26, "countryCode": "IT", "expectedCountry": "Italy", "competitionIds": {"23"}, "nameAr": "كأس السوبر الإيطالي", "nameEn": "Supercoppa Italiana", "aliases": ["supercoppa italiana", "كأس السوبر الإيطالي"]},
+    {"leagueKey": "dfb_pokal", "priorityOrder": 27, "countryCode": "DE", "expectedCountry": "Germany", "competitionIds": {"28"}, "nameAr": "كأس ألمانيا", "nameEn": "DFB-Pokal", "aliases": ["dfb pokal", "كأس ألمانيا"]},
+    {"leagueKey": "dfl_supercup", "priorityOrder": 28, "countryCode": "DE", "expectedCountry": "Germany", "competitionIds": {"32"}, "nameAr": "كأس السوبر الألماني", "nameEn": "DFL-Supercup", "aliases": ["dfl supercup", "كأس السوبر الألماني"]},
+    {"leagueKey": "coupe_de_france", "priorityOrder": 29, "countryCode": "FR", "expectedCountry": "France", "competitionIds": {"37"}, "nameAr": "كأس فرنسا", "nameEn": "Coupe de France", "aliases": ["coupe de france", "كأس فرنسا"]},
+    {"leagueKey": "trophee_des_champions", "priorityOrder": 30, "countryCode": "FR", "expectedCountry": "France", "competitionIds": {"40"}, "nameAr": "كأس السوبر الفرنسي", "nameEn": "Trophee des Champions", "aliases": ["trophee des champions", "كأس السوبر الفرنسي"]},
+    {"leagueKey": "knvb_cup", "priorityOrder": 31, "countryCode": "NL", "expectedCountry": "Netherlands", "competitionIds": {"59"}, "nameAr": "كأس هولندا", "nameEn": "KNVB Cup", "aliases": ["knvb cup", "كأس هولندا"]},
+    {"leagueKey": "taca_de_portugal", "priorityOrder": 32, "countryCode": "PT", "expectedCountry": "Portugal", "competitionIds": {"75"}, "nameAr": "كأس البرتغال", "nameEn": "Taca de Portugal", "aliases": ["taca de portugal", "كأس البرتغال"]},
+    {"leagueKey": "portuguese_league_cup", "priorityOrder": 33, "countryCode": "PT", "expectedCountry": "Portugal", "competitionIds": {"76"}, "nameAr": "كأس الرابطة البرتغالية", "nameEn": "Taca da Liga", "aliases": ["taca da liga", "كأس الرابطة البرتغالية"]},
+    {"leagueKey": "portugal_super_cup", "priorityOrder": 34, "countryCode": "PT", "expectedCountry": "Portugal", "competitionIds": {"77"}, "nameAr": "كأس السوبر البرتغالي", "nameEn": "Supertaca", "aliases": ["portugal super cup", "كأس السوبر البرتغالي"]},
+    {"leagueKey": "fifa_club_world_cup", "priorityOrder": 35, "countryCode": "INT", "expectedCountry": "International", "competitionIds": {"5096"}, "nameAr": "كأس العالم للأندية", "nameEn": "FIFA Club World Cup", "aliases": ["club world cup", "كأس العالم للأندية"]},
+    {"leagueKey": "fifa_intercontinental_cup", "priorityOrder": 36, "countryCode": "INT", "expectedCountry": "International", "competitionIds": {"8268"}, "nameAr": "كأس القارات للأندية", "nameEn": "FIFA Intercontinental Cup", "aliases": ["intercontinental cup", "كأس القارات للأندية"]},
+    {"leagueKey": "saudi_pro_league", "priorityOrder": 37, "countryCode": "SA", "expectedCountry": "Saudi Arabia", "competitionIds": {"649"}, "nameAr": "الدوري السعودي", "nameEn": "Saudi Pro League", "aliases": ["saudi pro league", "الدوري السعودي", "دوري روشن السعودي"]},
+    {"leagueKey": "saudi_kings_cup", "priorityOrder": 38, "countryCode": "SA", "expectedCountry": "Saudi Arabia", "competitionIds": {"5501"}, "nameAr": "كأس خادم الحرمين الشريفين", "nameEn": "Saudi King's Cup", "aliases": ["king's cup", "كأس الملك السعودي"]},
+    {"leagueKey": "saudi_super_cup", "priorityOrder": 39, "countryCode": "SA", "expectedCountry": "Saudi Arabia", "competitionIds": {"6164"}, "nameAr": "كأس السوبر السعودي", "nameEn": "Saudi Super Cup", "aliases": ["saudi super cup", "كأس السوبر السعودي"]},
+    {"leagueKey": "egyptian_premier_league", "priorityOrder": 40, "countryCode": "EG", "expectedCountry": "Egypt", "competitionIds": {"552"}, "nameAr": "الدوري المصري الممتاز", "nameEn": "Egyptian Premier League", "aliases": ["egyptian premier league", "الدوري المصري"]},
+    {"leagueKey": "egypt_cup", "priorityOrder": 41, "countryCode": "EG", "expectedCountry": "Egypt", "competitionIds": {"553"}, "nameAr": "كأس مصر", "nameEn": "Egypt Cup", "aliases": ["egypt cup", "كأس مصر"]},
+    {"leagueKey": "egypt_super_cup", "priorityOrder": 42, "countryCode": "EG", "expectedCountry": "Egypt", "competitionIds": {"5595"}, "nameAr": "كأس السوبر المصري", "nameEn": "Egyptian Super Cup", "aliases": ["egypt super cup", "كأس السوبر المصري"]},
+    {"leagueKey": "egypt_league_cup", "priorityOrder": 43, "countryCode": "EG", "expectedCountry": "Egypt", "competitionIds": {"7808"}, "nameAr": "كأس رابطة الأندية المصرية", "nameEn": "Egyptian League Cup", "aliases": ["egypt league cup", "كأس الرابطة المصرية"]},
+    {"leagueKey": "tunisian_ligue_1", "priorityOrder": 44, "countryCode": "TN", "expectedCountry": "Tunisia", "competitionIds": {"554"}, "nameAr": "الرابطة التونسية المحترفة", "nameEn": "Tunisian Ligue 1", "aliases": ["tunisian ligue 1", "الدوري التونسي"]},
+    {"leagueKey": "coupe_de_tunisie", "priorityOrder": 45, "countryCode": "TN", "expectedCountry": "Tunisia", "competitionIds": {"5558"}, "nameAr": "كأس تونس", "nameEn": "Tunisian Cup", "aliases": ["coupe de tunisie", "كأس تونس"]},
+    {"leagueKey": "tunisia_super_cup", "priorityOrder": 46, "countryCode": "TN", "expectedCountry": "Tunisia", "competitionIds": {"7203"}, "nameAr": "كأس السوبر التونسي", "nameEn": "Tunisian Super Cup", "aliases": ["tunisian super cup", "كأس السوبر التونسي"]},
+    {"leagueKey": "algerian_ligue_1", "priorityOrder": 47, "countryCode": "DZ", "expectedCountry": "Algeria", "competitionIds": {"560"}, "nameAr": "الرابطة الجزائرية المحترفة", "nameEn": "Algerian Ligue 1", "aliases": ["algerian ligue 1", "الدوري الجزائري"]},
+    {"leagueKey": "algerian_cup", "priorityOrder": 48, "countryCode": "DZ", "expectedCountry": "Algeria", "competitionIds": {"558"}, "nameAr": "كأس الجزائر", "nameEn": "Algerian Cup", "aliases": ["algerian cup", "كأس الجزائر"]},
+    {"leagueKey": "algeria_super_cup", "priorityOrder": 49, "countryCode": "DZ", "expectedCountry": "Algeria", "competitionIds": {"6165"}, "nameAr": "كأس السوبر الجزائري", "nameEn": "Algerian Super Cup", "aliases": ["algerian super cup", "كأس السوبر الجزائري"]},
+    {"leagueKey": "qatar_stars_league", "priorityOrder": 50, "countryCode": "QA", "expectedCountry": "Qatar", "competitionIds": {"408"}, "nameAr": "دوري نجوم قطر", "nameEn": "Qatar Stars League", "aliases": ["qatar stars league", "الدوري القطري"]},
+    {"leagueKey": "qatar_amir_cup", "priorityOrder": 51, "countryCode": "QA", "expectedCountry": "Qatar", "competitionIds": {"6242"}, "nameAr": "كأس الأمير القطري", "nameEn": "Qatar Amir Cup", "aliases": ["qatar amir cup", "كأس الأمير القطري"]},
+    {"leagueKey": "qatar_cup", "priorityOrder": 52, "countryCode": "QA", "expectedCountry": "Qatar", "competitionIds": {"5832"}, "nameAr": "كأس قطر", "nameEn": "Qatar Cup", "aliases": ["qatar cup", "كأس قطر"]},
+    {"leagueKey": "uae_pro_league", "priorityOrder": 53, "countryCode": "AE", "expectedCountry": "UAE", "competitionIds": {"549"}, "nameAr": "دوري أدنوك الإماراتي", "nameEn": "UAE Pro League", "aliases": ["uae pro league", "الدوري الإماراتي"]},
+    {"leagueKey": "uae_presidents_cup", "priorityOrder": 54, "countryCode": "AE", "expectedCountry": "UAE", "competitionIds": {"6346"}, "nameAr": "كأس رئيس الدولة الإماراتي", "nameEn": "UAE President's Cup", "aliases": ["uae presidents cup", "كأس رئيس الدولة الإماراتي"]},
+    {"leagueKey": "uae_super_cup", "priorityOrder": 55, "countryCode": "AE", "expectedCountry": "UAE", "competitionIds": {"5447"}, "nameAr": "كأس السوبر الإماراتي", "nameEn": "UAE Super Cup", "aliases": ["uae super cup", "كأس السوبر الإماراتي"]},
+    {"leagueKey": "arab_club_champions_cup", "priorityOrder": 56, "countryCode": "INT", "expectedCountry": "Asia", "competitionIds": {"6840"}, "nameAr": "كأس العرب للأندية الأبطال", "nameEn": "Arab Club Champions Cup", "aliases": ["arab club champions cup", "كأس العرب للأندية"]},
+    {"leagueKey": "qatar_uae_super_cup", "priorityOrder": 57, "countryCode": "INT", "expectedCountry": "Asia", "competitionIds": {"8094"}, "nameAr": "كأس السوبر القطري الإماراتي", "nameEn": "Qatar-UAE Super Cup", "aliases": ["qatar uae super cup", "كأس السوبر القطري الإماراتي"]},
+    {"leagueKey": "arabian_gulf_cup", "priorityOrder": 58, "countryCode": "INT", "expectedCountry": "Asia", "competitionIds": {"5452"}, "nameAr": "كأس الخليج العربي", "nameEn": "Arabian Gulf Cup", "aliases": ["arabian gulf cup", "كأس الخليج"]},
+    {"leagueKey": "fifa_world_cup", "priorityOrder": 59, "countryCode": "INT", "expectedCountry": "International", "competitionIds": {"5930"}, "nameAr": "كأس العالم", "nameEn": "FIFA World Cup", "aliases": ["fifa world cup", "كأس العالم"]},
+    {"leagueKey": "afcon", "priorityOrder": 60, "countryCode": "AF", "expectedCountry": "Africa", "competitionIds": {"167"}, "nameAr": "كأس أمم أفريقيا", "nameEn": "Africa Cup of Nations", "aliases": ["afcon", "africa cup of nations", "كأس أمم أفريقيا"]},
+    {"leagueKey": "uefa_euro", "priorityOrder": 61, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": {"6316"}, "nameAr": "كأس أمم أوروبا (اليورو)", "nameEn": "UEFA Euro", "aliases": ["uefa euro", "كأس أمم أوروبا"]},
+    {"leagueKey": "copa_america", "priorityOrder": 62, "countryCode": "INT", "expectedCountry": "South America", "competitionIds": {"595"}, "nameAr": "كوبا أمريكا", "nameEn": "Copa America", "aliases": ["copa america", "كوبا أمريكا"]},
+    {"leagueKey": "fifa_arab_cup", "priorityOrder": 63, "countryCode": "INT", "expectedCountry": "International", "competitionIds": {"7674"}, "nameAr": "كأس العرب للمنتخبات", "nameEn": "FIFA Arab Cup", "aliases": ["fifa arab cup", "arab cup", "كأس العرب للمنتخبات"]},
+    {"leagueKey": "asian_cup", "priorityOrder": 64, "countryCode": "AS", "expectedCountry": "Asia", "competitionIds": {"6196"}, "nameAr": "كأس آسيا", "nameEn": "AFC Asian Cup", "aliases": ["afc asian cup", "asian cup", "كأس آسيا"]},
+    {"leagueKey": "uefa_nations_league", "priorityOrder": 65, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": {"7016"}, "nameAr": "دوري الأمم الأوروبية", "nameEn": "UEFA Nations League", "aliases": ["uefa nations league", "دوري الأمم الأوروبية"]},
+    {"leagueKey": "afcon_qualifiers", "priorityOrder": 66, "countryCode": "AF", "expectedCountry": "Africa", "competitionIds": {"588"}, "nameAr": "تصفيات كأس إفريقيا", "nameEn": "AFCON Qualifiers", "aliases": ["afcon qualifiers", "تصفيات كأس إفريقيا"]},
+    {"leagueKey": "euro_qualifiers", "priorityOrder": 67, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": {"6071"}, "nameAr": "تصفيات كأس أوروبا", "nameEn": "Euro Qualifiers", "aliases": ["euro qualifiers", "تصفيات كأس أوروبا"]},
+    {"leagueKey": "asian_cup_qualifiers", "priorityOrder": 68, "countryCode": "AS", "expectedCountry": "Asia", "competitionIds": {"5472"}, "nameAr": "تصفيات كأس آسيا", "nameEn": "Asian Cup Qualifiers", "aliases": ["asian cup qualifiers", "تصفيات كأس آسيا"]},
+    {"leagueKey": "conmebol_qualifiers", "priorityOrder": 69, "countryCode": "INT", "expectedCountry": "South America", "competitionIds": {"613"}, "nameAr": "تصفيات أمريكا الجنوبية", "nameEn": "CONMEBOL Qualifiers", "aliases": ["conmebol qualifiers", "تصفيات أمريكا الجنوبية"]},
+    {"leagueKey": "caf_wc_qualifiers", "priorityOrder": 70, "countryCode": "AF", "expectedCountry": "Africa", "competitionIds": {"645"}, "nameAr": "تصفيات أفريقيا لكأس العالم", "nameEn": "CAF WC Qualifiers", "aliases": ["caf wc qualifiers", "تصفيات أفريقيا لكأس العالم"]},
+    {"leagueKey": "concacaf_wc_qualifiers", "priorityOrder": 71, "countryCode": "INT", "expectedCountry": "North America", "competitionIds": {"611"}, "nameAr": "تصفيات كونكاكاف لكأس العالم", "nameEn": "CONCACAF WC Qualifiers", "aliases": ["concacaf wc qualifiers"]},
+    {"leagueKey": "international_friendlies", "priorityOrder": 72, "countryCode": "INT", "expectedCountry": "International", "competitionIds": {"570"}, "nameAr": "مباريات المنتخبات الودية", "nameEn": "International Friendlies", "aliases": ["international friendlies", "مباريات المنتخبات الودية"]},
+    {"leagueKey": "scottish_premiership", "priorityOrder": 73, "countryCode": "GB", "expectedCountry": "Scotland", "competitionIds": {"61"}, "nameAr": "الدوري الاسكتلندي", "nameEn": "Scottish Premiership", "aliases": ["scottish premiership", "الدوري الاسكتلندي"]},
+    {"leagueKey": "scottish_cup", "priorityOrder": 74, "countryCode": "GB", "expectedCountry": "Scotland", "competitionIds": {"63"}, "nameAr": "كأس اسكتلندا", "nameEn": "Scottish Cup", "aliases": ["scottish cup", "كأس اسكتلندا"]},
+    {"leagueKey": "scottish_league_cup", "priorityOrder": 75, "countryCode": "GB", "expectedCountry": "Scotland", "competitionIds": {"64"}, "nameAr": "كأس الرابطة الاسكتلندية", "nameEn": "Scottish League Cup", "aliases": ["scottish league cup"]},
+    {"leagueKey": "belgian_pro_league", "priorityOrder": 76, "countryCode": "BE", "expectedCountry": "Belgium", "competitionIds": {"98"}, "nameAr": "الدوري البلجيكي", "nameEn": "Belgian Pro League", "aliases": ["belgian pro league", "jupiler pro league", "الدوري البلجيكي"]},
+    {"leagueKey": "belgian_cup", "priorityOrder": 77, "countryCode": "BE", "expectedCountry": "Belgium", "competitionIds": {"100"}, "nameAr": "كأس بلجيكا", "nameEn": "Belgian Cup", "aliases": ["belgian cup", "كأس بلجيكا"]},
+    {"leagueKey": "belgian_super_cup", "priorityOrder": 78, "countryCode": "BE", "expectedCountry": "Belgium", "competitionIds": {"6152"}, "nameAr": "كأس السوبر البلجيكي", "nameEn": "Belgian Super Cup", "aliases": ["belgian super cup"]},
+    {"leagueKey": "turkish_super_lig", "priorityOrder": 79, "countryCode": "TR", "expectedCountry": "Turkiye", "competitionIds": {"78"}, "nameAr": "الدوري التركي", "nameEn": "Turkish Super Lig", "aliases": ["turkish super lig", "super lig", "الدوري التركي"]},
+    {"leagueKey": "turkish_cup", "priorityOrder": 80, "countryCode": "TR", "expectedCountry": "Turkiye", "competitionIds": {"80"}, "nameAr": "كأس تركيا", "nameEn": "Turkish Cup", "aliases": ["turkish cup", "كأس تركيا"]},
+    {"leagueKey": "turkish_super_cup", "priorityOrder": 81, "countryCode": "TR", "expectedCountry": "Turkiye", "competitionIds": {"82"}, "nameAr": "كأس السوبر التركي", "nameEn": "Turkish Super Cup", "aliases": ["turkish super cup"]},
+    {"leagueKey": "copa_libertadores", "priorityOrder": 82, "countryCode": "INT", "expectedCountry": "South America", "competitionIds": {"102"}, "nameAr": "كأس ليبرتادوريس", "nameEn": "Copa Libertadores", "aliases": ["copa libertadores", "كأس ليبرتادوريس"]},
+    {"leagueKey": "concacaf_champions_cup", "priorityOrder": 83, "countryCode": "INT", "expectedCountry": "North America", "competitionIds": {"171"}, "nameAr": "دوري أبطال كونكاكاف", "nameEn": "CONCACAF Champions Cup", "aliases": ["concacaf champions cup"]},
+    {"leagueKey": "argentina_primera", "priorityOrder": 84, "countryCode": "AR", "expectedCountry": "Argentina", "competitionIds": {"72"}, "nameAr": "الدوري الأرجنتيني", "nameEn": "Argentine Primera Division", "aliases": ["argentine primera division", "الدوري الأرجنتيني"]},
+    {"leagueKey": "copa_argentina", "priorityOrder": 85, "countryCode": "AR", "expectedCountry": "Argentina", "competitionIds": {"640"}, "nameAr": "كأس الأرجنتين", "nameEn": "Copa Argentina", "aliases": ["copa argentina", "كأس الأرجنتين"]},
+    {"leagueKey": "brazil_serie_a", "priorityOrder": 86, "countryCode": "BR", "expectedCountry": "Brazil", "competitionIds": {"113"}, "nameAr": "الدوري البرازيلي", "nameEn": "Brasileiro Serie A", "aliases": ["brasileiro serie a", "brasileirao", "الدوري البرازيلي"]},
+    {"leagueKey": "copa_do_brasil", "priorityOrder": 87, "countryCode": "BR", "expectedCountry": "Brazil", "competitionIds": {"115"}, "nameAr": "كأس البرازيل", "nameEn": "Copa do Brasil", "aliases": ["copa do brasil", "كأس البرازيل"]},
+    {"leagueKey": "mls", "priorityOrder": 88, "countryCode": "US", "expectedCountry": "USA", "competitionIds": {"104"}, "nameAr": "الدوري الأمريكي", "nameEn": "Major League Soccer", "aliases": ["major league soccer", "mls", "الدوري الأمريكي"]},
+    {"leagueKey": "us_open_cup", "priorityOrder": 89, "countryCode": "US", "expectedCountry": "USA", "competitionIds": {"348"}, "nameAr": "كأس الولايات المتحدة", "nameEn": "US Open Cup", "aliases": ["us open cup", "كأس الولايات المتحدة"]},
 ]
 
-# Leagues whose 365Scores standings tables are fetched
+STALE_LIVE_MAX_MS = 165 * 60 * 1000
+
+# All leagues/tournaments eligible for live 365Scores standings tables
 STANDINGS_LEAGUE_KEYS = [
     "botola_pro",
     "premier_league",
@@ -141,6 +185,18 @@ STANDINGS_LEAGUE_KEYS = [
     "eredivisie",
     "primeira_liga",
     "saudi_pro_league",
+    "egyptian_premier_league",
+    "tunisian_ligue_1",
+    "algerian_ligue_1",
+    "qatar_stars_league",
+    "uae_pro_league",
+    "uefa_champions_league",
+    "uefa_europa_league",
+    "uefa_conference_league",
+    "caf_champions_league",
+    "caf_confederation_cup",
+    "afc_champions_league_elite",
+    "afc_champions_league_two",
     "turkish_super_lig",
     "belgian_pro_league",
     "scottish_premiership",
@@ -272,11 +328,51 @@ def extract_comp_id_from_url(url: Optional[str]) -> Optional[str]:
     return m.group(1) if m else None
 
 
-def resolve_league(raw_name: str, competition_id: Optional[str] = None) -> Optional[Dict[str, Any]]:
+def _matches_expected_country(entry: Dict[str, Any], country_name: Optional[str]) -> bool:
+    expected = str(entry.get("expectedCountry") or "").strip().lower()
+    if not expected or not country_name:
+        return True
+    actual = str(country_name).strip().lower()
+    aliases = {
+        "uae": {"uae", "united arab emirates", "الإمارات", "الامارات"},
+        "turkiye": {"turkiye", "turkey", "تركيا"},
+        "usa": {"usa", "united states", "الولايات المتحدة"},
+        "england": {"england", "إنجلترا", "انجلترا"},
+        "spain": {"spain", "إسبانيا", "اسبانيا"},
+        "italy": {"italy", "إيطاليا", "ايطاليا"},
+        "germany": {"germany", "ألمانيا", "المانيا"},
+        "france": {"france", "فرنسا"},
+        "morocco": {"morocco", "المغرب"},
+        "saudi arabia": {"saudi arabia", "السعودية"},
+        "egypt": {"egypt", "مصر"},
+        "tunisia": {"tunisia", "تونس"},
+        "algeria": {"algeria", "الجزائر"},
+        "qatar": {"qatar", "قطر"},
+        "scotland": {"scotland", "اسكتلندا"},
+        "belgium": {"belgium", "بلجيكا"},
+        "netherlands": {"netherlands", "هولندا"},
+        "portugal": {"portugal", "البرتغال"},
+        "argentina": {"argentina", "الأرجنتين", "الارجنتين"},
+        "brazil": {"brazil", "البرازيل"},
+    }
+    if actual == expected:
+        return True
+    if expected in aliases and actual in aliases[expected]:
+        return True
+    # Only reject when both look like English country names and disagree
+    if actual.isascii() and expected.isascii():
+        return actual == expected
+    return True
+
+
+def resolve_league(raw_name: str, competition_id: Optional[str] = None, country_name: Optional[str] = None) -> Optional[Dict[str, Any]]:
     if competition_id is not None:
         cid_str = str(competition_id).strip()
         if cid_str in COMP_ID_LOOKUP:
-            return COMP_ID_LOOKUP[cid_str]
+            entry = COMP_ID_LOOKUP[cid_str]
+            return entry if _matches_expected_country(entry, country_name) else None
+        # Strict: explicit unknown competitionId must NOT fall back to fuzzy alias matching
+        return None
     if not raw_name:
         return None
     norm = normalize_text(raw_name)
@@ -286,12 +382,7 @@ def resolve_league(raw_name: str, competition_id: Optional[str] = None) -> Optio
     if matched["leagueKey"] == "premier_league":
         if any(kw in norm for kw in FOREIGN_PREMIER_KEYWORDS):
             return None
-        if competition_id is not None and str(competition_id).strip() not in matched["competitionIds"]:
-            return None
-    elif competition_id is not None and matched["competitionIds"]:
-        if str(competition_id).strip() not in matched["competitionIds"]:
-            return None
-    return matched
+    return matched if _matches_expected_country(matched, country_name) else None
 
 
 def is_valid_match_for_league(
@@ -379,17 +470,20 @@ def parse_score(value: Any) -> Optional[int]:
     return int(text) if text.isdigit() else None
 
 
-def map_365scores_status(game: Dict[str, Any]) -> Tuple[str, Optional[str]]:
+def map_365scores_status(game: Dict[str, Any], epoch_ms: Optional[int] = None) -> Tuple[str, Optional[str]]:
     status_group = game.get("statusGroup")
     short_status = str(game.get("shortStatusText") or "").strip().upper()
+    if status_group == 4 or short_status in ("FT", "ENDED", "AET", "PEN", "FINAL"):
+        return "FINISHED", None
     if status_group == 3:
+        now_ms = int(time.time() * 1000)
+        if epoch_ms and (now_ms - epoch_ms) > STALE_LIVE_MAX_MS:
+            return "FINISHED", None
         if "HT" in short_status or "شوط" in str(game.get("shortStatusText") or ""):
             return "LIVE", "HT"
         raw_min = game.get("gameTimeDisplay") or game.get("shortStatusText")
         minute = strip_forbidden(str(raw_min)) if raw_min else None
         return "LIVE", minute or None
-    if status_group == 4:
-        return "FINISHED", None
     return "UPCOMING", None
 
 
@@ -541,8 +635,12 @@ def fetch_365scores_adapter(target_date: str, day_offset: int) -> List[Dict[str,
         comp_id = game.get("competitionId")
         comp_ar = comps_ar.get(comp_id, {})
         comp_en = comps_en.get(comp_id, {})
-        league = resolve_league(comp_ar.get("name", ""), str(comp_id) if comp_id else None) or resolve_league(
-            comp_en.get("name", ""), str(comp_id) if comp_id else None
+        countries_en = {c["id"]: c for c in payload_en.get("countries", []) if isinstance(c, dict) and "id" in c}
+        country_name_en = (countries_en.get(comp_en.get("countryId")) or countries.get(comp_ar.get("countryId")) or {}).get("name")
+        league = resolve_league(
+            comp_en.get("name", "") or comp_ar.get("name", ""),
+            str(comp_id) if comp_id else None,
+            country_name=country_name_en,
         )
         if not league:
             continue
@@ -583,9 +681,9 @@ def fetch_365scores_adapter(target_date: str, day_offset: int) -> List[Dict[str,
         ):
             continue
 
-        status, minute_val = map_365scores_status(game)
-        home_score = parse_score(home_ar.get("score"))
-        away_score = parse_score(away_ar.get("score"))
+        status, minute_val = map_365scores_status(game, epoch_ms)
+        home_score = None if status == "UPCOMING" else parse_score(home_ar.get("score"))
+        away_score = None if status == "UPCOMING" else parse_score(away_ar.get("score"))
         country_obj = countries.get(comp_ar.get("countryId"), {})
         iso_code = str(country_obj.get("isoName") or league["countryCode"]).strip().upper()
         if len(iso_code) not in (2, 3):
@@ -762,56 +860,68 @@ def fetch_standings_for_league(league_key: str) -> Optional[Dict[str, Any]]:
     if not standings_ar:
         return None
 
-    table_ar = standings_ar[0].get("rows") or []
-    table_en = (standings_en[0].get("rows") or []) if standings_en else []
-    en_by_comp = {
-        (r.get("competitor") or {}).get("id"): (r.get("competitor") or {}).get("name")
-        for r in table_en
-        if isinstance(r, dict)
-    }
+    table_groups = [s for s in standings_ar if isinstance(s, dict) and s.get("rows") and str(s.get("competitionId")) == str(comp_id)]
+    if not table_groups:
+        table_groups = [standings_ar[0]]
+    en_by_comp: Dict[Any, str] = {}
+    for st_en in standings_en:
+        if not isinstance(st_en, dict):
+            continue
+        for r in (st_en.get("rows") or []):
+            if isinstance(r, dict):
+                c = r.get("competitor") or {}
+                if c.get("id") and c.get("name"):
+                    en_by_comp[c.get("id")] = c.get("name")
 
+    has_multiple = len(table_groups) > 1
     rows: List[Dict[str, Any]] = []
-    for raw in table_ar:
-        if not isinstance(raw, dict):
-            continue
-        comp = raw.get("competitor") or {}
-        team_id = comp.get("id")
-        team_ar = strip_forbidden(comp.get("name") or "")
-        team_en = strip_forbidden(en_by_comp.get(team_id) or team_ar)
-        if not team_ar and not team_en:
-            continue
-        played = int(raw.get("gamePlayed") or 0)
-        won = int(raw.get("gamesWon") or 0)
-        drawn = int(raw.get("gamesEven") or 0)
-        lost = int(raw.get("gamesLost") or 0)
-        gf = int(raw.get("for") or 0)
-        ga = int(raw.get("against") or 0)
-        gd = int(raw.get("ratio") if raw.get("ratio") is not None else (gf - ga))
-        pts = int(raw.get("points") or 0)
-        rows.append(
-            {
-                "rank": int(raw.get("position") or (len(rows) + 1)),
-                "teamAr": team_ar or team_en,
-                "teamEn": team_en or team_ar,
-                "teamLogoUrl": extract_365scores_competitor_logo(comp),
-                "played": played,
-                "won": won,
-                "drawn": drawn,
-                "lost": lost,
-                "goalsFor": gf,
-                "goalsAgainst": ga,
-                "goalDiff": gd,
-                "points": pts,
-                "form": None,
-            }
-        )
+    for st_obj in table_groups:
+        grp_map = {g.get("num"): strip_forbidden(g.get("name") or "") for g in (st_obj.get("groups") or []) if isinstance(g, dict)}
+        default_grp = strip_forbidden(st_obj.get("displayName") or st_obj.get("name") or "") if has_multiple else None
+        for raw in (st_obj.get("rows") or []):
+            if not isinstance(raw, dict):
+                continue
+            comp = raw.get("competitor") or {}
+            team_id = comp.get("id")
+            team_ar = strip_forbidden(comp.get("name") or "")
+            team_en = strip_forbidden(en_by_comp.get(team_id) or team_ar)
+            if not team_ar and not team_en:
+                continue
+            played = int(raw.get("gamePlayed") or 0)
+            won = int(raw.get("gamesWon") or 0)
+            drawn = int(raw.get("gamesEven") or 0)
+            lost = int(raw.get("gamesLost") or 0)
+            gf = int(raw.get("for") or 0)
+            ga = int(raw.get("against") or 0)
+            gd = int(raw.get("ratio") if raw.get("ratio") is not None else (gf - ga))
+            pts = int(raw.get("points") or 0)
+            grp_label = grp_map.get(raw.get("groupNum")) or (default_grp or None)
+            rows.append(
+                {
+                    "rank": int(raw.get("position") or (len(rows) + 1)),
+                    "teamAr": team_ar or team_en,
+                    "teamEn": team_en or team_ar,
+                    "teamLogoUrl": extract_365scores_competitor_logo(comp),
+                    "played": played,
+                    "won": won,
+                    "drawn": drawn,
+                    "lost": lost,
+                    "goalsFor": gf,
+                    "goalsAgainst": ga,
+                    "goalDiff": gd,
+                    "points": pts,
+                    "form": None,
+                    "groupName": grp_label,
+                }
+            )
 
     if not rows:
         return None
-    rows.sort(key=lambda r: r["rank"])
+    season_num = standings_ar[0].get("seasonNum")
+    season_label = f"{season_num}/{season_num + 1}" if isinstance(season_num, int) and season_num > 2000 else "2026/2027"
     return {
         "leagueKey": league_key,
-        "season": "2026/2027",
+        "season": season_label,
         "leagueLogoUrl": extract_365scores_league_logo(int(comp_id)),
         "rows": rows,
     }

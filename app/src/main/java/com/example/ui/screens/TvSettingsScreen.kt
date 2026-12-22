@@ -39,6 +39,8 @@ import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -64,7 +66,7 @@ import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
 import com.example.data.model.DataSourceConfig
 import com.example.data.model.FontColorPreset
-import com.example.data.model.FontScalePreset
+import com.example.data.model.TvSettings
 import com.example.data.model.TvTimezoneOption
 import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
@@ -76,6 +78,7 @@ import com.example.ui.strings.AppStrings
 import com.example.ui.theme.BadgeMonoStyle
 import com.example.ui.theme.OELiveThemeTokens
 import java.util.Locale
+import kotlin.math.roundToInt
 
 /**
  * Android TV Settings screen:
@@ -94,7 +97,7 @@ fun TvSettingsScreen(
   onSetDarkMode: (Boolean) -> Unit,
   onSetUse24Hour: (Boolean) -> Unit,
   onSetTimezone: (TvTimezoneOption) -> Unit,
-  onSetFontScale: (FontScalePreset) -> Unit,
+  onSetFontSizePercent: (Int) -> Unit,
   onSetFontColor: (FontColorPreset) -> Unit,
   onSetBorderColor: (BorderColorPreset) -> Unit,
   onSetBackgroundColor: (BackgroundColorPreset) -> Unit,
@@ -135,8 +138,9 @@ fun TvSettingsScreen(
     }
 
     item(key = "preferences_grid") {
+      val forceVertical = state.settings.layoutMode == UiLayoutMode.PHONE
       BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-        val isWide = maxWidth >= 700.dp
+        val isWide = !forceVertical && maxWidth >= 700.dp
         if (isWide) {
           Row(
             modifier = Modifier.fillMaxWidth(),
@@ -192,7 +196,7 @@ fun TvSettingsScreen(
       DisplayAndFocusCard(
         state = state,
         strings = strings,
-        onSetFontScale = onSetFontScale,
+        onSetFontSizePercent = onSetFontSizePercent,
         onSetFontColor = onSetFontColor,
         onSetBorderColor = onSetBorderColor,
         onSetBackgroundColor = onSetBackgroundColor,
@@ -419,7 +423,7 @@ private fun PreferencesCard(
 private fun DisplayAndFocusCard(
   state: TvUiState,
   strings: AppStrings,
-  onSetFontScale: (FontScalePreset) -> Unit,
+  onSetFontSizePercent: (Int) -> Unit,
   onSetFontColor: (FontColorPreset) -> Unit,
   onSetBorderColor: (BorderColorPreset) -> Unit,
   onSetBackgroundColor: (BackgroundColorPreset) -> Unit,
@@ -428,6 +432,8 @@ private fun DisplayAndFocusCard(
   val semantic = OELiveThemeTokens.colors
   val isDark = semantic.isDark
   val lang = state.settings.language
+  val fontPercent = state.settings.fontSizePercent.coerceIn(1, 100)
+  val realScalePct = (TvSettings.fontScaleFromPercent(fontPercent) * 100f).roundToInt()
 
   SettingsSurfaceCard(modifier = modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -460,25 +466,80 @@ private fun DisplayAndFocusCard(
         }
       }
 
-      // (a) Font Size
+      // (b) Font Size Slider (1% .. 100% mapped comfortably to 70% .. 160%)
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(
-          text = strings.settingsFontSize,
-          style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-          color = semantic.primaryTextColor,
-        )
-        FlowRow(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
         ) {
-          FontScalePreset.entries.forEach { preset ->
-            TvFilterPill(
-              label = preset.displayLabel(lang),
-              selected = state.settings.fontScalePreset == preset,
-              onClick = { onSetFontScale(preset) },
-              modifier = Modifier.testTag("settings_font_scale_${preset.code}"),
+          Text(
+            text = strings.settingsFontSize,
+            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+            color = semantic.primaryTextColor,
+          )
+          Surface(
+            shape = RoundedCornerShape(8.dp),
+            color = MaterialTheme.colorScheme.primaryContainer,
+          ) {
+            Text(
+              text = strings.settingsFontScaleReadout(fontPercent, realScalePct),
+              modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+              style = BadgeMonoStyle.copy(fontWeight = FontWeight.Bold),
+              color = MaterialTheme.colorScheme.onPrimaryContainer,
             )
           }
+        }
+
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          TvActionButton(
+            label = "-5%",
+            enabled = fontPercent > 1,
+            onClick = { onSetFontSizePercent((fontPercent - 5).coerceIn(1, 100)) },
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.testTag("settings_font_minus_button"),
+          )
+          Slider(
+            value = fontPercent.toFloat(),
+            onValueChange = { onSetFontSizePercent(it.roundToInt().coerceIn(1, 100)) },
+            valueRange = 1f..100f,
+            colors = SliderDefaults.colors(
+              thumbColor = semantic.focusRing,
+              activeTrackColor = semantic.focusRing,
+              inactiveTrackColor = semantic.cardBorder.copy(alpha = 0.5f),
+            ),
+            modifier = Modifier
+              .weight(1f)
+              .testTag("settings_font_slider"),
+          )
+          TvActionButton(
+            label = "+5%",
+            enabled = fontPercent < 100,
+            onClick = { onSetFontSizePercent((fontPercent + 5).coerceIn(1, 100)) },
+            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+            modifier = Modifier.testTag("settings_font_plus_button"),
+          )
+        }
+
+        Surface(
+          modifier = Modifier.fillMaxWidth(),
+          shape = RoundedCornerShape(10.dp),
+          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+          border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.45f)),
+        ) {
+          Text(
+            text = strings.settingsFontScalePreview,
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+            style = MaterialTheme.typography.bodyLarge.copy(
+              fontSize = (15f * semantic.fontScale).sp,
+              fontWeight = FontWeight.Bold,
+            ),
+            color = semantic.primaryTextColor,
+          )
         }
       }
 

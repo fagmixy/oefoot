@@ -31,11 +31,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DayBucket
 import com.example.data.model.MatchesFilter
+import com.example.data.model.UiLayoutMode
 import com.example.data.time.CasablancaTime
 import com.example.ui.TvUiState
 import com.example.ui.components.LeagueSectionHeader
 import com.example.ui.components.LivePulseBadge
 import com.example.ui.components.MatchRowCard
+import com.example.ui.components.PhoneMatchCard
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvFilterPill
 import com.example.ui.strings.AppStrings
@@ -62,6 +64,7 @@ fun TvMatchesScreen(
   val lang = state.settings.language
   val use24Hour = state.settings.use24HourFormat
   val timezoneId = state.settings.timezoneId
+  val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
   val semantic = OELiveThemeTokens.colors
   val activeGroups = if (isLiveOnlyMode) state.liveGroupedMatches else state.groupedMatches
 
@@ -186,16 +189,29 @@ fun TvMatchesScreen(
           items = group.matches,
           key = { "${if (isLiveOnlyMode) "live" else "list"}_${it.id}" },
         ) { match ->
-          MatchRowCard(
-            match = match,
-            defaultCountryCode = group.league.countryCode,
-            language = lang,
-            use24Hour = use24Hour,
-            isFavorite = match.id in state.settings.favoriteMatchIds,
-            strings = strings,
-            timezoneId = timezoneId,
-            onToggleFavorite = { onToggleFavorite(match.id) },
-          )
+          if (isPhoneLayout) {
+            PhoneMatchCard(
+              match = match,
+              defaultCountryCode = group.league.countryCode,
+              language = lang,
+              use24Hour = use24Hour,
+              isFavorite = match.id in state.settings.favoriteMatchIds,
+              strings = strings,
+              timezoneId = timezoneId,
+              onToggleFavorite = { onToggleFavorite(match.id) },
+            )
+          } else {
+            MatchRowCard(
+              match = match,
+              defaultCountryCode = group.league.countryCode,
+              language = lang,
+              use24Hour = use24Hour,
+              isFavorite = match.id in state.settings.favoriteMatchIds,
+              strings = strings,
+              timezoneId = timezoneId,
+              onToggleFavorite = { onToggleFavorite(match.id) },
+            )
+          }
         }
       }
     }

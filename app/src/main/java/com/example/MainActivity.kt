@@ -48,6 +48,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -72,6 +73,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import com.example.data.FixturesRepository
 import com.example.data.local.FixturesDatabase
 import com.example.data.local.SettingsStore
@@ -152,6 +156,16 @@ private fun OELiveApp(
     onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
   }
 
+  // Automatically refresh live/today/tomorrow fixtures every 60 seconds while foregrounded
+  LaunchedEffect(lifecycleOwner) {
+    lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+      while (isActive) {
+        delay(60_000L)
+        viewModel.refreshLiveTodayOnly()
+      }
+    }
+  }
+
   // Intercept Back globally: closes Exit dialog -> League detail -> Home -> opens Exit confirmation
   BackHandler(enabled = true) {
     viewModel.handleBackPress()
@@ -161,6 +175,7 @@ private fun OELiveApp(
     OELiveTheme(
       darkTheme = state.settings.isDarkMode,
       fontScalePreset = state.settings.fontScalePreset,
+      fontScaleFloat = state.settings.effectiveFontScale,
       fontColorPreset = state.settings.fontColorPreset,
       borderColorPreset = state.settings.borderColorPreset,
       backgroundColorPreset = state.settings.backgroundColorPreset,
@@ -381,6 +396,7 @@ private fun OELiveApp(
                 TvDestination.LEAGUES -> TvLeaguesScreen(
                   state = state,
                   strings = strings,
+                  onSelectCategory = viewModel::selectLeagueCategory,
                   onSelectLeague = viewModel::openLeague,
                   onBackToGrid = viewModel::closeLeagueDetail,
                   onToggleFavorite = viewModel::toggleFavorite,
@@ -389,7 +405,7 @@ private fun OELiveApp(
                   state = state,
                   strings = strings,
                   onSelectLeague = viewModel::selectStandingsLeague,
-                  onRefresh = { viewModel.refreshFixtures(silent = false) },
+                  onRefresh = viewModel::refreshStandings,
                 )
                 TvDestination.SETTINGS -> TvSettingsScreen(
                   state = state,
@@ -398,7 +414,7 @@ private fun OELiveApp(
                   onSetDarkMode = viewModel::setDarkMode,
                   onSetUse24Hour = viewModel::setUse24Hour,
                   onSetTimezone = viewModel::setTimezone,
-                  onSetFontScale = viewModel::setFontScale,
+                  onSetFontSizePercent = viewModel::setFontSizePercent,
                   onSetFontColor = viewModel::setFontColor,
                   onSetBorderColor = viewModel::setBorderColor,
                   onSetBackgroundColor = viewModel::setBackgroundColor,

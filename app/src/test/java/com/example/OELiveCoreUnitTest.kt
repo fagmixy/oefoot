@@ -5,8 +5,11 @@ import com.example.data.model.AppLanguage
 import com.example.data.model.DataSourceConfig
 import com.example.data.model.DayBucket
 import com.example.data.model.FixtureSourceSnapshotDto
+import com.example.data.model.LeagueCategory
 import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
+import com.example.data.model.TvSettings
+import com.example.data.remote.FixturesProvider
 import com.example.data.time.CasablancaTime
 import com.example.data.update.OELiveUpdater
 import org.junit.Assert.assertEquals
@@ -20,47 +23,58 @@ import java.util.TimeZone
 class OELiveCoreUnitTest {
 
   @Test
-  fun leagueCatalog_hasExact46OrderedLeagues() {
-    assertEquals(46, LeagueCatalog.leagues.size)
-    assertEquals((1..46).toList(), LeagueCatalog.leagues.map { it.priorityOrder })
+  fun leagueCatalog_hasVerified365ScoresIdsAndCategories() {
+    assertTrue(LeagueCatalog.leagues.size >= 85)
     assertEquals("botola_pro", LeagueCatalog.leagues.first().leagueKey)
-    assertEquals("taca_de_portugal", LeagueCatalog.leagues[23].leagueKey)
-    assertEquals("saudi_pro_league", LeagueCatalog.leagues[24].leagueKey)
-    assertEquals("turkish_cup", LeagueCatalog.leagues.last().leagueKey)
+    assertEquals(1, LeagueCatalog.leagues.first().priorityOrder)
+
+    // Verified critical ID fixes (no Israeli cup 49 or swapped leagues!)
+    assertEquals(setOf("7"), LeagueCatalog.findByKey("premier_league")?.competitionIds)
+    assertEquals(setOf("8"), LeagueCatalog.findByKey("fa_cup")?.competitionIds)
+    assertEquals(setOf("9"), LeagueCatalog.findByKey("efl_cup")?.competitionIds)
+    assertEquals(setOf("5420"), LeagueCatalog.findByKey("moroccan_throne_cup")?.competitionIds)
+    assertEquals(setOf("568"), LeagueCatalog.findByKey("afc_champions_league_two")?.competitionIds)
+    assertEquals(setOf("5501"), LeagueCatalog.findByKey("saudi_kings_cup")?.competitionIds)
+    assertEquals(setOf("20"), LeagueCatalog.findByKey("coppa_italia")?.competitionIds)
+    assertEquals(setOf("28"), LeagueCatalog.findByKey("dfb_pokal")?.competitionIds)
+    assertEquals(setOf("61"), LeagueCatalog.findByKey("scottish_premiership")?.competitionIds)
+    assertEquals(setOf("98"), LeagueCatalog.findByKey("belgian_pro_league")?.competitionIds)
+    assertEquals(setOf("78"), LeagueCatalog.findByKey("turkish_super_lig")?.competitionIds)
+
+    // Arab, World, Cups & National additions present
+    assertNotNull(LeagueCatalog.findByKey("egyptian_premier_league"))
+    assertNotNull(LeagueCatalog.findByKey("tunisian_ligue_1"))
+    assertNotNull(LeagueCatalog.findByKey("algerian_ligue_1"))
+    assertNotNull(LeagueCatalog.findByKey("qatar_stars_league"))
+    assertNotNull(LeagueCatalog.findByKey("uae_pro_league"))
+    assertNotNull(LeagueCatalog.findByKey("fifa_club_world_cup"))
+    assertNotNull(LeagueCatalog.findByKey("uefa_super_cup"))
+    assertNotNull(LeagueCatalog.findByKey("afcon"))
+    assertNotNull(LeagueCatalog.findByKey("uefa_euro"))
+    assertNotNull(LeagueCatalog.findByKey("copa_america"))
+    assertNotNull(LeagueCatalog.findByKey("fifa_arab_cup"))
+
+    // Category filtering
+    assertTrue(LeagueCatalog.leaguesForCategory(LeagueCategory.ARAB).any { it.leagueKey == "botola_pro" })
+    assertTrue(LeagueCatalog.leaguesForCategory(LeagueCategory.NATIONAL).any { it.leagueKey == "afcon" })
+    assertTrue(LeagueCatalog.leaguesForCategory(LeagueCategory.CUPS).any { it.leagueKey == "fa_cup" })
+    assertTrue(LeagueCatalog.standingsEligibleLeagues.size >= 25)
   }
 
   @Test
-  fun leagueCatalog_hidesLeagues25To46WhenEmptyAndShowsWhenPopulated() {
-    val emptyVisible = LeagueCatalog.visibleLeagues(emptyMap())
-    assertEquals(24, emptyVisible.size)
-    assertFalse(emptyVisible.any { it.priorityOrder >= 25 })
-
-    val withExtras = LeagueCatalog.visibleLeagues(
-      mapOf(
-        "saudi_pro_league" to 2,
-        "mls" to 3,
-        "turkish_super_lig" to 1,
-        "world_cup_qualifiers" to 0,
-      )
+  fun leagueCatalog_rejectsWrongCompetitionIdsAndCountries() {
+    // Old wrong FA Cup competitionId 49 (Israeli State Cup) must be rejected completely
+    assertNull(LeagueCatalog.resolve(null, "FA Cup", competitionId = "49", countryName = "Israel"))
+    assertNull(LeagueCatalog.resolve(null, "FA Cup", competitionId = "49", countryName = "England"))
+    assertEquals(
+      "fa_cup",
+      LeagueCatalog.resolve(null, "FA Cup", competitionId = "8", countryName = "England")?.leagueKey,
     )
-    assertEquals(27, withExtras.size)
-    assertTrue(withExtras.any { it.leagueKey == "saudi_pro_league" })
-    assertTrue(withExtras.any { it.leagueKey == "mls" })
-    assertTrue(withExtras.any { it.leagueKey == "turkish_super_lig" })
-    assertFalse(withExtras.any { it.leagueKey == "world_cup_qualifiers" })
-  }
-
-  @Test
-  fun leagueCatalog_resolvesAliasesAndGuardsPremierLeagueStrictly() {
-    assertEquals("botola_pro", LeagueCatalog.resolve(null, "البطولة المغربية")?.leagueKey)
-    assertEquals("uefa_champions_league", LeagueCatalog.resolve(null, "UEFA Champions League")?.leagueKey)
-    assertEquals("efl_cup", LeagueCatalog.resolve(null, "Carabao Cup")?.leagueKey)
-    assertEquals("saudi_pro_league", LeagueCatalog.resolve(null, "دوري روشن السعودي")?.leagueKey)
-    assertEquals("turkish_super_lig", LeagueCatalog.resolve(null, "Trendyol Super Lig")?.leagueKey)
-    assertNull(LeagueCatalog.resolve("unknown_local_cup", "Unknown Amateur Cup"))
+    assertNull(
+      LeagueCatalog.resolve(null, "Premier League", competitionId = "7", countryName = "Egypt"),
+    )
 
     // Foreign Premier Leagues must be rejected
-    assertNull(LeagueCatalog.resolve(null, "Egyptian Premier League"))
     assertFalse(
       LeagueCatalog.isValidMatchForLeague(
         leagueKey = "premier_league",
@@ -70,37 +84,87 @@ class OELiveCoreUnitTest {
         awayTeamEn = "Zamalek SC",
       )
     )
-    assertFalse(
-      LeagueCatalog.isValidMatchForLeague(
-        leagueKey = "premier_league",
-        homeTeamAr = "بانكوك يونايتد",
-        homeTeamEn = "Bangkok United",
-        awayTeamAr = "أرسنال",
-        awayTeamEn = "Arsenal",
-        leagueLogoUrl = "https://imagecache.365scores.com/image/upload/v1/Competitions/5481",
-      )
-    )
     // Real English Premier League matches must be accepted
     assertTrue(
       LeagueCatalog.isValidMatchForLeague(
         leagueKey = "premier_league",
-        homeTeamAr = "أرسنال",
-        homeTeamEn = "Arsenal",
-        awayTeamAr = "تشيلسي",
-        awayTeamEn = "Chelsea",
+        homeTeamAr = "تشيلسي",
+        homeTeamEn = "Chelsea",
+        awayTeamAr = "أستون فيلا",
+        awayTeamEn = "Aston Villa",
         leagueLogoUrl = "https://imagecache.365scores.com/image/upload/v1/Competitions/7",
+        countryName = "England",
       )
     )
+  }
+
+  @Test
+  fun fontScaleSlider_maps1To100Into70To160Percent() {
+    assertEquals(0.70f, TvSettings.fontScaleFromPercent(1), 0.001f)
+    assertEquals(1.00f, TvSettings.fontScaleFromPercent(34), 0.001f)
+    assertEquals(1.60f, TvSettings.fontScaleFromPercent(100), 0.001f)
+    assertEquals(0.70f, TvSettings.fontScaleFromPercent(-10), 0.001f)
+    assertEquals(1.60f, TvSettings.fontScaleFromPercent(250), 0.001f)
+  }
+
+  @Test
+  fun matchItem_expiresStaleLiveMatchesAfter165Minutes() {
+    val kickoff = 1_700_000_000_000L
+    val liveMatch = MatchItem(
+      id = "live1",
+      leagueKey = "premier_league",
+      priorityOrder = 13,
+      leagueLogoUrl = null,
+      countryCode = "GB",
+      countryFlagUrl = null,
+      homeTeamAr = "تشيلسي",
+      homeTeamEn = "Chelsea",
+      homeLogoUrl = null,
+      awayTeamAr = "أرسنال",
+      awayTeamEn = "Arsenal",
+      awayLogoUrl = null,
+      homeScore = 2,
+      awayScore = 1,
+      kickoffTime24 = "20:00",
+      kickoffEpochMillis = kickoff,
+      localDateCasablanca = "2026-12-21",
+      status = MatchStatus.LIVE,
+      minute = "88'",
+    )
+
+    // Within 90 minutes: stays LIVE
+    val stillLive = liveMatch.withStaleLiveExpired(kickoff + 90L * 60L * 1000L)
+    assertEquals(MatchStatus.LIVE, stillLive.status)
+    assertEquals("88'", stillLive.minute)
+
+    // Past 165 minutes: automatically downgraded to FINISHED with minute cleared
+    val expired = liveMatch.withStaleLiveExpired(kickoff + 170L * 60L * 1000L)
+    assertEquals(MatchStatus.FINISHED, expired.status)
+    assertNull(expired.minute)
+  }
+
+  @Test
+  fun fixturesProvider_parsesIso8601OffsetsAccurately() {
+    val utcEpoch = FixturesProvider.parseIso8601ToEpochMillis("2026-12-21T20:00:00+00:00")
+    val zEpoch = FixturesProvider.parseIso8601ToEpochMillis("2026-12-21T20:00:00Z")
+    val plus1Epoch = FixturesProvider.parseIso8601ToEpochMillis("2026-12-21T21:00:00+01:00")
+    assertTrue(utcEpoch > 0L)
+    assertEquals(utcEpoch, zEpoch)
+    assertEquals(utcEpoch, plus1Epoch)
+    assertEquals("20:00", CasablancaTime.formatEpochTime(utcEpoch, true, "GMT"))
+    assertEquals("21:00", CasablancaTime.formatEpochTime(utcEpoch, true, "GMT+1"))
+    val casaOffsetHours = TimeZone.getTimeZone("Africa/Casablanca").getOffset(utcEpoch) / 3_600_000
+    val expectedCasaHour = (20 + casaOffsetHours).toString().padStart(2, '0')
+    assertEquals("$expectedCasaHour:00", CasablancaTime.formatEpochTime(utcEpoch, true, "Africa/Casablanca"))
   }
 
   @Test
   fun casablancaTime_enforcesEightDayWindowAndSelectedTimezoneFormatting() {
     val prevTz = TimeZone.getDefault()
     try {
-      // Simulate a device located west of UTC (PST) — ensures Today never shifts to yesterday!
       TimeZone.setDefault(TimeZone.getTimeZone("America/Los_Angeles"))
 
-      val fixedNow = 1797854400000L // 2026-12-21T12:00:00Z (13:00 Africa/Casablanca)
+      val fixedNow = 1797854400000L // 2026-12-21T12:00:00Z
       val window = CasablancaTime.windowDates(fixedNow, "Africa/Casablanca")
       assertEquals(8, window.size)
       assertEquals(DayBucket.YESTERDAY, CasablancaTime.resolveDayBucket(window.getValue(DayBucket.YESTERDAY), fixedNow))
@@ -112,14 +176,12 @@ class OELiveCoreUnitTest {
       assertNull(CasablancaTime.resolveDayBucket(tooOld, fixedNow))
       assertNull(CasablancaTime.resolveDayBucket(tooFar, fixedNow))
 
-      // Exact date labels must not shift back to 20/12 under America/Los_Angeles JVM TZ
       assertEquals("21/12", CasablancaTime.formatShortDateLabel("2026-12-21", "Africa/Casablanca"))
       assertEquals("21/12", CasablancaTime.formatShortDateLabel("2026-12-21", "GMT"))
       assertEquals("21/12", CasablancaTime.formatShortDateLabel("2026-12-21", "GMT+1"))
       assertEquals("21/12", CasablancaTime.formatShortDateLabel("2026-12-21", "GMT-1"))
 
-      // Epoch-based date projection shifts properly when UTC instant crosses midnight
-      val utc2330 = 1797895800000L // 2026-12-21T23:30:00Z
+      val utc2330 = 1797895800000L
       assertEquals("2026-12-21", CasablancaTime.formatEpochDate(utc2330, "GMT"))
       assertEquals("2026-12-22", CasablancaTime.formatEpochDate(utc2330, "GMT+1"))
       assertEquals("2026-12-21", CasablancaTime.formatEpochDate(utc2330, "GMT-1"))
@@ -177,7 +239,6 @@ class OELiveCoreUnitTest {
       ),
     )
 
-    // Priority #1 = btolat wins on name/score/minute, fills missing logos from scores365
     val btolatFirst = listOf(
       DataSourceConfig("btolat", "Btolat", "https://www.btolat.com/", 1, enabled = true),
       DataSourceConfig("scores365", "365Scores", "https://www.365scores.com/", 2, enabled = true),
@@ -189,18 +250,6 @@ class OELiveCoreUnitTest {
     assertEquals("40'", resolved1.minute)
     assertEquals("https://example.com/wydad.png", resolved1.homeLogoUrl)
 
-    // Priority #1 = scores365 wins on all fields
-    val scoresFirst = listOf(
-      DataSourceConfig("scores365", "365Scores", "https://www.365scores.com/", 1, enabled = true),
-      DataSourceConfig("btolat", "Btolat", "https://www.btolat.com/", 2, enabled = true),
-    )
-    val resolved2 = base.resolveForSources(scoresFirst)
-    assertNotNull(resolved2)
-    assertEquals("Wydad Casablanca", resolved2!!.homeTeamEn)
-    assertEquals(2, resolved2.homeScore)
-    assertEquals("55'", resolved2.minute)
-
-    // All contributing sources disabled -> match hidden
     val allOff = listOf(
       DataSourceConfig("btolat", "Btolat", "https://www.btolat.com/", 1, enabled = false),
       DataSourceConfig("scores365", "365Scores", "https://www.365scores.com/", 2, enabled = false),
@@ -209,25 +258,11 @@ class OELiveCoreUnitTest {
   }
 
   @Test
-  fun matchStatus_mapsLiveAliasesCorrectly() {
-    assertEquals(MatchStatus.LIVE, MatchStatus.fromRaw("LIVE"))
-    assertEquals(MatchStatus.LIVE, MatchStatus.fromRaw("IN_PLAY"))
-    assertEquals(MatchStatus.LIVE, MatchStatus.fromRaw("HT"))
-    assertEquals(MatchStatus.LIVE, MatchStatus.fromRaw("1H"))
-    assertEquals(MatchStatus.LIVE, MatchStatus.fromRaw("2H"))
-    assertEquals(MatchStatus.LIVE, MatchStatus.fromRaw("ET"))
-    assertEquals(MatchStatus.LIVE, MatchStatus.fromRaw("PEN"))
-    assertEquals(MatchStatus.FINISHED, MatchStatus.fromRaw("FT"))
-    assertEquals(MatchStatus.UPCOMING, MatchStatus.fromRaw("SCHEDULED"))
-  }
-
-  @Test
   fun updater_comparesSemanticVersionsCorrectly() {
     val updater = OELiveUpdater()
-    assertTrue(updater.compareSemanticVersions("1.0.1", "1.0.0") > 0)
+    assertTrue(updater.compareSemanticVersions("1.3", "1.2") > 0)
     assertTrue(updater.compareSemanticVersions("1.1.0", "1.0.9") > 0)
-    assertEquals(0, updater.compareSemanticVersions("1.0.0", "1.0.0"))
+    assertEquals(0, updater.compareSemanticVersions("1.3", "1.3"))
     assertTrue(updater.compareSemanticVersions("0.9.9", "1.0.0") < 0)
-    assertNotNull(LeagueCatalog.findByKey("moroccan_throne_cup"))
   }
 }

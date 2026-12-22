@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -32,6 +33,7 @@ class SettingsStore(private val context: Context) {
     val USE_24_HOUR = booleanPreferencesKey("use_24_hour")
     val TIMEZONE_ID = stringPreferencesKey("timezone_id")
     val FONT_SCALE = stringPreferencesKey("font_scale_preset")
+    val FONT_SIZE_PERCENT = intPreferencesKey("font_size_percent")
     val FONT_COLOR = stringPreferencesKey("font_color_preset")
     val BORDER_COLOR = stringPreferencesKey("border_color_preset")
     val BACKGROUND_COLOR = stringPreferencesKey("background_color_preset")
@@ -52,12 +54,20 @@ class SettingsStore(private val context: Context) {
     } else {
       BackgroundColorPreset.CLEAN_LIGHT
     }
-    TvSettings(
+      val storedPercent = prefs[Keys.FONT_SIZE_PERCENT]
+      val legacyPreset = FontScalePreset.fromCode(prefs[Keys.FONT_SCALE])
+      val resolvedPercent = storedPercent?.coerceIn(1, 100) ?: when (legacyPreset) {
+        FontScalePreset.LARGE -> 50
+        FontScalePreset.XLARGE -> 65
+        else -> TvSettings.DEFAULT_FONT_SIZE_PERCENT
+      }
+      TvSettings(
       language = AppLanguage.fromCode(prefs[Keys.LANGUAGE]),
       isDarkMode = !bgPreset.isLightBackground,
       use24HourFormat = prefs[Keys.USE_24_HOUR] ?: true,
       timezoneId = TvTimezoneOption.fromId(prefs[Keys.TIMEZONE_ID]).zoneId,
-      fontScalePreset = FontScalePreset.fromCode(prefs[Keys.FONT_SCALE]),
+      fontScalePreset = legacyPreset,
+      fontSizePercent = resolvedPercent,
       fontColorPreset = FontColorPreset.fromCode(prefs[Keys.FONT_COLOR]),
       borderColorPreset = BorderColorPreset.fromCode(prefs[Keys.BORDER_COLOR]),
       backgroundColorPreset = bgPreset,
@@ -97,6 +107,18 @@ class SettingsStore(private val context: Context) {
 
   suspend fun setFontScale(preset: FontScalePreset) {
     context.oeliveDataStore.edit { it[Keys.FONT_SCALE] = preset.code }
+  }
+
+  suspend fun setFontSizePercent(percent: Int) {
+    val clamped = percent.coerceIn(1, 100)
+    context.oeliveDataStore.edit { prefs ->
+      prefs[Keys.FONT_SIZE_PERCENT] = clamped
+      prefs[Keys.FONT_SCALE] = when {
+        clamped >= 60 -> FontScalePreset.XLARGE.code
+        clamped >= 44 -> FontScalePreset.LARGE.code
+        else -> FontScalePreset.MEDIUM.code
+      }
+    }
   }
 
   suspend fun setFontColor(preset: FontColorPreset) {

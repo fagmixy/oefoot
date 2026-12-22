@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -38,12 +39,16 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
+import com.example.data.model.LeagueCategory
 import com.example.data.model.LeagueEntry
+import com.example.data.model.UiLayoutMode
 import com.example.ui.TvUiState
 import com.example.ui.components.CountryFlagBadge
 import com.example.ui.components.LeagueBadgeImage
 import com.example.ui.components.MatchRowCard
+import com.example.ui.components.PhoneMatchCard
 import com.example.ui.components.TvActionButton
+import com.example.ui.components.TvFilterPill
 import com.example.ui.components.tvSingleClick
 import com.example.ui.strings.AppStrings
 import com.example.ui.theme.BadgeMonoStyle
@@ -53,12 +58,14 @@ import com.example.ui.theme.OELiveThemeTokens
 fun TvLeaguesScreen(
   state: TvUiState,
   strings: AppStrings,
+  onSelectCategory: (LeagueCategory) -> Unit,
   onSelectLeague: (String) -> Unit,
   onBackToGrid: () -> Unit,
   onToggleFavorite: (String) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val selectedLeague = state.selectedLeagueKey?.let { LeagueCatalog.findByKey(it) }
+  val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
 
   if (selectedLeague != null) {
     LeagueFixturesDetailView(
@@ -91,8 +98,24 @@ fun TvLeaguesScreen(
       )
     }
 
+    // Category filter pills (All / Arab / Europe / National / Cups & Super / World & Other)
+    LazyRow(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+    ) {
+      items(LeagueCategory.entries) { category ->
+        TvFilterPill(
+          label = category.displayLabel(state.settings.language),
+          selected = state.selectedLeagueCategory == category,
+          onClick = { onSelectCategory(category) },
+          modifier = Modifier.testTag("league_category_${category.code}"),
+        )
+      }
+    }
+
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
       val columns = when {
+        isPhoneLayout -> if (maxWidth >= 600.dp) 2 else 1
         maxWidth >= 980.dp -> 4
         maxWidth >= 680.dp -> 3
         else -> 2
@@ -103,7 +126,6 @@ fun TvLeaguesScreen(
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        // Leagues 1..24 always shown; 25..46 only shown when count > 0 in current 8-day window
         items(
           items = state.visibleLeagues,
           key = { it.leagueKey },
@@ -304,16 +326,29 @@ private fun LeagueFixturesDetailView(
               color = MaterialTheme.colorScheme.onSurfaceVariant,
               modifier = Modifier.padding(horizontal = 6.dp),
             )
-            MatchRowCard(
-              match = match,
-              defaultCountryCode = league.countryCode,
-              language = lang,
-              use24Hour = state.settings.use24HourFormat,
-              timezoneId = state.settings.timezoneId,
-              isFavorite = match.id in state.settings.favoriteMatchIds,
-              strings = strings,
-              onToggleFavorite = { onToggleFavorite(match.id) },
-            )
+            if (state.settings.layoutMode == UiLayoutMode.PHONE) {
+              PhoneMatchCard(
+                match = match,
+                defaultCountryCode = league.countryCode,
+                language = lang,
+                use24Hour = state.settings.use24HourFormat,
+                timezoneId = state.settings.timezoneId,
+                isFavorite = match.id in state.settings.favoriteMatchIds,
+                strings = strings,
+                onToggleFavorite = { onToggleFavorite(match.id) },
+              )
+            } else {
+              MatchRowCard(
+                match = match,
+                defaultCountryCode = league.countryCode,
+                language = lang,
+                use24Hour = state.settings.use24HourFormat,
+                timezoneId = state.settings.timezoneId,
+                isFavorite = match.id in state.settings.favoriteMatchIds,
+                strings = strings,
+                onToggleFavorite = { onToggleFavorite(match.id) },
+              )
+            }
           }
         }
       }

@@ -98,7 +98,7 @@ interface FixtureDao {
 
 @Database(
   entities = [FixtureEntity::class, CacheMetaEntity::class, StandingsEntity::class],
-  version = 3,
+  version = 4,
   exportSchema = false,
 )
 abstract class FixturesDatabase : RoomDatabase() {
