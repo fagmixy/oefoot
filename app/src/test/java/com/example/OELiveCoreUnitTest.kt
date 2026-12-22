@@ -9,9 +9,11 @@ import com.example.data.model.LeagueCategory
 import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
 import com.example.data.model.TvSettings
+import com.example.data.model.applyCustomLeagueOrder
 import com.example.data.remote.FixturesProvider
 import com.example.data.time.CasablancaTime
 import com.example.data.update.OELiveUpdater
+import com.example.ui.strings.stringsFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -260,9 +262,52 @@ class OELiveCoreUnitTest {
   @Test
   fun updater_comparesSemanticVersionsCorrectly() {
     val updater = OELiveUpdater()
+    assertTrue(updater.compareSemanticVersions("1.4", "1.3") > 0)
     assertTrue(updater.compareSemanticVersions("1.3", "1.2") > 0)
     assertTrue(updater.compareSemanticVersions("1.1.0", "1.0.9") > 0)
-    assertEquals(0, updater.compareSemanticVersions("1.3", "1.3"))
+    assertEquals(0, updater.compareSemanticVersions("1.4", "1.4"))
     assertTrue(updater.compareSemanticVersions("0.9.9", "1.0.0") < 0)
+  }
+
+  @Test
+  fun frenchLocalization_providesTranslatedStringsAndWeekdays() {
+    assertEquals(AppLanguage.FR, AppLanguage.fromCode("fr"))
+    val fr = stringsFor(AppLanguage.FR)
+    assertEquals("Accueil", fr.tabHome)
+    assertEquals("Direct", fr.tabLive)
+    assertEquals("Classement", fr.tabStandings)
+    assertEquals("Paramètres", fr.tabSettings)
+    assertTrue(CasablancaTime.formatWeekdayLabel("2026-12-27", AppLanguage.FR, "Africa/Casablanca").contains("Dim"))
+  }
+
+  @Test
+  fun casablancaTime_supportsAutoAndGlobalZones() {
+    val prev = TimeZone.getDefault()
+    try {
+      TimeZone.setDefault(TimeZone.getTimeZone("Europe/Paris"))
+      assertEquals("Europe/Paris", CasablancaTime.resolveEffectiveTimezoneId(TvSettings.AUTO_TIMEZONE_ID))
+      val fixed = 1797883200000L // 2026-12-21T20:00:00Z
+      assertEquals("21:00", CasablancaTime.formatEpochTime(fixed, true, "Europe/Paris"))
+      assertEquals("21:00", CasablancaTime.formatEpochTime(fixed, true, TvSettings.AUTO_TIMEZONE_ID))
+      assertEquals("15:00", CasablancaTime.formatEpochTime(fixed, true, "America/New_York"))
+      val choices = CasablancaTime.availableTimezones(AppLanguage.FR, fixed)
+      assertTrue(choices.first().isAuto)
+      assertTrue(choices.any { it.zoneId == "Europe/Paris" })
+      assertTrue(choices.any { it.zoneId == "Asia/Tokyo" })
+    } finally {
+      TimeZone.setDefault(prev)
+    }
+  }
+
+  @Test
+  fun applyCustomLeagueOrder_placesSelectedLeaguesFirstAcrossCatalog() {
+    val base = LeagueCatalog.leagues
+    val custom = listOf("premier_league", "la_liga")
+    val ordered = applyCustomLeagueOrder(base, custom)
+    assertEquals("premier_league", ordered[0].leagueKey)
+    assertEquals(1, ordered[0].priorityOrder)
+    assertEquals("la_liga", ordered[1].leagueKey)
+    assertEquals(2, ordered[1].priorityOrder)
+    assertEquals(base.size, ordered.size)
   }
 }

@@ -10,10 +10,12 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -47,8 +49,12 @@ import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.SettingsEthernet
+import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.SportsSoccer
 import androidx.compose.material.icons.rounded.Star
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -101,6 +107,8 @@ import com.example.data.model.AppLanguage
 import com.example.data.model.LeagueEntry
 import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
+import com.example.data.model.NetworkStatus
+import com.example.data.model.NetworkTransport
 import com.example.data.time.CasablancaTime
 import com.example.ui.TvDestination
 import com.example.ui.strings.AppStrings
@@ -108,6 +116,7 @@ import com.example.ui.theme.BadgeMonoStyle
 import com.example.ui.theme.ClockTabularStyle
 import com.example.ui.theme.OELiveThemeTokens
 import com.example.ui.theme.ScoreDisplayStyle
+import kotlinx.coroutines.delay
 
 /**
  * Root-cause D-Pad single-click modifier for Android TV.
@@ -164,6 +173,98 @@ fun Modifier.tvSingleClick(
     )
 }
 
+/**
+ * Supports both instant single-click (short OK/Enter press or tap) AND
+ * long-press (~550ms OK/Enter hold on TV remote OR touch long-press on Phone).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+fun Modifier.tvSingleClickOrLongPress(
+  enabled: Boolean = true,
+  onFocusedChanged: (Boolean) -> Unit = {},
+  onClick: () -> Unit,
+  onLongClick: () -> Unit,
+): Modifier = composed {
+  val currentOnClick by rememberUpdatedState(onClick)
+  val currentOnLongClick by rememberUpdatedState(onLongClick)
+  val lastFireAt = remember { mutableLongStateOf(0L) }
+  val isKeyPressed = remember { mutableStateOf(false) }
+  val longPressTriggered = remember { mutableStateOf(false) }
+  val interactionSource = remember { MutableInteractionSource() }
+  val isHovered by interactionSource.collectIsHoveredAsState()
+  var isFocused by remember { mutableStateOf(false) }
+
+  LaunchedEffect(isFocused, isHovered) {
+    onFocusedChanged(isFocused || isHovered)
+  }
+
+  LaunchedEffect(isKeyPressed.value, enabled) {
+    if (isKeyPressed.value && enabled) {
+      delay(550L)
+      if (isKeyPressed.value && !longPressTriggered.value) {
+        longPressTriggered.value = true
+        lastFireAt.longValue = SystemClock.elapsedRealtime()
+        currentOnLongClick()
+      }
+    }
+  }
+
+  val fireClickOnce = {
+    val now = SystemClock.elapsedRealtime()
+    if (now - lastFireAt.longValue >= 220L) {
+      lastFireAt.longValue = now
+      currentOnClick()
+    }
+  }
+
+  val fireLongOnce = {
+    val now = SystemClock.elapsedRealtime()
+    if (now - lastFireAt.longValue >= 320L) {
+      lastFireAt.longValue = now
+      currentOnLongClick()
+    }
+  }
+
+  this
+    .hoverable(interactionSource = interactionSource, enabled = enabled)
+    .onFocusChanged { isFocused = it.isFocused }
+    .onKeyEvent { keyEvent ->
+      if (!enabled) return@onKeyEvent false
+      val isConfirmKey = keyEvent.key == Key.DirectionCenter ||
+        keyEvent.key == Key.Enter ||
+        keyEvent.key == Key.NumPadEnter
+      if (!isConfirmKey) return@onKeyEvent false
+      when (keyEvent.type) {
+        KeyEventType.KeyDown -> {
+          if (keyEvent.nativeKeyEvent.repeatCount == 0) {
+            isKeyPressed.value = true
+            longPressTriggered.value = false
+          } else if (!longPressTriggered.value && keyEvent.nativeKeyEvent.eventTime - keyEvent.nativeKeyEvent.downTime >= 520L) {
+            longPressTriggered.value = true
+            fireLongOnce()
+          }
+          true
+        }
+        KeyEventType.KeyUp -> {
+          val wasLong = longPressTriggered.value
+          isKeyPressed.value = false
+          longPressTriggered.value = false
+          if (!wasLong) {
+            fireClickOnce()
+          }
+          true
+        }
+        else -> false
+      }
+    }
+    .combinedClickable(
+      interactionSource = interactionSource,
+      indication = null,
+      enabled = enabled,
+      onClick = fireClickOnce,
+      onLongClick = fireLongOnce,
+    )
+}
+
 @Composable
 fun OELiveBrandMark(modifier: Modifier = Modifier) {
   val isDark = OELiveThemeTokens.colors.isDark
@@ -192,10 +293,13 @@ fun TvTopNavBar(
   liveCountNow: Int,
   favoriteCount: Int,
   isRefreshing: Boolean,
+  currentClock24: String,
+  networkStatus: NetworkStatus,
   strings: AppStrings,
   onSelectTab: (TvDestination) -> Unit,
   onToggleTheme: () -> Unit,
   onOpenFavorites: () -> Unit,
+  onOpenNetworkDialog: () -> Unit,
   onRefresh: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
@@ -273,6 +377,18 @@ fun TvTopNavBar(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
+        TopClockChip(
+          time24 = currentClock24,
+          modifier = Modifier.testTag("top_clock_chip"),
+        )
+
+        TopNetworkBadge(
+          status = networkStatus,
+          contentDescription = if (networkStatus.isConnected) strings.networkOnline else strings.networkOffline,
+          onClick = onOpenNetworkDialog,
+          modifier = Modifier.testTag("top_network_button"),
+        )
+
         TopUtilityButton(
           icon = if (isDarkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
           contentDescription = stringResource(R.string.cd_toggle_theme),
@@ -295,6 +411,87 @@ fun TvTopNavBar(
           modifier = Modifier.testTag("top_refresh_button"),
         )
       }
+    }
+  }
+}
+
+@Composable
+fun TopClockChip(
+  time24: String,
+  compact: Boolean = false,
+  modifier: Modifier = Modifier,
+) {
+  val semantic = OELiveThemeTokens.colors
+  Surface(
+    modifier = modifier,
+    shape = RoundedCornerShape(999.dp),
+    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f),
+    border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.55f)),
+  ) {
+    Text(
+      text = time24,
+      modifier = Modifier.padding(
+        horizontal = if (compact) 8.dp else 11.dp,
+        vertical = if (compact) 4.dp else 6.dp,
+      ),
+      style = ClockTabularStyle.copy(
+        fontSize = ((if (compact) 12.5f else 14.5f) * semantic.fontScale).coerceAtMost(20f).sp,
+        fontWeight = FontWeight.Bold,
+      ),
+      color = semantic.primaryTextColor,
+      maxLines = 1,
+      softWrap = false,
+    )
+  }
+}
+
+@Composable
+fun TopNetworkBadge(
+  status: NetworkStatus,
+  contentDescription: String,
+  onClick: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  var isFocused by remember { mutableStateOf(false) }
+  val scale by animateFloatAsState(
+    targetValue = if (isFocused) 1.05f else 1f,
+    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+    label = "net_badge_scale",
+  )
+  val semantic = OELiveThemeTokens.colors
+  val onlineColor = if (semantic.isDark) Color(0xFF22C55E) else Color(0xFF15803D)
+  val offlineColor = if (semantic.isDark) Color(0xFFEF4444) else Color(0xFFB91C1C)
+  val tint = if (status.isConnected) onlineColor else offlineColor
+  val icon = when {
+    !status.isConnected -> Icons.Rounded.WifiOff
+    status.transport == NetworkTransport.ETHERNET -> Icons.Rounded.SettingsEthernet
+    status.transport == NetworkTransport.CELLULAR -> Icons.Rounded.SignalCellularAlt
+    else -> Icons.Rounded.Wifi
+  }
+
+  Surface(
+    modifier = modifier
+      .scale(scale)
+      .size(48.dp)
+      .tvSingleClick(
+        onFocusedChanged = { isFocused = it },
+        onClick = onClick,
+      )
+      .semantics { this.contentDescription = contentDescription },
+    shape = CircleShape,
+    color = if (isFocused) tint.copy(alpha = 0.2f) else tint.copy(alpha = 0.1f),
+    border = BorderStroke(
+      width = if (isFocused) 2.dp else 1.dp,
+      color = if (isFocused) semantic.focusRing else tint.copy(alpha = 0.55f),
+    ),
+  ) {
+    Box(contentAlignment = Alignment.Center) {
+      Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = tint,
+        modifier = Modifier.size(21.dp),
+      )
     }
   }
 }
@@ -1505,6 +1702,125 @@ fun ExitConfirmationDialog(
             modifier = Modifier
               .weight(1f)
               .testTag("exit_dialog_yes_button"),
+          )
+        }
+      }
+    }
+  }
+}
+
+@Composable
+fun NetworkStatusDialog(
+  status: NetworkStatus,
+  isRefreshing: Boolean,
+  strings: AppStrings,
+  onRefresh: () -> Unit,
+  onOpenWifiSettings: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val closeFocusRequester = remember { FocusRequester() }
+  LaunchedEffect(Unit) {
+    runCatching { closeFocusRequester.requestFocus() }
+  }
+  val semantic = OELiveThemeTokens.colors
+  val onlineColor = if (semantic.isDark) Color(0xFF22C55E) else Color(0xFF15803D)
+  val offlineColor = if (semantic.isDark) Color(0xFFEF4444) else Color(0xFFB91C1C)
+  val statusColor = if (status.isConnected) onlineColor else offlineColor
+  val icon = when {
+    !status.isConnected -> Icons.Rounded.WifiOff
+    status.transport == NetworkTransport.ETHERNET -> Icons.Rounded.SettingsEthernet
+    status.transport == NetworkTransport.CELLULAR -> Icons.Rounded.SignalCellularAlt
+    else -> Icons.Rounded.Wifi
+  }
+  val transportLabel = when (status.transport) {
+    NetworkTransport.ETHERNET -> strings.networkEthernet
+    NetworkTransport.WIFI -> strings.networkWifi
+    NetworkTransport.CELLULAR -> strings.networkCellular
+    NetworkTransport.OTHER -> strings.networkOther
+    NetworkTransport.NONE -> strings.networkOffline
+  }
+
+  Dialog(
+    onDismissRequest = onDismiss,
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+  ) {
+    Surface(
+      modifier = Modifier
+        .widthIn(min = 320.dp, max = 460.dp)
+        .padding(20.dp)
+        .testTag("network_status_dialog"),
+      shape = RoundedCornerShape(18.dp),
+      color = MaterialTheme.colorScheme.surface,
+      border = BorderStroke(1.5.dp, statusColor.copy(alpha = 0.7f)),
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(22.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+      ) {
+        Surface(
+          shape = CircleShape,
+          color = statusColor.copy(alpha = 0.14f),
+          border = BorderStroke(1.5.dp, statusColor.copy(alpha = 0.6f)),
+          modifier = Modifier.size(56.dp),
+        ) {
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = icon,
+              contentDescription = null,
+              tint = statusColor,
+              modifier = Modifier.size(28.dp),
+            )
+          }
+        }
+        Text(
+          text = strings.networkDialogTitle,
+          style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+          color = semantic.primaryTextColor,
+        )
+        Text(
+          text = "${if (status.isConnected) strings.networkOnline else strings.networkOffline} • $transportLabel",
+          style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+          color = statusColor,
+          textAlign = TextAlign.Center,
+        )
+        Column(
+          modifier = Modifier.fillMaxWidth(),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+          TvActionButton(
+            label = if (isRefreshing) strings.refreshing else strings.refreshNow,
+            icon = Icons.Outlined.Refresh,
+            isPrimary = true,
+            isLoading = isRefreshing,
+            onClick = {
+              onRefresh()
+              onDismiss()
+            },
+            modifier = Modifier
+              .fillMaxWidth()
+              .testTag("network_dialog_refresh_button"),
+          )
+          TvActionButton(
+            label = strings.networkOpenSettings,
+            icon = Icons.Rounded.Settings,
+            onClick = {
+              onDismiss()
+              onOpenWifiSettings()
+            },
+            modifier = Modifier
+              .fillMaxWidth()
+              .testTag("network_dialog_wifi_settings_button"),
+          )
+          TvActionButton(
+            label = strings.dismiss,
+            onClick = onDismiss,
+            modifier = Modifier
+              .focusRequester(closeFocusRequester)
+              .fillMaxWidth()
+              .testTag("network_dialog_dismiss_button"),
           )
         }
       }

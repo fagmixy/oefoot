@@ -1,35 +1,184 @@
 package com.example.data.time
 
 import com.example.data.model.AppLanguage
-import com.example.data.model.DayBucket
+import com.example.data.model.TvSettings
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 import java.util.TimeZone
+import kotlin.math.abs
+
+data class TimezoneChoice(
+  val zoneId: String,
+  val label: String,
+  val offsetLabel: String,
+  val isAuto: Boolean = false,
+)
 
 /**
  * API-24+ safe timezone utility supporting:
+ * - "AUTO" (follows device system default TimeZone dynamically)
  * - Africa/Casablanca (default)
- * - GMT
- * - GMT+1
- * - GMT-1
+ * - GMT, GMT+1, GMT-1
+ * - Every IANA timezone returned by TimeZone.getAvailableIDs()
  *
- * Fixes date-shift bugs by always formatting dates/weekdays with the EXACT same
- * TimeZone instance used to parse them (never falling back to device default TZ).
- * Covers the full 8-day rolling window: Yesterday (-1), Today (0), +1..+6.
+ * Always formats dates, weekdays, and clocks with the exact resolved TimeZone
+ * instance so day/date shifting bugs never occur.
  */
 object CasablancaTime {
 
   const val TIMEZONE_ID = "Africa/Casablanca"
 
-  private fun resolveTz(timezoneId: String = TIMEZONE_ID): TimeZone =
-    when (timezoneId.trim().uppercase(Locale.US)) {
+  private val POPULAR_ZONES = listOf(
+    "Africa/Casablanca",
+    "GMT",
+    "Europe/Paris",
+    "Europe/Madrid",
+    "Europe/London",
+    "Europe/Berlin",
+    "Europe/Rome",
+    "Africa/Algiers",
+    "Africa/Tunis",
+    "Africa/Cairo",
+    "Asia/Riyadh",
+    "Asia/Qatar",
+    "Asia/Dubai",
+    "Asia/Kuwait",
+    "Asia/Amman",
+    "Asia/Baghdad",
+    "Europe/Istanbul",
+    "America/New_York",
+    "America/Los_Angeles",
+    "America/Toronto",
+    "America/Sao_Paulo",
+    "America/Argentina/Buenos_Aires",
+  )
+
+  fun resolveEffectiveTimezoneId(timezoneId: String = TIMEZONE_ID): String {
+    val clean = timezoneId.trim()
+    if (clean.isEmpty()) return TIMEZONE_ID
+    if (clean.equals(TvSettings.AUTO_TIMEZONE_ID, ignoreCase = true)) {
+      return TimeZone.getDefault().id
+    }
+    return resolveTz(clean).id
+  }
+
+  fun resolveTz(timezoneId: String = TIMEZONE_ID): TimeZone {
+    val clean = timezoneId.trim()
+    if (clean.equals(TvSettings.AUTO_TIMEZONE_ID, ignoreCase = true)) {
+      return TimeZone.getDefault()
+    }
+    return when (clean.uppercase(Locale.US)) {
+      "", "DEFAULT" -> TimeZone.getTimeZone(TIMEZONE_ID)
       "GMT", "UTC" -> TimeZone.getTimeZone("GMT")
       "GMT+1", "UTC+1" -> TimeZone.getTimeZone("GMT+1")
       "GMT-1", "UTC-1" -> TimeZone.getTimeZone("GMT-1")
-      else -> TimeZone.getTimeZone(TIMEZONE_ID)
+      else -> {
+        val candidate = TimeZone.getTimeZone(clean)
+        // TimeZone.getTimeZone silently returns GMT for unknown IDs; validate explicitly
+        if (candidate.id.equals("GMT", ignoreCase = true) && !clean.equals("GMT", ignoreCase = true) &&
+          !clean.equals("UTC", ignoreCase = true) && !clean.equals("Etc/GMT", ignoreCase = true) &&
+          !clean.equals("Etc/UTC", ignoreCase = true)
+        ) {
+          TimeZone.getTimeZone(TIMEZONE_ID)
+        } else {
+          candidate
+        }
+      }
     }
+  }
+
+  fun formatUtcOffset(timezoneId: String, nowMillis: Long = System.currentTimeMillis()): String {
+    val tz = resolveTz(timezoneId)
+    val offsetMs = tz.getOffset(nowMillis)
+    val totalMinutes = offsetMs / 60_000
+    val sign = if (totalMinutes >= 0) "+" else "-"
+    val hours = abs(totalMinutes) / 60
+    val minutes = abs(totalMinutes) % 60
+    return if (minutes == 0) {
+      "UTC$sign$hours"
+    } else {
+      String.format(Locale.US, "UTC%s%d:%02d", sign, hours, minutes)
+    }
+  }
+
+  fun displayLabelForZone(
+    timezoneId: String,
+    language: AppLanguage,
+    nowMillis: Long = System.currentTimeMillis(),
+  ): String {
+    if (timezoneId.equals(TvSettings.AUTO_TIMEZONE_ID, ignoreCase = true)) {
+      val sysId = TimeZone.getDefault().id
+      val offset = formatUtcOffset(sysId, nowMillis)
+      return when (language) {
+        AppLanguage.AR -> "تلقائي ($sysId • $offset)"
+        AppLanguage.FR -> "Auto ($sysId • $offset)"
+        AppLanguage.EN -> "Auto ($sysId • $offset)"
+      }
+    }
+    val offset = formatUtcOffset(timezoneId, nowMillis)
+    val niceName = prettyCityName(timezoneId)
+    return "$niceName ($offset)"
+  }
+
+  fun availableTimezones(
+    language: AppLanguage,
+    nowMillis: Long = System.currentTimeMillis(),
+  ): List<TimezoneChoice> {
+    val sysTz = TimeZone.getDefault()
+    val autoChoice = TimezoneChoice(
+      zoneId = TvSettings.AUTO_TIMEZONE_ID,
+      label = when (language) {
+        AppLanguage.AR -> "تحديد تلقائي (${sysTz.id})"
+        AppLanguage.FR -> "Auto (${sysTz.id})"
+        AppLanguage.EN -> "Auto (${sysTz.id})"
+      },
+      offsetLabel = formatUtcOffset(sysTz.id, nowMillis),
+      isAuto = true,
+    )
+
+    val allIds = TimeZone.getAvailableIDs()
+      .filter { id ->
+        id.contains('/') &&
+          !id.startsWith("Etc/") &&
+          !id.startsWith("SystemV/") &&
+          !id.startsWith("US/") &&
+          !id.startsWith("Canada/") &&
+          !id.startsWith("Brazil/") &&
+          !id.startsWith("Mexico/") &&
+          !id.startsWith("Chile/") &&
+          !id.startsWith("Australia/")
+      }
+      .toSet()
+
+    val popularValid = POPULAR_ZONES.filter { it == "GMT" || it in allIds }
+    val popularSet = popularValid.toSet()
+    val restSorted = allIds.filter { it !in popularSet }.sorted()
+
+    val orderedIds = buildList {
+      addAll(popularValid)
+      addAll(restSorted)
+    }
+
+    val choices = orderedIds.map { id ->
+      TimezoneChoice(
+        zoneId = id,
+        label = prettyCityName(id),
+        offsetLabel = formatUtcOffset(id, nowMillis),
+        isAuto = false,
+      )
+    }
+    return listOf(autoChoice) + choices
+  }
+
+  private fun prettyCityName(zoneId: String): String {
+    if (!zoneId.contains('/')) return zoneId
+    val parts = zoneId.split('/')
+    val city = parts.last().replace('_', ' ')
+    val region = parts.first().replace('_', ' ')
+    return "$city — $region"
+  }
 
   fun dateForOffset(
     offsetDays: Int,
@@ -47,14 +196,16 @@ object CasablancaTime {
   fun windowDates(
     nowMillis: Long = System.currentTimeMillis(),
     timezoneId: String = TIMEZONE_ID,
-  ): Map<DayBucket, String> =
-    DayBucket.entries.associateWith { bucket -> dateForOffset(bucket.offsetDays, nowMillis, timezoneId) }
+  ): Map<com.example.data.model.DayBucket, String> =
+    com.example.data.model.DayBucket.entries.associateWith { bucket ->
+      dateForOffset(bucket.offsetDays, nowMillis, timezoneId)
+    }
 
   fun resolveDayBucket(
     dateString: String,
     nowMillis: Long = System.currentTimeMillis(),
     timezoneId: String = TIMEZONE_ID,
-  ): DayBucket? {
+  ): com.example.data.model.DayBucket? {
     val normalized = dateString.trim().take(10)
     return windowDates(nowMillis, timezoneId).entries.firstOrNull { it.value == normalized }?.key
   }
@@ -105,10 +256,6 @@ object CasablancaTime {
     }
   }
 
-  /**
-   * Formats a yyyy-MM-dd string as dd/MM strictly in the same timezone so
-   * "Today" never shifts back to yesterday on devices west of UTC/Casablanca.
-   */
   fun formatShortDateLabel(
     dateStr: String,
     timezoneId: String = TIMEZONE_ID,
@@ -130,10 +277,19 @@ object CasablancaTime {
     val clean = dateStr.trim().take(10)
     val tz = resolveTz(timezoneId)
     val parsed = runCatching { dateFormatter(tz).parse(clean) }.getOrNull() ?: return clean
-    val locale = if (language == AppLanguage.AR) Locale.forLanguageTag("ar-MA") else Locale.ENGLISH
-    return SimpleDateFormat("EEEE", locale).apply {
+    val locale = when (language) {
+      AppLanguage.AR -> Locale.forLanguageTag("ar-MA")
+      AppLanguage.FR -> Locale.FRENCH
+      AppLanguage.EN -> Locale.ENGLISH
+    }
+    val raw = SimpleDateFormat("EEEE", locale).apply {
       timeZone = tz
     }.format(parsed)
+    return if (language == AppLanguage.FR && raw.isNotEmpty()) {
+      raw.replaceFirstChar { it.titlecase(Locale.FRENCH) }
+    } else {
+      raw
+    }
   }
 
   fun formatLastUpdated(
@@ -143,7 +299,11 @@ object CasablancaTime {
     timezoneId: String = TIMEZONE_ID,
   ): String {
     if (epochMillis == null || epochMillis <= 0L) {
-      return if (language == AppLanguage.AR) "غير محدّث بعد" else "Not synced yet"
+      return when (language) {
+        AppLanguage.AR -> "غير محدّث بعد"
+        AppLanguage.FR -> "Pas encore synchronisé"
+        AppLanguage.EN -> "Not synced yet"
+      }
     }
     val timePattern = if (use24Hour) "HH:mm" else "hh:mm"
     val fmt = SimpleDateFormat("dd/MM $timePattern", Locale.US).apply {

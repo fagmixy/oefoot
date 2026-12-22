@@ -22,10 +22,15 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.ArrowDownward
+import androidx.compose.material.icons.rounded.ArrowUpward
+import androidx.compose.material.icons.rounded.RestartAlt
+import androidx.compose.material.icons.rounded.VerticalAlignTop
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,10 +38,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.widthIn
 import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
 import com.example.data.model.LeagueCategory
@@ -49,7 +59,7 @@ import com.example.ui.components.MatchRowCard
 import com.example.ui.components.PhoneMatchCard
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvFilterPill
-import com.example.ui.components.tvSingleClick
+import com.example.ui.components.tvSingleClickOrLongPress
 import com.example.ui.strings.AppStrings
 import com.example.ui.theme.BadgeMonoStyle
 import com.example.ui.theme.OELiveThemeTokens
@@ -62,10 +72,15 @@ fun TvLeaguesScreen(
   onSelectLeague: (String) -> Unit,
   onBackToGrid: () -> Unit,
   onToggleFavorite: (String) -> Unit,
+  onMoveLeagueUp: (String) -> Unit,
+  onMoveLeagueDown: (String) -> Unit,
+  onMoveLeagueToTop: (String) -> Unit,
+  onResetLeagueOrder: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val selectedLeague = state.selectedLeagueKey?.let { LeagueCatalog.findByKey(it) }
   val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
+  var reorderTargetKey by remember { mutableStateOf<String?>(null) }
 
   if (selectedLeague != null) {
     LeagueFixturesDetailView(
@@ -95,6 +110,11 @@ fun TvLeaguesScreen(
         text = strings.leaguesSubtitle,
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
+      )
+      Text(
+        text = strings.leagueReorderHint,
+        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+        color = MaterialTheme.colorScheme.primary,
       )
     }
 
@@ -137,10 +157,35 @@ fun TvLeaguesScreen(
             strings = strings,
             language = state.settings.language,
             onClick = { onSelectLeague(league.leagueKey) },
+            onLongClick = { reorderTargetKey = league.leagueKey },
           )
         }
       }
     }
+  }
+
+  val targetLeague = reorderTargetKey?.let { key ->
+    state.visibleLeagues.firstOrNull { it.leagueKey == key } ?: LeagueCatalog.findByKey(key)
+  }
+  if (targetLeague != null) {
+    LeagueReorderDialog(
+      league = targetLeague,
+      language = state.settings.language,
+      leagueLogoUrl = state.leagueLogoUrls[targetLeague.leagueKey],
+      strings = strings,
+      hasCustomOrder = state.settings.customLeagueOrder.isNotEmpty(),
+      onMoveToTop = {
+        onMoveLeagueToTop(targetLeague.leagueKey)
+        reorderTargetKey = null
+      },
+      onMoveUp = { onMoveLeagueUp(targetLeague.leagueKey) },
+      onMoveDown = { onMoveLeagueDown(targetLeague.leagueKey) },
+      onResetOrder = {
+        onResetLeagueOrder()
+        reorderTargetKey = null
+      },
+      onDismiss = { reorderTargetKey = null },
+    )
   }
 }
 
@@ -152,6 +197,7 @@ private fun LeagueGridCard(
   strings: AppStrings,
   language: AppLanguage,
   onClick: () -> Unit,
+  onLongClick: () -> Unit,
 ) {
   var isFocused by remember { mutableStateOf(false) }
   val scale by animateFloatAsState(
@@ -171,9 +217,10 @@ private fun LeagueGridCard(
       .fillMaxWidth()
       .scale(scale)
       .heightIn(min = 90.dp)
-      .tvSingleClick(
+      .tvSingleClickOrLongPress(
         onFocusedChanged = { isFocused = it },
         onClick = onClick,
+        onLongClick = onLongClick,
       )
       .testTag("league_card_${league.leagueKey}"),
     shape = RoundedCornerShape(12.dp),
@@ -350,6 +397,116 @@ private fun LeagueFixturesDetailView(
               )
             }
           }
+        }
+      }
+    }
+  }
+}
+
+@Composable
+private fun LeagueReorderDialog(
+  league: LeagueEntry,
+  language: AppLanguage,
+  leagueLogoUrl: String?,
+  strings: AppStrings,
+  hasCustomOrder: Boolean,
+  onMoveToTop: () -> Unit,
+  onMoveUp: () -> Unit,
+  onMoveDown: () -> Unit,
+  onResetOrder: () -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val topFocus = remember { FocusRequester() }
+  LaunchedEffect(Unit) {
+    runCatching { topFocus.requestFocus() }
+  }
+  val semantic = OELiveThemeTokens.colors
+
+  Dialog(
+    onDismissRequest = onDismiss,
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+  ) {
+    Surface(
+      modifier = Modifier
+        .widthIn(min = 320.dp, max = 460.dp)
+        .padding(20.dp)
+        .testTag("league_reorder_dialog"),
+      shape = RoundedCornerShape(18.dp),
+      color = MaterialTheme.colorScheme.surface,
+      border = BorderStroke(1.5.dp, semantic.focusRing.copy(alpha = 0.75f)),
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(22.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+          LeagueBadgeImage(logoUrl = leagueLogoUrl, league = league, size = 34.dp)
+          Column(modifier = Modifier.weight(1f)) {
+            Text(
+              text = strings.leagueReorderTitle,
+              style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+              color = semantic.focusRing,
+            )
+            Text(
+              text = "${league.displayName(language)} (#${league.priorityOrder})",
+              style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+              color = semantic.primaryTextColor,
+              maxLines = 2,
+            )
+          }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          TvActionButton(
+            label = strings.leagueMoveToTop,
+            icon = Icons.Rounded.VerticalAlignTop,
+            isPrimary = true,
+            onClick = onMoveToTop,
+            modifier = Modifier
+              .focusRequester(topFocus)
+              .fillMaxWidth()
+              .testTag("league_reorder_top"),
+          )
+          TvActionButton(
+            label = strings.leagueMoveUp,
+            icon = Icons.Rounded.ArrowUpward,
+            enabled = league.priorityOrder > 1,
+            onClick = onMoveUp,
+            modifier = Modifier
+              .fillMaxWidth()
+              .testTag("league_reorder_up"),
+          )
+          TvActionButton(
+            label = strings.leagueMoveDown,
+            icon = Icons.Rounded.ArrowDownward,
+            enabled = league.priorityOrder < LeagueCatalog.leagues.size,
+            onClick = onMoveDown,
+            modifier = Modifier
+              .fillMaxWidth()
+              .testTag("league_reorder_down"),
+          )
+          if (hasCustomOrder) {
+            TvActionButton(
+              label = strings.leagueResetOrder,
+              icon = Icons.Rounded.RestartAlt,
+              onClick = onResetOrder,
+              modifier = Modifier
+                .fillMaxWidth()
+                .testTag("league_reorder_reset"),
+            )
+          }
+          TvActionButton(
+            label = strings.dismiss,
+            onClick = onDismiss,
+            modifier = Modifier
+              .fillMaxWidth()
+              .testTag("league_reorder_dismiss"),
+          )
         }
       }
     }

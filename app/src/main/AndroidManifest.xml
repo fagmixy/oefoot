@@ -29,9 +29,9 @@
             android:name=".MainActivity"
             android:banner="@drawable/tv_banner"
             android:exported="true"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:label="@string/app_name"
             android:launchMode="singleTask"
-            android:screenOrientation="landscape"
             android:theme="@style/Theme.OELive">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

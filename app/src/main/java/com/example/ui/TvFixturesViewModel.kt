@@ -24,6 +24,7 @@ import com.example.data.model.TvSettings
 import com.example.data.model.TvTimezoneOption
 import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
+import com.example.data.model.applyCustomLeagueOrder
 import com.example.data.time.CasablancaTime
 import com.example.data.update.OELiveUpdater
 import com.example.ui.strings.stringsFor
@@ -111,11 +112,14 @@ class TvFixturesViewModel(
     val allDisabled = settings.sourceConfigs.none { it.enabled }
 
     val nowMillis = System.currentTimeMillis()
+    val orderedAllLeagues = applyCustomLeagueOrder(LeagueCatalog.leagues, settings.customLeagueOrder)
+    val orderedLeagueMap = orderedAllLeagues.associateBy { it.leagueKey }
+
     // Apply user's source priority & ON/OFF toggles + timezone-aware date projection + stale-LIVE guard
     val resolvedFixtures = allFixtures.mapNotNull { raw ->
       val resolved = raw.resolveForSources(settings.sourceConfigs)?.withStaleLiveExpired(nowMillis)
         ?: return@mapNotNull null
-      val league = LeagueCatalog.findByKey(resolved.leagueKey) ?: return@mapNotNull null
+      val league = orderedLeagueMap[resolved.leagueKey] ?: return@mapNotNull null
       val projectedDate = if (resolved.kickoffEpochMillis > 0L) {
         CasablancaTime.formatEpochDate(resolved.kickoffEpochMillis, tzId)
       } else {
@@ -129,7 +133,7 @@ class TvFixturesViewModel(
 
     // Strict 8-day rolling window (-1..+6) & verified catalog filter
     val windowMatches = resolvedFixtures.filter { match ->
-      match.localDateCasablanca in validDateSet && LeagueCatalog.findByKey(match.leagueKey) != null
+      match.localDateCasablanca in validDateSet && match.leagueKey in orderedLeagueMap
     }
 
     val leagueCounts = windowMatches.groupingBy { it.leagueKey }.eachCount()
@@ -148,9 +152,12 @@ class TvFixturesViewModel(
       }
     }
 
-    // Expose ALL catalog leagues inside the Leagues tab (filtered by category pill),
-    // while Match/Day lists naturally group only leagues that have active matches.
-    val visibleLeagues = LeagueCatalog.leaguesForCategory(nav.selectedLeagueCategory)
+    // Expose ALL catalog leagues inside the Leagues tab (filtered by category pill, honoring custom order)
+    val visibleLeagues = if (nav.selectedLeagueCategory == LeagueCategory.ALL) {
+      orderedAllLeagues
+    } else {
+      orderedAllLeagues.filter { it.category == nav.selectedLeagueCategory }
+    }
 
     val selectedDateStr = windowDates[nav.selectedDay] ?: windowDates.getValue(DayBucket.TODAY)
     val dayMatches = windowMatches.filter { it.localDateCasablanca == selectedDateStr }
@@ -163,8 +170,8 @@ class TvFixturesViewModel(
     }
 
     val liveMatchesAll = windowMatches.filter { it.status == MatchStatus.LIVE }
-    val liveGrouped = groupAndSortMatches(liveMatchesAll)
-    val grouped = groupAndSortMatches(filteredDayMatches)
+    val liveGrouped = groupAndSortMatches(liveMatchesAll, orderedLeagueMap)
+    val grouped = groupAndSortMatches(filteredDayMatches, orderedLeagueMap)
 
     val leagueMatches = nav.selectedLeagueKey?.let { key ->
       sortWithinLeague(windowMatches.filter { it.leagueKey == key })
@@ -318,6 +325,10 @@ class TvFixturesViewModel(
     viewModelScope.launch { repository.setTimezone(option) }
   }
 
+  fun setTimezoneId(zoneId: String) {
+    viewModelScope.launch { repository.setTimezoneId(zoneId) }
+  }
+
   fun setFontScale(preset: FontScalePreset) {
     viewModelScope.launch { repository.setFontScale(preset) }
   }
@@ -340,6 +351,25 @@ class TvFixturesViewModel(
 
   fun setLayoutMode(mode: UiLayoutMode) {
     viewModelScope.launch { repository.setLayoutMode(mode) }
+  }
+
+  fun moveLeagueUp(leagueKey: String) {
+    val baseKeys = LeagueCatalog.leagues.sortedBy { it.priorityOrder }.map { it.leagueKey }
+    viewModelScope.launch { repository.moveLeague(leagueKey, -1, baseKeys) }
+  }
+
+  fun moveLeagueDown(leagueKey: String) {
+    val baseKeys = LeagueCatalog.leagues.sortedBy { it.priorityOrder }.map { it.leagueKey }
+    viewModelScope.launch { repository.moveLeague(leagueKey, +1, baseKeys) }
+  }
+
+  fun moveLeagueToTop(leagueKey: String) {
+    val baseKeys = LeagueCatalog.leagues.sortedBy { it.priorityOrder }.map { it.leagueKey }
+    viewModelScope.launch { repository.moveLeagueToTop(leagueKey, baseKeys) }
+  }
+
+  fun resetLeagueOrder() {
+    viewModelScope.launch { repository.resetLeagueOrder() }
   }
 
   fun moveSourceUp(sourceId: String) {
@@ -538,11 +568,14 @@ class TvFixturesViewModel(
     updater.openUnknownAppsSettings(context)
   }
 
-  private fun groupAndSortMatches(matches: List<MatchItem>): List<LeagueMatchGroup> {
+  private fun groupAndSortMatches(
+    matches: List<MatchItem>,
+    leagueMap: Map<String, LeagueEntry>,
+  ): List<LeagueMatchGroup> {
     return matches
       .groupBy { it.leagueKey }
       .mapNotNull { (key, list) ->
-        val league = LeagueCatalog.findByKey(key) ?: return@mapNotNull null
+        val league = leagueMap[key] ?: LeagueCatalog.findByKey(key) ?: return@mapNotNull null
         LeagueMatchGroup(
           league = league,
           matches = sortWithinLeague(list),

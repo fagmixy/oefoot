@@ -196,12 +196,18 @@ class FixturesRepository(
   suspend fun setDarkMode(isDark: Boolean) = settingsStore.setDarkMode(isDark)
   suspend fun setUse24Hour(use24Hour: Boolean) = settingsStore.setUse24Hour(use24Hour)
   suspend fun setTimezone(option: TvTimezoneOption) = settingsStore.setTimezone(option)
+  suspend fun setTimezoneId(zoneId: String) = settingsStore.setTimezoneId(zoneId)
   suspend fun setFontScale(preset: FontScalePreset) = settingsStore.setFontScale(preset)
   suspend fun setFontSizePercent(percent: Int) = settingsStore.setFontSizePercent(percent)
   suspend fun setFontColor(preset: FontColorPreset) = settingsStore.setFontColor(preset)
   suspend fun setBorderColor(preset: BorderColorPreset) = settingsStore.setBorderColor(preset)
   suspend fun setBackgroundColor(preset: BackgroundColorPreset) = settingsStore.setBackgroundColor(preset)
   suspend fun setLayoutMode(mode: UiLayoutMode) = settingsStore.setLayoutMode(mode)
+  suspend fun moveLeague(leagueKey: String, delta: Int, baseOrderedKeys: List<String>) =
+    settingsStore.moveLeague(leagueKey, delta, baseOrderedKeys)
+  suspend fun moveLeagueToTop(leagueKey: String, baseOrderedKeys: List<String>) =
+    settingsStore.moveLeagueToTop(leagueKey, baseOrderedKeys)
+  suspend fun resetLeagueOrder() = settingsStore.resetLeagueOrder()
   suspend fun moveSource(sourceId: String, delta: Int) = settingsStore.moveSource(sourceId, delta)
   suspend fun toggleSourceEnabled(sourceId: String) = settingsStore.toggleSourceEnabled(sourceId)
   suspend fun toggleFavorite(matchId: String) = settingsStore.toggleFavorite(matchId)

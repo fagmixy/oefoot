@@ -139,7 +139,7 @@ jobs:
             echo "tag=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
           else
             VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | cut -d'"' -f2)
-            echo "tag=v${VERSION_NAME:-1.3}" >> "$GITHUB_OUTPUT"
+            echo "tag=v${VERSION_NAME:-1.4}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish direct OELive-TV-release.apk to GitHub Releases (no zip)

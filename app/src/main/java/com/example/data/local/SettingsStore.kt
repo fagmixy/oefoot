@@ -38,6 +38,7 @@ class SettingsStore(private val context: Context) {
     val BORDER_COLOR = stringPreferencesKey("border_color_preset")
     val BACKGROUND_COLOR = stringPreferencesKey("background_color_preset")
     val LAYOUT_MODE = stringPreferencesKey("ui_layout_mode")
+    val CUSTOM_LEAGUE_ORDER = stringPreferencesKey("custom_league_order")
     val SOURCE_CONFIGS = stringPreferencesKey("source_configs_v1")
     val FIXTURES_URL = stringPreferencesKey("fixtures_url")
     val STANDINGS_URL = stringPreferencesKey("standings_url")
@@ -65,13 +66,14 @@ class SettingsStore(private val context: Context) {
       language = AppLanguage.fromCode(prefs[Keys.LANGUAGE]),
       isDarkMode = !bgPreset.isLightBackground,
       use24HourFormat = prefs[Keys.USE_24_HOUR] ?: true,
-      timezoneId = TvTimezoneOption.fromId(prefs[Keys.TIMEZONE_ID]).zoneId,
+      timezoneId = prefs[Keys.TIMEZONE_ID]?.trim()?.takeIf { it.isNotEmpty() } ?: "Africa/Casablanca",
       fontScalePreset = legacyPreset,
       fontSizePercent = resolvedPercent,
       fontColorPreset = FontColorPreset.fromCode(prefs[Keys.FONT_COLOR]),
       borderColorPreset = BorderColorPreset.fromCode(prefs[Keys.BORDER_COLOR]),
       backgroundColorPreset = bgPreset,
       layoutMode = UiLayoutMode.fromCode(prefs[Keys.LAYOUT_MODE]),
+      customLeagueOrder = decodeLeagueOrder(prefs[Keys.CUSTOM_LEAGUE_ORDER]),
       sourceConfigs = decodeSources(prefs[Keys.SOURCE_CONFIGS]),
       fixturesUrl = prefs[Keys.FIXTURES_URL]?.takeIf { it.isNotBlank() }
         ?: TvSettings.DEFAULT_FIXTURES_URL,
@@ -102,7 +104,12 @@ class SettingsStore(private val context: Context) {
   }
 
   suspend fun setTimezone(option: TvTimezoneOption) {
-    context.oeliveDataStore.edit { it[Keys.TIMEZONE_ID] = option.zoneId }
+    setTimezoneId(option.zoneId)
+  }
+
+  suspend fun setTimezoneId(zoneId: String) {
+    val clean = zoneId.trim().ifBlank { "Africa/Casablanca" }
+    context.oeliveDataStore.edit { it[Keys.TIMEZONE_ID] = clean }
   }
 
   suspend fun setFontScale(preset: FontScalePreset) {
@@ -138,6 +145,34 @@ class SettingsStore(private val context: Context) {
 
   suspend fun setLayoutMode(mode: UiLayoutMode) {
     context.oeliveDataStore.edit { it[Keys.LAYOUT_MODE] = mode.code }
+  }
+
+  suspend fun moveLeague(leagueKey: String, delta: Int, baseOrderedKeys: List<String>) {
+    context.oeliveDataStore.edit { prefs ->
+      val current = buildMutableLeagueOrder(prefs[Keys.CUSTOM_LEAGUE_ORDER], baseOrderedKeys)
+      val idx = current.indexOf(leagueKey)
+      if (idx == -1) return@edit
+      val target = (idx + delta).coerceIn(0, current.lastIndex)
+      if (target == idx) return@edit
+      val item = current.removeAt(idx)
+      current.add(target, item)
+      prefs[Keys.CUSTOM_LEAGUE_ORDER] = current.joinToString("|")
+    }
+  }
+
+  suspend fun moveLeagueToTop(leagueKey: String, baseOrderedKeys: List<String>) {
+    context.oeliveDataStore.edit { prefs ->
+      val current = buildMutableLeagueOrder(prefs[Keys.CUSTOM_LEAGUE_ORDER], baseOrderedKeys)
+      val idx = current.indexOf(leagueKey)
+      if (idx <= 0) return@edit
+      val item = current.removeAt(idx)
+      current.add(0, item)
+      prefs[Keys.CUSTOM_LEAGUE_ORDER] = current.joinToString("|")
+    }
+  }
+
+  suspend fun resetLeagueOrder() {
+    context.oeliveDataStore.edit { it.remove(Keys.CUSTOM_LEAGUE_ORDER) }
   }
 
   suspend fun saveSourceConfigs(configs: List<DataSourceConfig>) {
@@ -204,5 +239,23 @@ class SettingsStore(private val context: Context) {
       base.copy(priority = index + 1, enabled = enabled)
     }
     return DataSourceConfig.normalize(parsed)
+  }
+
+  private fun decodeLeagueOrder(raw: String?): List<String> {
+    if (raw.isNullOrBlank()) return emptyList()
+    return raw.split("|").map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+  }
+
+  private fun buildMutableLeagueOrder(raw: String?, baseOrderedKeys: List<String>): MutableList<String> {
+    val stored = decodeLeagueOrder(raw)
+    val merged = mutableListOf<String>()
+    val seen = mutableSetOf<String>()
+    for (k in stored) {
+      if (k in baseOrderedKeys && seen.add(k)) merged.add(k)
+    }
+    for (k in baseOrderedKeys) {
+      if (seen.add(k)) merged.add(k)
+    }
+    return merged
   }
 }

@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,16 +35,23 @@ import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.rounded.ArrowDownward
 import androidx.compose.material.icons.rounded.ArrowUpward
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.RadioButtonUnchecked
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,23 +75,25 @@ import com.example.data.model.BorderColorPreset
 import com.example.data.model.DataSourceConfig
 import com.example.data.model.FontColorPreset
 import com.example.data.model.TvSettings
-import com.example.data.model.TvTimezoneOption
 import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
+import com.example.data.time.CasablancaTime
 import com.example.ui.TvUiState
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvFilterPill
 import com.example.ui.components.tvSingleClick
 import com.example.ui.strings.AppStrings
 import com.example.ui.theme.BadgeMonoStyle
+import com.example.ui.theme.ClockTabularStyle
 import com.example.ui.theme.OELiveThemeTokens
 import java.util.Locale
 import kotlin.math.roundToInt
 
 /**
  * Android TV Settings screen:
- * - Language (AR/EN), Theme (Dark/Light), Clock format (24h/12h), Timezone (4 presets).
- * - Typography & Focus Frame controls (Font size, 10 light font colors, 11 border colors).
+ * - Language (AR/EN/FR), Theme (Dark/Light), Clock format (24h/12h), searchable global Timezone picker + Auto.
+ * - Typography & Focus Frame controls (Font size 1..100%, 10 font colors, 11 border colors, 10 background colors).
+ * - TV/Phone layout switcher (Phone locks to Portrait).
  * - 10 configurable data sources with priority reordering (1..10) and ON/OFF toggle.
  * - Direct in-app OTA APK updater (fagmixy/oelive GitHub Releases — never opens browser).
  * - Data Refresh card kept strictly minimal: title + Refresh button ONLY.
@@ -96,7 +106,7 @@ fun TvSettingsScreen(
   onSetLanguage: (AppLanguage) -> Unit,
   onSetDarkMode: (Boolean) -> Unit,
   onSetUse24Hour: (Boolean) -> Unit,
-  onSetTimezone: (TvTimezoneOption) -> Unit,
+  onSetTimezoneId: (String) -> Unit,
   onSetFontSizePercent: (Int) -> Unit,
   onSetFontColor: (FontColorPreset) -> Unit,
   onSetBorderColor: (BorderColorPreset) -> Unit,
@@ -152,7 +162,7 @@ fun TvSettingsScreen(
               onSetLanguage = onSetLanguage,
               onSetDarkMode = onSetDarkMode,
               onSetUse24Hour = onSetUse24Hour,
-              onSetTimezone = onSetTimezone,
+              onSetTimezoneId = onSetTimezoneId,
               onSetLayoutMode = onSetLayoutMode,
               modifier = Modifier.weight(1f),
             )
@@ -174,7 +184,7 @@ fun TvSettingsScreen(
               onSetLanguage = onSetLanguage,
               onSetDarkMode = onSetDarkMode,
               onSetUse24Hour = onSetUse24Hour,
-              onSetTimezone = onSetTimezone,
+              onSetTimezoneId = onSetTimezoneId,
               onSetLayoutMode = onSetLayoutMode,
               modifier = Modifier.fillMaxWidth(),
             )
@@ -298,12 +308,12 @@ private fun PreferencesCard(
   onSetLanguage: (AppLanguage) -> Unit,
   onSetDarkMode: (Boolean) -> Unit,
   onSetUse24Hour: (Boolean) -> Unit,
-  onSetTimezone: (TvTimezoneOption) -> Unit,
+  onSetTimezoneId: (String) -> Unit,
   onSetLayoutMode: (UiLayoutMode) -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val semantic = OELiveThemeTokens.colors
-  val activeTz = TvTimezoneOption.fromId(state.settings.timezoneId)
+  var showTimezonePicker by remember { mutableStateOf(false) }
 
   SettingsSurfaceCard(modifier = modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -313,7 +323,10 @@ private fun PreferencesCard(
           style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
           color = semantic.primaryTextColor,
         )
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(
+          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
           TvFilterPill(
             label = strings.settingsArabic,
             selected = state.settings.language == AppLanguage.AR,
@@ -325,6 +338,12 @@ private fun PreferencesCard(
             selected = state.settings.language == AppLanguage.EN,
             onClick = { onSetLanguage(AppLanguage.EN) },
             modifier = Modifier.testTag("settings_lang_en"),
+          )
+          TvFilterPill(
+            label = strings.settingsFrench,
+            selected = state.settings.language == AppLanguage.FR,
+            onClick = { onSetLanguage(AppLanguage.FR) },
+            modifier = Modifier.testTag("settings_lang_fr"),
           )
         }
       }
@@ -379,16 +398,49 @@ private fun PreferencesCard(
           style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
           color = semantic.primaryTextColor,
         )
-        FlowRow(
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
+        val activeLabel = remember(state.settings.timezoneId, state.settings.language) {
+          CasablancaTime.displayLabelForZone(state.settings.timezoneId, state.settings.language)
+        }
+        Surface(
+          modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .tvSingleClick(onClick = { showTimezonePicker = true })
+            .testTag("settings_timezone_picker_button"),
+          shape = RoundedCornerShape(12.dp),
+          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+          border = BorderStroke(1.dp, semantic.focusRing.copy(alpha = 0.6f)),
         ) {
-          TvTimezoneOption.entries.forEach { tz ->
-            TvFilterPill(
-              label = tz.displayLabel(state.settings.language),
-              selected = activeTz == tz,
-              onClick = { onSetTimezone(tz) },
-              modifier = Modifier.testTag("settings_tz_${tz.name.lowercase()}"),
+          Row(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 14.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+          ) {
+            Row(
+              modifier = Modifier.weight(1f),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.Public,
+                contentDescription = null,
+                tint = semantic.focusRing,
+                modifier = Modifier.size(20.dp),
+              )
+              Text(
+                text = activeLabel,
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                color = semantic.primaryTextColor,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+              )
+            }
+            Text(
+              text = strings.settingsTimezoneChange,
+              style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+              color = semantic.focusRing,
             )
           }
         }
@@ -411,6 +463,186 @@ private fun PreferencesCard(
               onClick = { onSetLayoutMode(mode) },
               modifier = Modifier.testTag("settings_layout_${mode.code}"),
             )
+          }
+        }
+      }
+    }
+  }
+
+  if (showTimezonePicker) {
+    TimezonePickerDialog(
+      currentZoneId = state.settings.timezoneId,
+      language = state.settings.language,
+      strings = strings,
+      onSelectZone = { zoneId ->
+        onSetTimezoneId(zoneId)
+        showTimezonePicker = false
+      },
+      onDismiss = { showTimezonePicker = false },
+    )
+  }
+}
+
+@Composable
+private fun TimezonePickerDialog(
+  currentZoneId: String,
+  language: AppLanguage,
+  strings: AppStrings,
+  onSelectZone: (String) -> Unit,
+  onDismiss: () -> Unit,
+) {
+  val semantic = OELiveThemeTokens.colors
+  var query by remember { mutableStateOf("") }
+  val nowMillis = remember { System.currentTimeMillis() }
+  val allZones = remember(language) { CasablancaTime.availableTimezones(language, nowMillis) }
+  val filtered = remember(allZones, query) {
+    val q = query.trim().lowercase(Locale.ROOT)
+    if (q.isEmpty()) {
+      allZones
+    } else {
+      allZones.filter { item ->
+        item.isAuto ||
+          item.zoneId.lowercase(Locale.ROOT).contains(q) ||
+          item.label.lowercase(Locale.ROOT).contains(q) ||
+          item.offsetLabel.lowercase(Locale.ROOT).contains(q)
+      }
+    }
+  }
+
+  Dialog(
+    onDismissRequest = onDismiss,
+    properties = DialogProperties(usePlatformDefaultWidth = false),
+  ) {
+    Surface(
+      modifier = Modifier
+        .fillMaxWidth(0.92f)
+        .widthIn(max = 560.dp)
+        .padding(vertical = 24.dp)
+        .testTag("timezone_picker_dialog"),
+      shape = RoundedCornerShape(18.dp),
+      color = MaterialTheme.colorScheme.surface,
+      border = BorderStroke(1.5.dp, semantic.focusRing.copy(alpha = 0.7f)),
+    ) {
+      Column(
+        modifier = Modifier
+          .fillMaxWidth()
+          .padding(18.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+      ) {
+        Row(
+          modifier = Modifier.fillMaxWidth(),
+          horizontalArrangement = Arrangement.SpaceBetween,
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          Text(
+            text = strings.settingsTimezonePickerTitle,
+            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            color = semantic.primaryTextColor,
+          )
+          TvActionButton(
+            label = strings.dismiss,
+            onClick = onDismiss,
+            modifier = Modifier.testTag("timezone_picker_dismiss"),
+          )
+        }
+
+        OutlinedTextField(
+          value = query,
+          onValueChange = { query = it },
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("timezone_search_input"),
+          singleLine = true,
+          placeholder = { Text(strings.settingsTimezoneSearchHint) },
+          leadingIcon = {
+            Icon(
+              imageVector = Icons.Rounded.Search,
+              contentDescription = null,
+              tint = semantic.focusRing,
+            )
+          },
+          colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = semantic.focusRing,
+            unfocusedBorderColor = semantic.cardBorder,
+            focusedTextColor = semantic.primaryTextColor,
+            unfocusedTextColor = semantic.primaryTextColor,
+          ),
+          shape = RoundedCornerShape(12.dp),
+        )
+
+        if (filtered.isEmpty()) {
+          Text(
+            text = strings.settingsTimezoneNoResults,
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(vertical = 18.dp),
+          )
+        } else {
+          LazyColumn(
+            modifier = Modifier
+              .fillMaxWidth()
+              .heightIn(max = 380.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            items(
+              items = filtered,
+              key = { it.zoneId },
+            ) { item ->
+              val selected = currentZoneId.equals(item.zoneId, ignoreCase = true)
+              val previewTime = remember(item.zoneId, nowMillis) {
+                CasablancaTime.formatEpochTime(nowMillis, true, item.zoneId)
+              }
+              var isFocused by remember { mutableStateOf(false) }
+              Surface(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .heightIn(min = 50.dp)
+                  .tvSingleClick(
+                    onFocusedChanged = { isFocused = it },
+                    onClick = { onSelectZone(item.zoneId) },
+                  )
+                  .testTag("tz_choice_${item.zoneId}"),
+                shape = RoundedCornerShape(10.dp),
+                color = when {
+                  selected -> MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f)
+                  isFocused -> semantic.surfaceElevated
+                  else -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+                },
+                border = BorderStroke(
+                  width = if (isFocused || selected) 1.5.dp else 1.dp,
+                  color = if (isFocused || selected) semantic.focusRing else semantic.cardBorder.copy(alpha = 0.4f),
+                ),
+              ) {
+                Row(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 12.dp, vertical = 8.dp),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                  verticalAlignment = Alignment.CenterVertically,
+                ) {
+                  Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                      text = item.label,
+                      style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                      color = semantic.primaryTextColor,
+                      maxLines = 1,
+                      overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                      text = "${item.zoneId} • ${item.offsetLabel}",
+                      style = BadgeMonoStyle.copy(fontSize = 11.5.sp),
+                      color = semantic.primaryTextColor.copy(alpha = 0.7f),
+                      maxLines = 1,
+                    )
+                  }
+                  Text(
+                    text = previewTime,
+                    style = ClockTabularStyle.copy(fontWeight = FontWeight.Bold),
+                    color = semantic.focusRing,
+                  )
+                }
+              }
+            }
           }
         }
       }

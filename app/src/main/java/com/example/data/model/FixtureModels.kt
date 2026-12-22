@@ -4,11 +4,15 @@ import com.squareup.moshi.JsonClass
 
 enum class AppLanguage(val code: String) {
   AR("ar"),
-  EN("en");
+  EN("en"),
+  FR("fr");
 
   companion object {
-    fun fromCode(code: String?): AppLanguage =
-      if (code.equals("en", ignoreCase = true)) EN else AR
+    fun fromCode(code: String?): AppLanguage = when {
+      code.equals("en", ignoreCase = true) -> EN
+      code.equals("fr", ignoreCase = true) -> FR
+      else -> AR
+    }
   }
 }
 
@@ -16,14 +20,19 @@ enum class TvTimezoneOption(
   val zoneId: String,
   val labelAr: String,
   val labelEn: String,
+  val labelFr: String,
 ) {
-  CASABLANCA("Africa/Casablanca", "الدار البيضاء (UTC+1)", "Casablanca (UTC+1)"),
-  GMT("GMT", "GMT", "GMT"),
-  GMT_PLUS_1("GMT+1", "GMT+1", "GMT+1"),
-  GMT_MINUS_1("GMT-1", "GMT-1", "GMT-1");
+  AUTO("AUTO", "تحديد تلقائي (توقيت الجهاز)", "Auto (System Timezone)", "Auto (fuseau système)"),
+  CASABLANCA("Africa/Casablanca", "الدار البيضاء (UTC+1)", "Casablanca (UTC+1)", "Casablanca (UTC+1)"),
+  GMT("GMT", "GMT", "GMT", "GMT"),
+  GMT_PLUS_1("GMT+1", "GMT+1", "GMT+1", "GMT+1"),
+  GMT_MINUS_1("GMT-1", "GMT-1", "GMT-1", "GMT-1");
 
-  fun displayLabel(language: AppLanguage): String =
-    if (language == AppLanguage.AR) labelAr else labelEn
+  fun displayLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.AR -> labelAr
+    AppLanguage.FR -> labelFr
+    AppLanguage.EN -> labelEn
+  }
 
   companion object {
     fun fromId(id: String?): TvTimezoneOption =
@@ -31,18 +40,35 @@ enum class TvTimezoneOption(
   }
 }
 
+enum class NetworkTransport {
+  NONE,
+  WIFI,
+  ETHERNET,
+  CELLULAR,
+  OTHER,
+}
+
+data class NetworkStatus(
+  val isConnected: Boolean = false,
+  val transport: NetworkTransport = NetworkTransport.NONE,
+)
+
 enum class FontScalePreset(
   val code: String,
   val scale: Float,
   val labelAr: String,
   val labelEn: String,
+  val labelFr: String,
 ) {
-  MEDIUM("medium", 1.0f, "متوسط", "Medium"),
-  LARGE("large", 1.15f, "كبير", "Large"),
-  XLARGE("xlarge", 1.28f, "كبير جداً", "Extra Large");
+  MEDIUM("medium", 1.0f, "متوسط", "Medium", "Moyen"),
+  LARGE("large", 1.15f, "كبير", "Large", "Grand"),
+  XLARGE("xlarge", 1.28f, "كبير جداً", "Extra Large", "Très grand");
 
-  fun displayLabel(language: AppLanguage): String =
-    if (language == AppLanguage.AR) labelAr else labelEn
+  fun displayLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.AR -> labelAr
+    AppLanguage.FR -> labelFr
+    AppLanguage.EN -> labelEn
+  }
 
   companion object {
     fun fromCode(code: String?): FontScalePreset =
@@ -54,16 +80,20 @@ enum class LeagueCategory(
   val code: String,
   val labelAr: String,
   val labelEn: String,
+  val labelFr: String,
 ) {
-  ALL("all", "الكل", "All"),
-  ARAB("arab", "عربية", "Arab"),
-  EUROPE("europe", "أوروبا", "Europe"),
-  NATIONAL("national", "منتخبات", "National"),
-  CUPS("cups", "كؤوس وسوبر", "Cups & Super"),
-  WORLD("world", "عالمية وأخرى", "World & Other");
+  ALL("all", "الكل", "All", "Tout"),
+  ARAB("arab", "عربية", "Arab", "Arabes"),
+  EUROPE("europe", "أوروبا", "Europe", "Europe"),
+  NATIONAL("national", "منتخبات", "National", "Sélections"),
+  CUPS("cups", "كؤوس وسوبر", "Cups & Super", "Coupes & Super"),
+  WORLD("world", "عالمية وأخرى", "World & Other", "Monde & Autres");
 
-  fun displayLabel(language: AppLanguage): String =
-    if (language == AppLanguage.AR) labelAr else labelEn
+  fun displayLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.AR -> labelAr
+    AppLanguage.FR -> labelFr
+    AppLanguage.EN -> labelEn
+  }
 }
 
 enum class FontColorPreset(
@@ -72,20 +102,24 @@ enum class FontColorPreset(
   val lightModeHex: Long,
   val labelAr: String,
   val labelEn: String,
+  val labelFr: String,
 ) {
-  WHITE("white", 0xFFF8FAFC, 0xFF0F172A, "أبيض", "White"),
-  YELLOW("yellow", 0xFFFDE047, 0xFF854D0E, "أصفر", "Yellow"),
-  LIGHT_BLUE("light_blue", 0xFF7DD3FC, 0xFF0369A1, "أزرق فاتح", "Light Blue"),
-  PINK("pink", 0xFFF9A8D4, 0xFFBE185D, "وردي", "Pink"),
-  RED("red", 0xFFFF6B7A, 0xFFB91C1C, "أحمر", "Red"),
-  GREEN("green", 0xFF86EFAC, 0xFF15803D, "أخضر", "Green"),
-  BLUE("blue", 0xFF93C5FD, 0xFF1D4ED8, "أزرق", "Blue"),
-  CYAN("cyan", 0xFF67E8F9, 0xFF0E7490, "سماوي", "Cyan"),
-  PEACH("peach", 0xFFFDBA74, 0xFFC2410C, "مشمشي", "Peach"),
-  LAVENDER("lavender", 0xFFD8B4FE, 0xFF6D28D9, "بنفسجي فاتح", "Lavender");
+  WHITE("white", 0xFFF8FAFC, 0xFF0F172A, "أبيض", "White", "Blanc"),
+  YELLOW("yellow", 0xFFFDE047, 0xFF854D0E, "أصفر", "Yellow", "Jaune"),
+  LIGHT_BLUE("light_blue", 0xFF7DD3FC, 0xFF0369A1, "أزرق فاتح", "Light Blue", "Bleu clair"),
+  PINK("pink", 0xFFF9A8D4, 0xFFBE185D, "وردي", "Pink", "Rose"),
+  RED("red", 0xFFFF6B7A, 0xFFB91C1C, "أحمر", "Red", "Rouge"),
+  GREEN("green", 0xFF86EFAC, 0xFF15803D, "أخضر", "Green", "Vert"),
+  BLUE("blue", 0xFF93C5FD, 0xFF1D4ED8, "أزرق", "Blue", "Bleu"),
+  CYAN("cyan", 0xFF67E8F9, 0xFF0E7490, "سماوي", "Cyan", "Cyan"),
+  PEACH("peach", 0xFFFDBA74, 0xFFC2410C, "مشمشي", "Peach", "Pêche"),
+  LAVENDER("lavender", 0xFFD8B4FE, 0xFF6D28D9, "بنفسجي فاتح", "Lavender", "Lavande");
 
-  fun displayLabel(language: AppLanguage): String =
-    if (language == AppLanguage.AR) labelAr else labelEn
+  fun displayLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.AR -> labelAr
+    AppLanguage.FR -> labelFr
+    AppLanguage.EN -> labelEn
+  }
 
   companion object {
     fun fromCode(code: String?): FontColorPreset =
@@ -99,21 +133,25 @@ enum class BorderColorPreset(
   val lightModeHex: Long,
   val labelAr: String,
   val labelEn: String,
+  val labelFr: String,
 ) {
-  LIGHT_RED("light_red", 0xFFFF5C6C, 0xFFC8102E, "أحمر فاتح", "Light Red"),
-  WHITE("white", 0xFFF8FAFC, 0xFF334155, "أبيض", "White"),
-  YELLOW("yellow", 0xFFFACC15, 0xFFA16207, "أصفر", "Yellow"),
-  LIGHT_BLUE("light_blue", 0xFF38BDF8, 0xFF0284C7, "أزرق فاتح", "Light Blue"),
-  PINK("pink", 0xFFF472B6, 0xFFDB2777, "وردي", "Pink"),
-  RED("red", 0xFFEF4444, 0xFFB91C1C, "أحمر", "Red"),
-  GREEN("green", 0xFF4ADE80, 0xFF16A34A, "أخضر", "Green"),
-  BLUE("blue", 0xFF60A5FA, 0xFF2563EB, "أزرق", "Blue"),
-  CYAN("cyan", 0xFF22D3EE, 0xFF0891B2, "سماوي", "Cyan"),
-  AMBER("amber", 0xFFFBBF24, 0xFFD97706, "كهرماني", "Amber"),
-  SOFT_VIOLET("soft_violet", 0xFFC084FC, 0xFF7C3AED, "بنفسجي فاتح", "Soft Violet");
+  LIGHT_RED("light_red", 0xFFFF5C6C, 0xFFC8102E, "أحمر فاتح", "Light Red", "Rouge clair"),
+  WHITE("white", 0xFFF8FAFC, 0xFF334155, "أبيض", "White", "Blanc"),
+  YELLOW("yellow", 0xFFFACC15, 0xFFA16207, "أصفر", "Yellow", "Jaune"),
+  LIGHT_BLUE("light_blue", 0xFF38BDF8, 0xFF0284C7, "أزرق فاتح", "Light Blue", "Bleu clair"),
+  PINK("pink", 0xFFF472B6, 0xFFDB2777, "وردي", "Pink", "Rose"),
+  RED("red", 0xFFEF4444, 0xFFB91C1C, "أحمر", "Red", "Rouge"),
+  GREEN("green", 0xFF4ADE80, 0xFF16A34A, "أخضر", "Green", "Vert"),
+  BLUE("blue", 0xFF60A5FA, 0xFF2563EB, "أزرق", "Blue", "Bleu"),
+  CYAN("cyan", 0xFF22D3EE, 0xFF0891B2, "سماوي", "Cyan", "Cyan"),
+  AMBER("amber", 0xFFFBBF24, 0xFFD97706, "كهرماني", "Amber", "Ambre"),
+  SOFT_VIOLET("soft_violet", 0xFFC084FC, 0xFF7C3AED, "بنفسجي فاتح", "Soft Violet", "Violet doux");
 
-  fun displayLabel(language: AppLanguage): String =
-    if (language == AppLanguage.AR) labelAr else labelEn
+  fun displayLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.AR -> labelAr
+    AppLanguage.FR -> labelFr
+    AppLanguage.EN -> labelEn
+  }
 
   companion object {
     fun fromCode(code: String?): BorderColorPreset =
@@ -254,8 +292,22 @@ enum class BackgroundColorPreset(
     labelEn = "Warm Sand",
   );
 
-  fun displayLabel(language: AppLanguage): String =
-    if (language == AppLanguage.AR) labelAr else labelEn
+  fun displayLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.AR -> labelAr
+    AppLanguage.EN -> labelEn
+    AppLanguage.FR -> when (this) {
+      DEEP_BLACK -> "Noir profond"
+      DARK_GRAY -> "Gris foncé"
+      MIDNIGHT_NAVY -> "Bleu nuit"
+      DARK_RED -> "Rouge foncé"
+      OCEAN_BLUE -> "Bleu"
+      EMERALD_NIGHT -> "Vert foncé"
+      ROYAL_PURPLE -> "Violet nuit"
+      CLEAN_LIGHT -> "Blanc doux"
+      SOFT_GRAY -> "Gris clair"
+      WARM_SAND -> "Sable chaud"
+    }
+  }
 
   companion object {
     fun fromCode(code: String?): BackgroundColorPreset =
@@ -267,12 +319,16 @@ enum class UiLayoutMode(
   val code: String,
   val labelAr: String,
   val labelEn: String,
+  val labelFr: String,
 ) {
-  TV("tv", "تصميم التلفاز", "TV Layout"),
-  PHONE("phone", "تصميم الهاتف", "Phone Layout");
+  TV("tv", "تصميم التلفاز", "TV Layout", "Mode TV"),
+  PHONE("phone", "تصميم الهاتف", "Phone Layout", "Mode Téléphone");
 
-  fun displayLabel(language: AppLanguage): String =
-    if (language == AppLanguage.AR) labelAr else labelEn
+  fun displayLabel(language: AppLanguage): String = when (language) {
+    AppLanguage.AR -> labelAr
+    AppLanguage.FR -> labelFr
+    AppLanguage.EN -> labelEn
+  }
 
   companion object {
     fun fromCode(code: String?): UiLayoutMode =
@@ -377,6 +433,33 @@ data class LeagueEntry(
   val hideWhenEmpty: Boolean get() = priorityOrder >= 25
 
   fun displayName(language: AppLanguage): String = if (language == AppLanguage.AR) nameAr else nameEn
+}
+
+/**
+ * Projects a user-defined list of league keys onto the verified catalog, assigning
+ * sequential priorityOrder values (1..N) so Leagues, Live, and all 8 match days
+ * strictly follow the user's custom ordering.
+ */
+fun applyCustomLeagueOrder(
+  baseLeagues: List<LeagueEntry>,
+  customOrder: List<String>,
+): List<LeagueEntry> {
+  if (customOrder.isEmpty()) return baseLeagues
+  val byKey = baseLeagues.associateBy { it.leagueKey }
+  val seen = mutableSetOf<String>()
+  val ordered = mutableListOf<LeagueEntry>()
+  for (key in customOrder) {
+    val entry = byKey[key] ?: continue
+    if (seen.add(key)) {
+      ordered.add(entry)
+    }
+  }
+  for (entry in baseLeagues.sortedBy { it.priorityOrder }) {
+    if (seen.add(entry.leagueKey)) {
+      ordered.add(entry)
+    }
+  }
+  return ordered.mapIndexed { idx, entry -> entry.copy(priorityOrder = idx + 1) }
 }
 
 @JsonClass(generateAdapter = true)
@@ -619,6 +702,7 @@ data class TvSettings(
   val borderColorPreset: BorderColorPreset = BorderColorPreset.LIGHT_RED,
   val backgroundColorPreset: BackgroundColorPreset = BackgroundColorPreset.DEEP_BLACK,
   val layoutMode: UiLayoutMode = UiLayoutMode.TV,
+  val customLeagueOrder: List<String> = emptyList(),
   val sourceConfigs: List<DataSourceConfig> = DataSourceConfig.DEFAULT_SOURCES,
   val fixturesUrl: String = DEFAULT_FIXTURES_URL,
   val standingsUrl: String = DEFAULT_STANDINGS_URL,
@@ -628,6 +712,7 @@ data class TvSettings(
     get() = fontScaleFromPercent(fontSizePercent)
 
   companion object {
+    const val AUTO_TIMEZONE_ID = "AUTO"
     const val DEFAULT_FONT_SIZE_PERCENT = 34
     const val DEFAULT_FIXTURES_URL =
       "https://raw.githubusercontent.com/fagmixy/oelive/main/fixtures.json"

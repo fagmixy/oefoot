@@ -1,6 +1,9 @@
 package com.example
 
+import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.os.Bundle
+import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
@@ -80,14 +83,20 @@ import com.example.data.FixturesRepository
 import com.example.data.local.FixturesDatabase
 import com.example.data.local.SettingsStore
 import com.example.data.model.AppLanguage
+import com.example.data.model.NetworkStatus
 import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
+import com.example.data.network.rememberNetworkStatus
 import com.example.data.remote.FixturesProvider
+import com.example.data.time.CasablancaTime
 import com.example.data.update.OELiveUpdater
 import com.example.ui.TvDestination
 import com.example.ui.TvFixturesViewModel
 import com.example.ui.components.ExitConfirmationDialog
+import com.example.ui.components.NetworkStatusDialog
 import com.example.ui.components.OELiveBrandMark
+import com.example.ui.components.TopClockChip
+import com.example.ui.components.TopNetworkBadge
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvTopNavBar
 import com.example.ui.components.UpdateAvailableDialog
@@ -123,6 +132,13 @@ class MainActivity : ComponentActivity() {
     setContent {
       OELiveApp(
         viewModel = viewModel,
+        onApplyOrientation = { isPhone ->
+          requestedOrientation = if (isPhone) {
+            ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+          } else {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+          }
+        },
         onExitApp = { finish() },
       )
     }
@@ -132,6 +148,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun OELiveApp(
   viewModel: TvFixturesViewModel,
+  onApplyOrientation: (Boolean) -> Unit,
   onExitApp: () -> Unit,
 ) {
   val context = LocalContext.current
@@ -144,6 +161,36 @@ private fun OELiveApp(
     LayoutDirection.Ltr
   }
   val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
+  val networkStatus by rememberNetworkStatus()
+  var showNetworkDialog by remember { mutableStateOf(false) }
+
+  // Live 24-hour clock synchronized to active timezone (always 24h in Top Bar)
+  var currentClock24 by remember(state.settings.timezoneId) {
+    mutableStateOf(
+      CasablancaTime.formatEpochTime(
+        epochMillis = System.currentTimeMillis(),
+        use24Hour = true,
+        timezoneId = state.settings.timezoneId,
+      ),
+    )
+  }
+  LaunchedEffect(lifecycleOwner, state.settings.timezoneId) {
+    lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+      while (isActive) {
+        currentClock24 = CasablancaTime.formatEpochTime(
+          epochMillis = System.currentTimeMillis(),
+          use24Hour = true,
+          timezoneId = state.settings.timezoneId,
+        )
+        delay(5_000L)
+      }
+    }
+  }
+
+  // Strictly lock Phone layout to Portrait and TV layout to Sensor Landscape
+  LaunchedEffect(isPhoneLayout) {
+    onApplyOrientation(isPhoneLayout)
+  }
 
   // Automatically re-check for newer GitHub Releases when returning to foreground (throttled)
   DisposableEffect(lifecycleOwner) {
@@ -166,9 +213,13 @@ private fun OELiveApp(
     }
   }
 
-  // Intercept Back globally: closes Exit dialog -> League detail -> Home -> opens Exit confirmation
+  // Intercept Back globally: closes Network dialog -> Exit dialog -> League detail -> Home -> opens Exit confirmation
   BackHandler(enabled = true) {
-    viewModel.handleBackPress()
+    if (showNetworkDialog) {
+      showNetworkDialog = false
+    } else {
+      viewModel.handleBackPress()
+    }
   }
 
   CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
@@ -205,9 +256,12 @@ private fun OELiveApp(
                 liveCountNow = state.liveCountNow,
                 favoriteCount = state.favoriteCount,
                 isRefreshing = state.isRefreshing,
+                currentClock24 = currentClock24,
+                networkStatus = networkStatus,
                 strings = strings,
                 onToggleTheme = viewModel::toggleTheme,
                 onOpenFavorites = viewModel::openFavoritesView,
+                onOpenNetworkDialog = { showNetworkDialog = true },
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
               )
             } else {
@@ -217,10 +271,13 @@ private fun OELiveApp(
                 liveCountNow = state.liveCountNow,
                 favoriteCount = state.favoriteCount,
                 isRefreshing = state.isRefreshing,
+                currentClock24 = currentClock24,
+                networkStatus = networkStatus,
                 strings = strings,
                 onSelectTab = viewModel::selectTab,
                 onToggleTheme = viewModel::toggleTheme,
                 onOpenFavorites = viewModel::openFavoritesView,
+                onOpenNetworkDialog = { showNetworkDialog = true },
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
               )
             }
@@ -400,6 +457,10 @@ private fun OELiveApp(
                   onSelectLeague = viewModel::openLeague,
                   onBackToGrid = viewModel::closeLeagueDetail,
                   onToggleFavorite = viewModel::toggleFavorite,
+                  onMoveLeagueUp = viewModel::moveLeagueUp,
+                  onMoveLeagueDown = viewModel::moveLeagueDown,
+                  onMoveLeagueToTop = viewModel::moveLeagueToTop,
+                  onResetLeagueOrder = viewModel::resetLeagueOrder,
                 )
                 TvDestination.STANDINGS -> TvStandingsScreen(
                   state = state,
@@ -413,7 +474,7 @@ private fun OELiveApp(
                   onSetLanguage = viewModel::setLanguage,
                   onSetDarkMode = viewModel::setDarkMode,
                   onSetUse24Hour = viewModel::setUse24Hour,
-                  onSetTimezone = viewModel::setTimezone,
+                  onSetTimezoneId = viewModel::setTimezoneId,
                   onSetFontSizePercent = viewModel::setFontSizePercent,
                   onSetFontColor = viewModel::setFontColor,
                   onSetBorderColor = viewModel::setBorderColor,
@@ -455,6 +516,29 @@ private fun OELiveApp(
           )
         }
 
+        if (showNetworkDialog) {
+          NetworkStatusDialog(
+            status = networkStatus,
+            isRefreshing = state.isRefreshing,
+            strings = strings,
+            onRefresh = { viewModel.refreshFixtures(silent = false) },
+            onOpenWifiSettings = {
+              runCatching {
+                context.startActivity(
+                  Intent(Settings.ACTION_WIFI_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                )
+              }.onFailure {
+                runCatching {
+                  context.startActivity(
+                    Intent(Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
+                  )
+                }
+              }
+            },
+            onDismiss = { showNetworkDialog = false },
+          )
+        }
+
         if (state.showExitDialog) {
           ExitConfirmationDialog(
             strings = strings,
@@ -473,9 +557,12 @@ private fun PhoneTopHeader(
   liveCountNow: Int,
   favoriteCount: Int,
   isRefreshing: Boolean,
+  currentClock24: String,
+  networkStatus: NetworkStatus,
   strings: AppStrings,
   onToggleTheme: () -> Unit,
   onOpenFavorites: () -> Unit,
+  onOpenNetworkDialog: () -> Unit,
   onRefresh: () -> Unit,
 ) {
   val semantic = OELiveThemeTokens.colors
@@ -490,15 +577,20 @@ private fun PhoneTopHeader(
     Row(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(horizontal = 10.dp, vertical = 4.dp),
+        .padding(horizontal = 8.dp, vertical = 4.dp),
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
       Row(
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         OELiveBrandMark(modifier = Modifier.testTag("phone_brand_logo"))
+        TopClockChip(
+          time24 = currentClock24,
+          compact = true,
+          modifier = Modifier.testTag("phone_clock_chip"),
+        )
         if (liveCountNow > 0) {
           Surface(
             shape = RoundedCornerShape(999.dp),
@@ -507,7 +599,7 @@ private fun PhoneTopHeader(
           ) {
             Text(
               text = strings.liveNowCount(liveCountNow),
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+              modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
               color = semantic.livePulse,
               style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
               maxLines = 1,
@@ -517,9 +609,15 @@ private fun PhoneTopHeader(
       }
 
       Row(
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
+        TopNetworkBadge(
+          status = networkStatus,
+          contentDescription = if (networkStatus.isConnected) strings.networkOnline else strings.networkOffline,
+          onClick = onOpenNetworkDialog,
+          modifier = Modifier.testTag("phone_network_button"),
+        )
         CompactHeaderAction(
           icon = Icons.Rounded.Favorite,
           contentDescription = strings.filterFavorites,
