@@ -2,7 +2,7 @@ package com.example.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// BroadcastCrimson Dark Palette (Default — matches OELive red/white logo)
+// BroadcastCrimson Dark Palette (Default — matches OEFoot red/white logo)
 val ObsidianBackground = Color(0xFF0A0B0E)
 val SlateSurface = Color(0xFF14161C)
 val SlateSurfaceVariant = Color(0xFF1C2029)

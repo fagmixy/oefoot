@@ -26,7 +26,7 @@ import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
 import com.example.data.model.applyCustomLeagueOrder
 import com.example.data.time.CasablancaTime
-import com.example.data.update.OELiveUpdater
+import com.example.data.update.OEFootUpdater
 import com.example.ui.strings.stringsFor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -93,7 +93,7 @@ private data class LocalNavState(
 
 class TvFixturesViewModel(
   private val repository: FixturesRepository,
-  private val updater: OELiveUpdater,
+  private val updater: OEFootUpdater,
 ) : ViewModel() {
 
   private val navState = MutableStateFlow(LocalNavState())
@@ -372,6 +372,10 @@ class TvFixturesViewModel(
     viewModelScope.launch { repository.resetLeagueOrder() }
   }
 
+  fun saveCustomLeagueOrder(orderedKeys: List<String>) {
+    viewModelScope.launch { repository.saveCustomLeagueOrder(orderedKeys) }
+  }
+
   fun moveSourceUp(sourceId: String) {
     viewModelScope.launch { repository.moveSource(sourceId, -1) }
   }
@@ -528,7 +532,7 @@ class TvFixturesViewModel(
           installReadyApk(context, verified.file.absolutePath, update.latestVersion)
         },
         onFailure = { err ->
-          val isMismatch = err is OELiveUpdater.SignatureMismatchException ||
+          val isMismatch = err is OEFootUpdater.SignatureMismatchException ||
             err.message?.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") == true
           navState.update {
             it.copy(
@@ -593,7 +597,7 @@ class TvFixturesViewModel(
 
   class Factory(
     private val repository: FixturesRepository,
-    private val updater: OELiveUpdater,
+    private val updater: OEFootUpdater,
   ) : ViewModelProvider.Factory {
     @Suppress("UNCHECKED_CAST")
     override fun <T : ViewModel> create(modelClass: Class<T>): T {

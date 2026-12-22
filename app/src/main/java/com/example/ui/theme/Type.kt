@@ -50,7 +50,7 @@ val BadgeMonoStyle = TextStyle(
 /**
  * Generates bold, TV-optimized typography scaled by the user's chosen FontScalePreset.
  */
-fun scaledOELiveTypography(scale: Float = 1.0f): Typography {
+fun scaledOEFootTypography(scale: Float = 1.0f): Typography {
   val s = scale.coerceIn(0.95f, 1.35f)
   return Typography(
     displaySmall = TextStyle(
@@ -116,4 +116,4 @@ fun scaledOELiveTypography(scale: Float = 1.0f): Typography {
   )
 }
 
-val OELiveTypography: Typography = scaledOELiveTypography(1.0f)
+val OEFootTypography: Typography = scaledOEFootTypography(1.0f)

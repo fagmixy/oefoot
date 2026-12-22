@@ -21,8 +21,8 @@ import com.example.data.model.UiLayoutMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
-private val Context.oeliveDataStore: DataStore<Preferences> by preferencesDataStore(
-  name = "oelive_settings",
+private val Context.oefootDataStore: DataStore<Preferences> by preferencesDataStore(
+  name = "oefoot_settings",
 )
 
 class SettingsStore(private val context: Context) {
@@ -45,7 +45,7 @@ class SettingsStore(private val context: Context) {
     val FAVORITE_MATCH_IDS = stringSetPreferencesKey("favorite_match_ids")
   }
 
-  val settingsFlow: Flow<TvSettings> = context.oeliveDataStore.data.map { prefs ->
+  val settingsFlow: Flow<TvSettings> = context.oefootDataStore.data.map { prefs ->
     val isDarkPref = prefs[Keys.IS_DARK_MODE] ?: true
     val bgRaw = prefs[Keys.BACKGROUND_COLOR]
     val bgPreset = if (bgRaw != null) {
@@ -84,11 +84,11 @@ class SettingsStore(private val context: Context) {
   }
 
   suspend fun setLanguage(language: AppLanguage) {
-    context.oeliveDataStore.edit { it[Keys.LANGUAGE] = language.code }
+    context.oefootDataStore.edit { it[Keys.LANGUAGE] = language.code }
   }
 
   suspend fun setDarkMode(isDark: Boolean) {
-    context.oeliveDataStore.edit { prefs ->
+    context.oefootDataStore.edit { prefs ->
       prefs[Keys.IS_DARK_MODE] = isDark
       val currentBg = BackgroundColorPreset.fromCode(prefs[Keys.BACKGROUND_COLOR])
       if (isDark && currentBg.isLightBackground) {
@@ -100,7 +100,7 @@ class SettingsStore(private val context: Context) {
   }
 
   suspend fun setUse24Hour(use24Hour: Boolean) {
-    context.oeliveDataStore.edit { it[Keys.USE_24_HOUR] = use24Hour }
+    context.oefootDataStore.edit { it[Keys.USE_24_HOUR] = use24Hour }
   }
 
   suspend fun setTimezone(option: TvTimezoneOption) {
@@ -109,16 +109,16 @@ class SettingsStore(private val context: Context) {
 
   suspend fun setTimezoneId(zoneId: String) {
     val clean = zoneId.trim().ifBlank { "Africa/Casablanca" }
-    context.oeliveDataStore.edit { it[Keys.TIMEZONE_ID] = clean }
+    context.oefootDataStore.edit { it[Keys.TIMEZONE_ID] = clean }
   }
 
   suspend fun setFontScale(preset: FontScalePreset) {
-    context.oeliveDataStore.edit { it[Keys.FONT_SCALE] = preset.code }
+    context.oefootDataStore.edit { it[Keys.FONT_SCALE] = preset.code }
   }
 
   suspend fun setFontSizePercent(percent: Int) {
     val clamped = percent.coerceIn(1, 100)
-    context.oeliveDataStore.edit { prefs ->
+    context.oefootDataStore.edit { prefs ->
       prefs[Keys.FONT_SIZE_PERCENT] = clamped
       prefs[Keys.FONT_SCALE] = when {
         clamped >= 60 -> FontScalePreset.XLARGE.code
@@ -129,26 +129,26 @@ class SettingsStore(private val context: Context) {
   }
 
   suspend fun setFontColor(preset: FontColorPreset) {
-    context.oeliveDataStore.edit { it[Keys.FONT_COLOR] = preset.code }
+    context.oefootDataStore.edit { it[Keys.FONT_COLOR] = preset.code }
   }
 
   suspend fun setBorderColor(preset: BorderColorPreset) {
-    context.oeliveDataStore.edit { it[Keys.BORDER_COLOR] = preset.code }
+    context.oefootDataStore.edit { it[Keys.BORDER_COLOR] = preset.code }
   }
 
   suspend fun setBackgroundColor(preset: BackgroundColorPreset) {
-    context.oeliveDataStore.edit { prefs ->
+    context.oefootDataStore.edit { prefs ->
       prefs[Keys.BACKGROUND_COLOR] = preset.code
       prefs[Keys.IS_DARK_MODE] = !preset.isLightBackground
     }
   }
 
   suspend fun setLayoutMode(mode: UiLayoutMode) {
-    context.oeliveDataStore.edit { it[Keys.LAYOUT_MODE] = mode.code }
+    context.oefootDataStore.edit { it[Keys.LAYOUT_MODE] = mode.code }
   }
 
   suspend fun moveLeague(leagueKey: String, delta: Int, baseOrderedKeys: List<String>) {
-    context.oeliveDataStore.edit { prefs ->
+    context.oefootDataStore.edit { prefs ->
       val current = buildMutableLeagueOrder(prefs[Keys.CUSTOM_LEAGUE_ORDER], baseOrderedKeys)
       val idx = current.indexOf(leagueKey)
       if (idx == -1) return@edit
@@ -161,7 +161,7 @@ class SettingsStore(private val context: Context) {
   }
 
   suspend fun moveLeagueToTop(leagueKey: String, baseOrderedKeys: List<String>) {
-    context.oeliveDataStore.edit { prefs ->
+    context.oefootDataStore.edit { prefs ->
       val current = buildMutableLeagueOrder(prefs[Keys.CUSTOM_LEAGUE_ORDER], baseOrderedKeys)
       val idx = current.indexOf(leagueKey)
       if (idx <= 0) return@edit
@@ -172,16 +172,27 @@ class SettingsStore(private val context: Context) {
   }
 
   suspend fun resetLeagueOrder() {
-    context.oeliveDataStore.edit { it.remove(Keys.CUSTOM_LEAGUE_ORDER) }
+    context.oefootDataStore.edit { it.remove(Keys.CUSTOM_LEAGUE_ORDER) }
+  }
+
+  suspend fun saveCustomLeagueOrder(orderedKeys: List<String>) {
+    val clean = orderedKeys.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+    context.oefootDataStore.edit { prefs ->
+      if (clean.isEmpty()) {
+        prefs.remove(Keys.CUSTOM_LEAGUE_ORDER)
+      } else {
+        prefs[Keys.CUSTOM_LEAGUE_ORDER] = clean.joinToString("|")
+      }
+    }
   }
 
   suspend fun saveSourceConfigs(configs: List<DataSourceConfig>) {
     val normalized = DataSourceConfig.normalize(configs)
-    context.oeliveDataStore.edit { it[Keys.SOURCE_CONFIGS] = encodeSources(normalized) }
+    context.oefootDataStore.edit { it[Keys.SOURCE_CONFIGS] = encodeSources(normalized) }
   }
 
   suspend fun moveSource(sourceId: String, delta: Int) {
-    context.oeliveDataStore.edit { prefs ->
+    context.oefootDataStore.edit { prefs ->
       val list = decodeSources(prefs[Keys.SOURCE_CONFIGS]).toMutableList()
       val idx = list.indexOfFirst { it.id == sourceId }
       if (idx == -1) return@edit
@@ -194,7 +205,7 @@ class SettingsStore(private val context: Context) {
   }
 
   suspend fun toggleSourceEnabled(sourceId: String) {
-    context.oeliveDataStore.edit { prefs ->
+    context.oefootDataStore.edit { prefs ->
       val list = decodeSources(prefs[Keys.SOURCE_CONFIGS]).map { src ->
         if (src.id == sourceId) src.copy(enabled = !src.enabled) else src
       }
@@ -204,19 +215,19 @@ class SettingsStore(private val context: Context) {
 
   suspend fun setFixturesUrl(url: String) {
     val trimmed = url.trim()
-    context.oeliveDataStore.edit {
+    context.oefootDataStore.edit {
       it[Keys.FIXTURES_URL] = trimmed.ifBlank { TvSettings.DEFAULT_FIXTURES_URL }
     }
   }
 
   suspend fun resetFixturesUrl() {
-    context.oeliveDataStore.edit {
+    context.oefootDataStore.edit {
       it[Keys.FIXTURES_URL] = TvSettings.DEFAULT_FIXTURES_URL
     }
   }
 
   suspend fun toggleFavorite(matchId: String) {
-    context.oeliveDataStore.edit { prefs ->
+    context.oefootDataStore.edit { prefs ->
       val current = prefs[Keys.FAVORITE_MATCH_IDS] ?: emptySet()
       prefs[Keys.FAVORITE_MATCH_IDS] =
         if (current.contains(matchId)) current - matchId else current + matchId

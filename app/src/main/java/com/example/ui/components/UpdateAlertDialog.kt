@@ -30,14 +30,15 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.example.BuildConfig
 import com.example.data.model.UpdateState
+import com.example.data.update.OEFootUpdater
 import com.example.ui.strings.AppStrings
 import com.example.ui.theme.BadgeMonoStyle
-import com.example.ui.theme.OELiveThemeTokens
+import com.example.ui.theme.OEFootThemeTokens
 import java.util.Locale
 
 /**
  * High-contrast, D-Pad-focused in-app alert dialog shown automatically
- * when a newer OELive release is detected on GitHub Releases.
+ * when a newer OEFoot release is detected. Displays zero URLs or external links.
  */
 @Composable
 fun UpdateAvailableDialog(
@@ -46,7 +47,13 @@ fun UpdateAvailableDialog(
   onUpdateNow: () -> Unit,
   onDismissLater: () -> Unit,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
+  val sanitizedNotes = remember(update.releaseNotes) {
+    OEFootUpdater.sanitizeReleaseNotes(update.releaseNotes)
+  }
+  val sanitizedTitle = remember(update.releaseTitle) {
+    OEFootUpdater.sanitizeReleaseNotes(update.releaseTitle).ifBlank { "OEFoot ${update.latestVersion}" }
+  }
   val primaryFocus = remember { FocusRequester() }
 
   LaunchedEffect(update.latestVersion) {
@@ -96,7 +103,7 @@ fun UpdateAvailableDialog(
               color = semantic.primaryTextColor,
             )
             Text(
-              text = update.releaseTitle,
+              text = sanitizedTitle,
               style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
               color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -134,9 +141,9 @@ fun UpdateAvailableDialog(
           }
         }
 
-        if (update.releaseNotes.isNotBlank()) {
+        if (sanitizedNotes.isNotBlank()) {
           Text(
-            text = update.releaseNotes.take(260),
+            text = sanitizedNotes.take(260),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
             color = semantic.primaryTextColor.copy(alpha = 0.9f),
           )

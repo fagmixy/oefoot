@@ -22,7 +22,7 @@
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@style/Theme.OELive"
+        android:theme="@style/Theme.OEFoot"
         android:usesCleartextTraffic="false">
 
         <activity
@@ -32,7 +32,7 @@
             android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize"
             android:label="@string/app_name"
             android:launchMode="singleTask"
-            android:theme="@style/Theme.OELive">
+            android:theme="@style/Theme.OEFoot">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LEANBACK_LAUNCHER" />

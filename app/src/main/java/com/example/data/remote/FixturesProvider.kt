@@ -478,7 +478,7 @@ class FixturesProvider(
       .header("Accept", "application/json")
       .header("Cache-Control", "no-cache, no-store, must-revalidate")
       .header("Pragma", "no-cache")
-      .header("User-Agent", "OELive-Android/1.3")
+      .header("User-Agent", "OEFoot-Android/1.5")
       .build()
 
     client.newCall(request).execute().use { response ->

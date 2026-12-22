@@ -114,7 +114,7 @@ import com.example.ui.TvDestination
 import com.example.ui.strings.AppStrings
 import com.example.ui.theme.BadgeMonoStyle
 import com.example.ui.theme.ClockTabularStyle
-import com.example.ui.theme.OELiveThemeTokens
+import com.example.ui.theme.OEFootThemeTokens
 import com.example.ui.theme.ScoreDisplayStyle
 import kotlinx.coroutines.delay
 
@@ -266,8 +266,8 @@ fun Modifier.tvSingleClickOrLongPress(
 }
 
 @Composable
-fun OELiveBrandMark(modifier: Modifier = Modifier) {
-  val isDark = OELiveThemeTokens.colors.isDark
+fun OEFootBrandMark(modifier: Modifier = Modifier) {
+  val isDark = OEFootThemeTokens.colors.isDark
   val logoCd = stringResource(R.string.cd_app_logo)
 
   Surface(
@@ -276,7 +276,7 @@ fun OELiveBrandMark(modifier: Modifier = Modifier) {
     color = if (isDark) Color.Transparent else Color(0xFF0E1015),
   ) {
     Image(
-      painter = painterResource(id = R.drawable.oelive_brand_logo),
+      painter = painterResource(id = R.drawable.oefoot_brand_logo),
       contentDescription = logoCd,
       modifier = Modifier
         .height(34.dp)
@@ -303,7 +303,7 @@ fun TvTopNavBar(
   onRefresh: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Surface(
     modifier = modifier.fillMaxWidth(),
     color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
@@ -318,7 +318,7 @@ fun TvTopNavBar(
       verticalAlignment = Alignment.CenterVertically,
       horizontalArrangement = Arrangement.SpaceBetween,
     ) {
-      OELiveBrandMark(modifier = Modifier.testTag("brand_logo"))
+      OEFootBrandMark(modifier = Modifier.testTag("brand_logo"))
 
       Row(
         modifier = Modifier
@@ -421,7 +421,7 @@ fun TopClockChip(
   compact: Boolean = false,
   modifier: Modifier = Modifier,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Surface(
     modifier = modifier,
     shape = RoundedCornerShape(999.dp),
@@ -458,7 +458,7 @@ fun TopNetworkBadge(
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "net_badge_scale",
   )
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val onlineColor = if (semantic.isDark) Color(0xFF22C55E) else Color(0xFF15803D)
   val offlineColor = if (semantic.isDark) Color(0xFFEF4444) else Color(0xFFB91C1C)
   val tint = if (status.isConnected) onlineColor else offlineColor
@@ -511,7 +511,7 @@ private fun TopNavTabItem(
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "nav_scale",
   )
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val contentColor = when {
     selected || isFocused -> semantic.primaryTextColor
     else -> semantic.primaryTextColor.copy(alpha = 0.78f)
@@ -599,7 +599,7 @@ private fun TopUtilityButton(
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "util_scale",
   )
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
 
   Surface(
     modifier = modifier
@@ -651,7 +651,7 @@ private fun TopFavoritesButton(
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "fav_btn_scale",
   )
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
 
   Surface(
     modifier = modifier
@@ -705,7 +705,7 @@ fun TvFilterPill(
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "pill_scale",
   )
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val fg = when {
     selected || isFocused -> semantic.primaryTextColor
     else -> semantic.primaryTextColor.copy(alpha = 0.80f)
@@ -810,7 +810,7 @@ fun LivePulseBadge(
   minute: String? = null,
   modifier: Modifier = Modifier,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Surface(
     modifier = modifier,
     shape = RoundedCornerShape(999.dp),
@@ -860,7 +860,7 @@ fun TeamCrestImage(
 ) {
   val context = LocalContext.current
   val density = LocalDensity.current
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val monogram = remember(teamName) { extractClubMonogram(teamName) }
   val sizePx = remember(size, density) { with(density) { size.roundToPx().coerceAtLeast(32) } }
 
@@ -935,7 +935,7 @@ fun CountryFlagBadge(
 ) {
   val context = LocalContext.current
   val density = LocalDensity.current
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val width = 20.dp
   val height = 14.dp
   val widthPx = remember(density) { with(density) { width.roundToPx().coerceAtLeast(24) } }
@@ -1011,7 +1011,7 @@ fun LeagueBadgeImage(
 ) {
   val context = LocalContext.current
   val density = LocalDensity.current
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val resolvedUrl = logoUrl ?: league.defaultLogoUrl
   val sizePx = remember(size, density) { with(density) { size.roundToPx().coerceAtLeast(32) } }
 
@@ -1091,7 +1091,7 @@ fun MatchRowCard(
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "match_card_scale",
   )
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val formattedTime = if (match.kickoffEpochMillis > 0L) {
     CasablancaTime.formatEpochTime(match.kickoffEpochMillis, use24Hour, timezoneId)
   } else {
@@ -1323,7 +1323,7 @@ fun PhoneMatchCard(
   timezoneId: String = CasablancaTime.TIMEZONE_ID,
 ) {
   var isFocused by remember { mutableStateOf(false) }
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val formattedTime = if (match.kickoffEpochMillis > 0L) {
     CasablancaTime.formatEpochTime(match.kickoffEpochMillis, use24Hour, timezoneId)
   } else {
@@ -1531,7 +1531,7 @@ fun TvActionButton(
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
     label = "action_btn_scale",
   )
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val fg = when {
     !enabled -> semantic.primaryTextColor.copy(alpha = 0.4f)
     isFocused || isPrimary -> semantic.primaryTextColor
@@ -1597,7 +1597,7 @@ fun LeagueSectionHeader(
   countText: String,
   modifier: Modifier = Modifier,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Row(
     modifier = modifier
       .fillMaxWidth()
@@ -1666,7 +1666,7 @@ fun ExitConfirmationDialog(
         .testTag("exit_confirmation_dialog"),
       shape = RoundedCornerShape(18.dp),
       color = MaterialTheme.colorScheme.surface,
-      border = BorderStroke(1.5.dp, OELiveThemeTokens.colors.focusRing.copy(alpha = 0.7f)),
+      border = BorderStroke(1.5.dp, OEFootThemeTokens.colors.focusRing.copy(alpha = 0.7f)),
     ) {
       Column(
         modifier = Modifier
@@ -1675,11 +1675,11 @@ fun ExitConfirmationDialog(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(20.dp),
       ) {
-        OELiveBrandMark()
+        OEFootBrandMark()
         Text(
           text = strings.exitDialogTitle,
           style = MaterialTheme.typography.titleLarge,
-          color = OELiveThemeTokens.colors.primaryTextColor,
+          color = OEFootThemeTokens.colors.primaryTextColor,
           textAlign = TextAlign.Center,
         )
         Row(
@@ -1722,7 +1722,7 @@ fun NetworkStatusDialog(
   LaunchedEffect(Unit) {
     runCatching { closeFocusRequester.requestFocus() }
   }
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val onlineColor = if (semantic.isDark) Color(0xFF22C55E) else Color(0xFF15803D)
   val offlineColor = if (semantic.isDark) Color(0xFFEF4444) else Color(0xFFB91C1C)
   val statusColor = if (status.isConnected) onlineColor else offlineColor

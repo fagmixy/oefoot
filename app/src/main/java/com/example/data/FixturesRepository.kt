@@ -208,6 +208,8 @@ class FixturesRepository(
   suspend fun moveLeagueToTop(leagueKey: String, baseOrderedKeys: List<String>) =
     settingsStore.moveLeagueToTop(leagueKey, baseOrderedKeys)
   suspend fun resetLeagueOrder() = settingsStore.resetLeagueOrder()
+  suspend fun saveCustomLeagueOrder(orderedKeys: List<String>) =
+    settingsStore.saveCustomLeagueOrder(orderedKeys)
   suspend fun moveSource(sourceId: String, delta: Int) = settingsStore.moveSource(sourceId, delta)
   suspend fun toggleSourceEnabled(sourceId: String) = settingsStore.toggleSourceEnabled(sourceId)
   suspend fun toggleFavorite(matchId: String) = settingsStore.toggleFavorite(matchId)

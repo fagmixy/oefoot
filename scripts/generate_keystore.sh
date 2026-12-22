@@ -20,7 +20,7 @@ keytool -genkeypair -v \
   -validity 10000 \
   -storepass "$STORE_PASSWORD" \
   -keypass "$KEY_PASSWORD" \
-  -dname "CN=OELive, OU=TV, O=OELive, L=Casablanca, ST=Casablanca, C=MA"
+  -dname "CN=OEFoot, OU=TV, O=OEFoot, L=Casablanca, ST=Casablanca, C=MA"
 
 echo ""
 echo "=== KEYSTORE_BASE64 (copy single line into GitHub Secret KEYSTORE_BASE64) ==="

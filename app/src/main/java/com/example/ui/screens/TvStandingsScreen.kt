@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
 import com.example.data.model.StandingRow
-import com.example.data.model.UiLayoutMode
 import com.example.ui.TvUiState
 import com.example.ui.components.LeagueBadgeImage
 import com.example.ui.components.TeamCrestImage
@@ -54,7 +53,7 @@ import com.example.ui.components.TvFilterPill
 import com.example.ui.components.tvSingleClick
 import com.example.ui.strings.AppStrings
 import com.example.ui.theme.BadgeMonoStyle
-import com.example.ui.theme.OELiveThemeTokens
+import com.example.ui.theme.OEFootThemeTokens
 
 /**
  * Standings tab positioned between Leagues and Settings.
@@ -65,14 +64,14 @@ import com.example.ui.theme.OELiveThemeTokens
 @Composable
 fun TvStandingsScreen(
   state: TvUiState,
+  isPhoneLayout: Boolean,
   strings: AppStrings,
   onSelectLeague: (String) -> Unit,
   onRefresh: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val lang = state.settings.language
-  val semantic = OELiveThemeTokens.colors
-  val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
+  val semantic = OEFootThemeTokens.colors
   val activeStandings = state.standingsList.firstOrNull {
     it.leagueKey == state.selectedStandingsLeagueKey
   } ?: state.standingsList.firstOrNull()
@@ -299,7 +298,7 @@ fun TvStandingsScreen(
 
 @Composable
 private fun StandingsHeaderRow(strings: AppStrings) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val headerColor = semantic.primaryTextColor.copy(alpha = 0.72f)
   Row(
     modifier = Modifier
@@ -349,7 +348,7 @@ private fun StandingsTableRow(
   language: AppLanguage,
 ) {
   var isFocused by remember { mutableStateOf(false) }
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val zoneColor = when {
     row.rank <= 4 -> Color(0xFF22C55E)
     totalRows >= 10 && row.rank > totalRows - 3 -> semantic.livePulse
@@ -445,7 +444,7 @@ private fun TableStatCell(
   color: Color,
   fontSizeScale: Float = 1.0f,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Text(
     text = text,
     modifier = Modifier.width(width),

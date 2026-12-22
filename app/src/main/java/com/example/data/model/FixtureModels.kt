@@ -321,6 +321,7 @@ enum class UiLayoutMode(
   val labelEn: String,
   val labelFr: String,
 ) {
+  AUTO("auto", "تلقائي (حسب الجهاز)", "Auto (Device)", "Auto (Appareil)"),
   TV("tv", "تصميم التلفاز", "TV Layout", "Mode TV"),
   PHONE("phone", "تصميم الهاتف", "Phone Layout", "Mode Téléphone");
 
@@ -330,9 +331,19 @@ enum class UiLayoutMode(
     AppLanguage.EN -> labelEn
   }
 
+  /**
+   * Resolves AUTO to TV on Android TV / Leanback devices and to PHONE on phones/tablets.
+   * Manual TV / PHONE selections are honored directly.
+   */
+  fun resolveForDevice(isTvDevice: Boolean): UiLayoutMode = when (this) {
+    AUTO -> if (isTvDevice) TV else PHONE
+    TV -> TV
+    PHONE -> PHONE
+  }
+
   companion object {
     fun fromCode(code: String?): UiLayoutMode =
-      entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: TV
+      entries.firstOrNull { it.code.equals(code?.trim(), ignoreCase = true) } ?: AUTO
   }
 }
 
@@ -701,7 +712,7 @@ data class TvSettings(
   val fontColorPreset: FontColorPreset = FontColorPreset.WHITE,
   val borderColorPreset: BorderColorPreset = BorderColorPreset.LIGHT_RED,
   val backgroundColorPreset: BackgroundColorPreset = BackgroundColorPreset.DEEP_BLACK,
-  val layoutMode: UiLayoutMode = UiLayoutMode.TV,
+  val layoutMode: UiLayoutMode = UiLayoutMode.AUTO,
   val customLeagueOrder: List<String> = emptyList(),
   val sourceConfigs: List<DataSourceConfig> = DataSourceConfig.DEFAULT_SOURCES,
   val fixturesUrl: String = DEFAULT_FIXTURES_URL,
@@ -715,9 +726,9 @@ data class TvSettings(
     const val AUTO_TIMEZONE_ID = "AUTO"
     const val DEFAULT_FONT_SIZE_PERCENT = 34
     const val DEFAULT_FIXTURES_URL =
-      "https://raw.githubusercontent.com/fagmixy/oelive/main/fixtures.json"
+      "https://raw.githubusercontent.com/fagmixy/oefoot/main/fixtures.json"
     const val DEFAULT_STANDINGS_URL =
-      "https://raw.githubusercontent.com/fagmixy/oelive/main/standings.json"
+      "https://raw.githubusercontent.com/fagmixy/oefoot/main/standings.json"
 
     /**
      * Maps slider value 1..100 comfortably to font scale 0.70..1.60:

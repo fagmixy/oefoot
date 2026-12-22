@@ -94,8 +94,8 @@ jobs:
             echo "No fixture or standings changes to commit."
             exit 0
           fi
-          git config user.name "oelive-bot"
-          git config user.email "oelive-bot@users.noreply.github.com"
+          git config user.name "oefoot-bot"
+          git config user.email "oefoot-bot@users.noreply.github.com"
           git add fixtures.json app/src/main/assets/fixtures.json standings.json app/src/main/assets/standings.json
           git commit -m "chore(data): sync clean 8-day fixtures.json and standings.json"
           git push

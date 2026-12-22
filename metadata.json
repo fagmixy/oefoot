@@ -1,6 +1,6 @@
 {
-  "name": "OELive",
-  "description": "Android TV live football fixtures and results across 24 prioritized leagues with full D-Pad remote navigation.",
+  "name": "OEFoot",
+  "description": "OEFoot live football fixtures, scores, and standings across 89 prioritized leagues for Android TV and Phone.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

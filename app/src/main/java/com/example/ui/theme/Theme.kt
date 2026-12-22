@@ -18,7 +18,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 @Immutable
-data class OELiveSemanticColors(
+data class OEFootSemanticColors(
   val livePulse: Color,
   val liveSurface: Color,
   val focusRing: Color,
@@ -34,7 +34,7 @@ data class OELiveSemanticColors(
   val isDark: Boolean,
 )
 
-private val DefaultDarkSemanticColors = OELiveSemanticColors(
+private val DefaultDarkSemanticColors = OEFootSemanticColors(
   livePulse = LivePulseRed,
   liveSurface = LivePulseRedDarkSurface,
   focusRing = Color(BorderColorPreset.LIGHT_RED.colorHex),
@@ -50,7 +50,7 @@ private val DefaultDarkSemanticColors = OELiveSemanticColors(
   isDark = true,
 )
 
-val LocalOELiveColors = staticCompositionLocalOf { DefaultDarkSemanticColors }
+val LocalOEFootColors = staticCompositionLocalOf { DefaultDarkSemanticColors }
 
 private fun contrastRatio(foreground: Color, background: Color): Float {
   val l1 = max(foreground.luminance(), background.luminance()) + 0.05f
@@ -71,7 +71,7 @@ private fun ensureReadableContrast(
 }
 
 @Composable
-fun OELiveTheme(
+fun OEFootTheme(
   darkTheme: Boolean = true,
   fontScalePreset: FontScalePreset = FontScalePreset.MEDIUM,
   fontScaleFloat: Float = fontScalePreset.scale,
@@ -103,7 +103,7 @@ fun OELiveTheme(
   }
   val clampedFontScale = remember(fontScaleFloat) { fontScaleFloat.coerceIn(0.70f, 1.60f) }
   val typography = remember(clampedFontScale) {
-    scaledOELiveTypography(clampedFontScale)
+    scaledOEFootTypography(clampedFontScale)
   }
 
   val colorScheme = remember(
@@ -165,7 +165,7 @@ fun OELiveTheme(
     resolvedKickoffText,
   ) {
     if (effectiveIsDark) {
-      OELiveSemanticColors(
+      OEFootSemanticColors(
         livePulse = LivePulseRed,
         liveSurface = LivePulseRedDarkSurface,
         focusRing = resolvedFocusRing,
@@ -181,7 +181,7 @@ fun OELiveTheme(
         isDark = true,
       )
     } else {
-      OELiveSemanticColors(
+      OEFootSemanticColors(
         livePulse = DeepCrimson,
         liveSurface = LivePulseRedLightSurface,
         focusRing = resolvedFocusRing,
@@ -199,7 +199,7 @@ fun OELiveTheme(
     }
   }
 
-  CompositionLocalProvider(LocalOELiveColors provides semanticColors) {
+  CompositionLocalProvider(LocalOEFootColors provides semanticColors) {
     MaterialTheme(
       colorScheme = colorScheme,
       typography = typography,
@@ -208,7 +208,7 @@ fun OELiveTheme(
   }
 }
 
-object OELiveThemeTokens {
-  val colors: OELiveSemanticColors
-    @Composable get() = LocalOELiveColors.current
+object OEFootThemeTokens {
+  val colors: OEFootSemanticColors
+    @Composable get() = LocalOEFootColors.current
 }

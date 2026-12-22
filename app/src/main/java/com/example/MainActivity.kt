@@ -1,7 +1,11 @@
 package com.example
 
+import android.app.UiModeManager
+import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.os.Bundle
 import android.provider.Settings
 import androidx.activity.ComponentActivity
@@ -89,12 +93,12 @@ import com.example.data.model.UpdateState
 import com.example.data.network.rememberNetworkStatus
 import com.example.data.remote.FixturesProvider
 import com.example.data.time.CasablancaTime
-import com.example.data.update.OELiveUpdater
+import com.example.data.update.OEFootUpdater
 import com.example.ui.TvDestination
 import com.example.ui.TvFixturesViewModel
 import com.example.ui.components.ExitConfirmationDialog
 import com.example.ui.components.NetworkStatusDialog
-import com.example.ui.components.OELiveBrandMark
+import com.example.ui.components.OEFootBrandMark
 import com.example.ui.components.TopClockChip
 import com.example.ui.components.TopNetworkBadge
 import com.example.ui.components.TvActionButton
@@ -107,8 +111,8 @@ import com.example.ui.screens.TvSettingsScreen
 import com.example.ui.screens.TvStandingsScreen
 import com.example.ui.strings.AppStrings
 import com.example.ui.strings.stringsFor
-import com.example.ui.theme.OELiveTheme
-import com.example.ui.theme.OELiveThemeTokens
+import com.example.ui.theme.OEFootTheme
+import com.example.ui.theme.OEFootThemeTokens
 
 class MainActivity : ComponentActivity() {
 
@@ -122,7 +126,7 @@ class MainActivity : ComponentActivity() {
     val settingsStore = SettingsStore(applicationContext)
     val provider = FixturesProvider(applicationContext)
     val repository = FixturesRepository(database.fixtureDao(), provider, settingsStore)
-    val updater = OELiveUpdater()
+    val updater = OEFootUpdater()
 
     viewModel = ViewModelProvider(
       this,
@@ -130,7 +134,7 @@ class MainActivity : ComponentActivity() {
     )[TvFixturesViewModel::class.java]
 
     setContent {
-      OELiveApp(
+      OEFootApp(
         viewModel = viewModel,
         onApplyOrientation = { isPhone ->
           requestedOrientation = if (isPhone) {
@@ -145,14 +149,22 @@ class MainActivity : ComponentActivity() {
   }
 }
 
+private fun isTelevisionDevice(context: Context): Boolean {
+  val uiModeManager = context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager
+  val isTvUiMode = uiModeManager?.currentModeType == Configuration.UI_MODE_TYPE_TELEVISION
+  val hasLeanback = context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+  return isTvUiMode || hasLeanback
+}
+
 @Composable
-private fun OELiveApp(
+private fun OEFootApp(
   viewModel: TvFixturesViewModel,
   onApplyOrientation: (Boolean) -> Unit,
   onExitApp: () -> Unit,
 ) {
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
+  val isTvDevice = remember(context) { isTelevisionDevice(context) }
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val strings = remember(state.settings.language) { stringsFor(state.settings.language) }
   val layoutDirection = if (state.settings.language == AppLanguage.AR) {
@@ -160,26 +172,28 @@ private fun OELiveApp(
   } else {
     LayoutDirection.Ltr
   }
-  val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
+  val effectiveLayoutMode = state.settings.layoutMode.resolveForDevice(isTvDevice)
+  val isPhoneLayout = effectiveLayoutMode == UiLayoutMode.PHONE
+  val use24Hour = state.settings.use24HourFormat
   val networkStatus by rememberNetworkStatus()
   var showNetworkDialog by remember { mutableStateOf(false) }
 
-  // Live 24-hour clock synchronized to active timezone (always 24h in Top Bar)
-  var currentClock24 by remember(state.settings.timezoneId) {
+  // Live clock synchronized to active timezone and 12h/24h setting
+  var currentClockText by remember(state.settings.timezoneId, use24Hour) {
     mutableStateOf(
       CasablancaTime.formatEpochTime(
         epochMillis = System.currentTimeMillis(),
-        use24Hour = true,
+        use24Hour = use24Hour,
         timezoneId = state.settings.timezoneId,
       ),
     )
   }
-  LaunchedEffect(lifecycleOwner, state.settings.timezoneId) {
+  LaunchedEffect(lifecycleOwner, state.settings.timezoneId, use24Hour) {
     lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
       while (isActive) {
-        currentClock24 = CasablancaTime.formatEpochTime(
+        currentClockText = CasablancaTime.formatEpochTime(
           epochMillis = System.currentTimeMillis(),
-          use24Hour = true,
+          use24Hour = use24Hour,
           timezoneId = state.settings.timezoneId,
         )
         delay(5_000L)
@@ -223,7 +237,7 @@ private fun OELiveApp(
   }
 
   CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
-    OELiveTheme(
+    OEFootTheme(
       darkTheme = state.settings.isDarkMode,
       fontScalePreset = state.settings.fontScalePreset,
       fontScaleFloat = state.settings.effectiveFontScale,
@@ -256,7 +270,7 @@ private fun OELiveApp(
                 liveCountNow = state.liveCountNow,
                 favoriteCount = state.favoriteCount,
                 isRefreshing = state.isRefreshing,
-                currentClock24 = currentClock24,
+                currentClock24 = currentClockText,
                 networkStatus = networkStatus,
                 strings = strings,
                 onToggleTheme = viewModel::toggleTheme,
@@ -271,7 +285,7 @@ private fun OELiveApp(
                 liveCountNow = state.liveCountNow,
                 favoriteCount = state.favoriteCount,
                 isRefreshing = state.isRefreshing,
-                currentClock24 = currentClock24,
+                currentClock24 = currentClockText,
                 networkStatus = networkStatus,
                 strings = strings,
                 onSelectTab = viewModel::selectTab,
@@ -384,7 +398,7 @@ private fun OELiveApp(
                     .testTag("status_banner"),
                   shape = RoundedCornerShape(10.dp),
                   color = MaterialTheme.colorScheme.surfaceVariant,
-                  border = BorderStroke(1.dp, OELiveThemeTokens.colors.cardBorder),
+                  border = BorderStroke(1.dp, OEFootThemeTokens.colors.cardBorder),
                 ) {
                   Row(
                     modifier = Modifier
@@ -421,6 +435,7 @@ private fun OELiveApp(
                   state = state,
                   isHomeMode = true,
                   isLiveOnlyMode = false,
+                  isPhoneLayout = isPhoneLayout,
                   strings = strings,
                   onSelectDay = viewModel::selectDay,
                   onSetFilter = viewModel::setMatchesFilter,
@@ -432,6 +447,7 @@ private fun OELiveApp(
                   state = state,
                   isHomeMode = false,
                   isLiveOnlyMode = true,
+                  isPhoneLayout = isPhoneLayout,
                   strings = strings,
                   onSelectDay = viewModel::selectDay,
                   onSetFilter = viewModel::setMatchesFilter,
@@ -443,6 +459,7 @@ private fun OELiveApp(
                   state = state,
                   isHomeMode = false,
                   isLiveOnlyMode = false,
+                  isPhoneLayout = isPhoneLayout,
                   strings = strings,
                   onSelectDay = viewModel::selectDay,
                   onSetFilter = viewModel::setMatchesFilter,
@@ -452,24 +469,26 @@ private fun OELiveApp(
                 )
                 TvDestination.LEAGUES -> TvLeaguesScreen(
                   state = state,
+                  isPhoneLayout = isPhoneLayout,
                   strings = strings,
                   onSelectCategory = viewModel::selectLeagueCategory,
                   onSelectLeague = viewModel::openLeague,
                   onBackToGrid = viewModel::closeLeagueDetail,
                   onToggleFavorite = viewModel::toggleFavorite,
-                  onMoveLeagueUp = viewModel::moveLeagueUp,
-                  onMoveLeagueDown = viewModel::moveLeagueDown,
-                  onMoveLeagueToTop = viewModel::moveLeagueToTop,
+                  onSaveCustomLeagueOrder = viewModel::saveCustomLeagueOrder,
                   onResetLeagueOrder = viewModel::resetLeagueOrder,
                 )
                 TvDestination.STANDINGS -> TvStandingsScreen(
                   state = state,
+                  isPhoneLayout = isPhoneLayout,
                   strings = strings,
                   onSelectLeague = viewModel::selectStandingsLeague,
                   onRefresh = viewModel::refreshStandings,
                 )
                 TvDestination.SETTINGS -> TvSettingsScreen(
                   state = state,
+                  isPhoneLayout = isPhoneLayout,
+                  isTvDevice = isTvDevice,
                   strings = strings,
                   onSetLanguage = viewModel::setLanguage,
                   onSetDarkMode = viewModel::setDarkMode,
@@ -565,7 +584,7 @@ private fun PhoneTopHeader(
   onOpenNetworkDialog: () -> Unit,
   onRefresh: () -> Unit,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Surface(
     modifier = Modifier
       .fillMaxWidth()
@@ -585,7 +604,7 @@ private fun PhoneTopHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
-        OELiveBrandMark(modifier = Modifier.testTag("phone_brand_logo"))
+        OEFootBrandMark(modifier = Modifier.testTag("phone_brand_logo"))
         TopClockChip(
           time24 = currentClock24,
           compact = true,
@@ -655,7 +674,7 @@ private fun CompactHeaderAction(
   modifier: Modifier = Modifier,
 ) {
   var isFocused by remember { mutableStateOf(false) }
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Surface(
     modifier = modifier
       .size(48.dp)
@@ -699,7 +718,7 @@ private fun PhoneBottomNavBar(
   strings: AppStrings,
   onSelectTab: (TvDestination) -> Unit,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Surface(
     modifier = Modifier
       .fillMaxWidth()
@@ -783,7 +802,7 @@ private fun PhoneBottomNavItem(
   modifier: Modifier = Modifier,
 ) {
   var isFocused by remember { mutableStateOf(false) }
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val fg = if (selected || isFocused) semantic.primaryTextColor else semantic.primaryTextColor.copy(alpha = 0.68f)
 
   Surface(

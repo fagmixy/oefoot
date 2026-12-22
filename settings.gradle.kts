@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "OELive"
+rootProject.name = "OEFoot"
 
 include(":app")

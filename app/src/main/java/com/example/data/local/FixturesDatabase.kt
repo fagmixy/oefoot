@@ -112,7 +112,7 @@ abstract class FixturesDatabase : RoomDatabase() {
         instance ?: Room.databaseBuilder(
           context.applicationContext,
           FixturesDatabase::class.java,
-          "oelive_fixtures.db",
+          "oefoot_fixtures.db",
         )
           .fallbackToDestructiveMigration(dropAllTables = true)
           .build()

@@ -31,7 +31,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DayBucket
 import com.example.data.model.MatchesFilter
-import com.example.data.model.UiLayoutMode
 import com.example.data.time.CasablancaTime
 import com.example.ui.TvUiState
 import com.example.ui.components.LeagueSectionHeader
@@ -41,7 +40,7 @@ import com.example.ui.components.PhoneMatchCard
 import com.example.ui.components.TvActionButton
 import com.example.ui.components.TvFilterPill
 import com.example.ui.strings.AppStrings
-import com.example.ui.theme.OELiveThemeTokens
+import com.example.ui.theme.OEFootThemeTokens
 
 /**
  * Matches / Home / Live screen.
@@ -53,6 +52,7 @@ fun TvMatchesScreen(
   state: TvUiState,
   isHomeMode: Boolean,
   isLiveOnlyMode: Boolean,
+  isPhoneLayout: Boolean,
   strings: AppStrings,
   onSelectDay: (DayBucket) -> Unit,
   onSetFilter: (MatchesFilter) -> Unit,
@@ -64,8 +64,7 @@ fun TvMatchesScreen(
   val lang = state.settings.language
   val use24Hour = state.settings.use24HourFormat
   val timezoneId = state.settings.timezoneId
-  val isPhoneLayout = state.settings.layoutMode == UiLayoutMode.PHONE
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   val activeGroups = if (isLiveOnlyMode) state.liveGroupedMatches else state.groupedMatches
 
   LazyColumn(
@@ -227,7 +226,7 @@ private fun EmptyMatchesCard(
   onRefresh: () -> Unit,
   onGoToWeekSchedule: () -> Unit,
 ) {
-  val semantic = OELiveThemeTokens.colors
+  val semantic = OEFootThemeTokens.colors
   Surface(
     modifier = Modifier
       .fillMaxWidth()

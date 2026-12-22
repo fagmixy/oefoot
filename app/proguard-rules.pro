@@ -1,4 +1,4 @@
-# OELive Release ProGuard / R8 Rules
+# OEFoot Release ProGuard / R8 Rules
 -keepattributes Signature,InnerClasses,EnclosingMethod,*Annotation*,RuntimeVisibleAnnotations,RuntimeVisibleParameterAnnotations
 -keepattributes SourceFile,LineNumberTable
 

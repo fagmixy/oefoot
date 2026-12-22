@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-OELive Background Fixtures & Standings Collector (v3)
+OEFoot Background Fixtures & Standings Collector (v3)
 -----------------------------------------------------
 Collects clean match metadata (full EN/AR team names, scores, kickoff time 24h,
 epoch millis, status, live minute, league key, club/league logos, country flag URL,
@@ -49,7 +49,7 @@ PRIMARY_TIMEOUT_SECONDS = 10
 FALLBACK_TIMEOUT_SECONDS = 8
 WINDOW_OFFSETS = (-1, 0, 1, 2, 3, 4, 5, 6)
 STATUS_SORT_ORDER = {"LIVE": 0, "UPCOMING": 1, "FINISHED": 2}
-USER_AGENT = "Mozilla/5.0 (compatible; OELiveCollector/3.0)"
+USER_AGENT = "Mozilla/5.0 (compatible; OEFootCollector/3.0)"
 
 # Canonical 10 source IDs matching DataSourceConfig.DEFAULT_SOURCES in Android
 SOURCE_PRIORITY_ORDER = [
@@ -951,7 +951,7 @@ def write_atomic_json(path: Path, payload: Dict[str, Any]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="OELive fixtures & standings collector (8-day / 46-league / 10-source)")
+    parser = argparse.ArgumentParser(description="OEFoot fixtures & standings collector (8-day / 46-league / 10-source)")
     parser.add_argument("--output", default="fixtures.json", help="Primary output fixtures.json path")
     parser.add_argument("--sync-assets", default="", help="Optional asset copy path for fixtures.json")
     parser.add_argument("--standings-output", default="standings.json", help="Primary output standings.json path")
