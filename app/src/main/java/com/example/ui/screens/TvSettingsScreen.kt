@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Public
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -42,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -53,15 +55,18 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.data.model.AppLanguage
 import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
 import com.example.data.model.FontColorPreset
+import com.example.data.model.SignatureStatus
 import com.example.data.model.TvSettings
 import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
@@ -626,6 +631,10 @@ private fun UpdatesCard(
   modifier: Modifier = Modifier,
 ) {
   val semantic = OEFootThemeTokens.colors
+  val context = LocalContext.current
+  val installedFingerprint = remember(context) {
+    OEFootUpdater.getInstalledSignatureFingerprint(context)
+  }
   SettingsSurfaceCard(modifier = modifier) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
       Row(
@@ -656,6 +665,48 @@ private fun UpdatesCard(
         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
       )
+
+      installedFingerprint?.let { fp ->
+        Surface(
+          modifier = Modifier
+            .fillMaxWidth()
+            .testTag("settings_installed_fingerprint_card"),
+          shape = RoundedCornerShape(10.dp),
+          color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f),
+          border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.55f)),
+        ) {
+          Column(
+            modifier = Modifier
+              .fillMaxWidth()
+              .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+          ) {
+            Row(
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+              Icon(
+                imageVector = Icons.Rounded.VerifiedUser,
+                contentDescription = strings.settingsSigningFingerprintLabel,
+                tint = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.size(16.dp),
+              )
+              Text(
+                text = strings.settingsSigningFingerprintLabel,
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+              )
+            }
+            CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+              Text(
+                text = OEFootUpdater.formatShortFingerprint(fp),
+                style = BadgeMonoStyle.copy(fontWeight = FontWeight.Bold),
+                color = semantic.primaryTextColor,
+              )
+            }
+          }
+        }
+      }
 
       TvActionButton(
         label = if (updateState is UpdateState.Checking) {
@@ -705,6 +756,66 @@ private fun UpdatesCard(
                   color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
               }
+              if (updateState.signatureStatus == SignatureStatus.MATCH) {
+                val verifiedColor = Color(0xFF16A34A)
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Rounded.VerifiedUser,
+                    contentDescription = strings.settingsSigningVerified,
+                    tint = verifiedColor,
+                    modifier = Modifier.size(16.dp),
+                  )
+                  Text(
+                    text = strings.settingsSigningVerified,
+                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                    color = verifiedColor,
+                  )
+                }
+              } else if (updateState.signatureStatus == SignatureStatus.MISMATCH) {
+                Surface(
+                  modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("settings_sig_mismatch_warning"),
+                  shape = RoundedCornerShape(10.dp),
+                  color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.85f),
+                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.error),
+                ) {
+                  Column(
+                    modifier = Modifier
+                      .fillMaxWidth()
+                      .padding(10.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                  ) {
+                    Text(
+                      text = strings.settingsSigningMismatchTitle,
+                      style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                      color = MaterialTheme.colorScheme.error,
+                    )
+                    Text(
+                      text = strings.settingsSigningMismatchHint,
+                      style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                      color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                    updateState.expectedFingerprint?.let { fp ->
+                      Text(
+                        text = strings.settingsUpdateFingerprintLabel,
+                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                        color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
+                      )
+                      CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                        Text(
+                          text = OEFootUpdater.formatShortFingerprint(fp),
+                          style = BadgeMonoStyle.copy(fontWeight = FontWeight.Bold),
+                          color = MaterialTheme.colorScheme.error,
+                        )
+                      }
+                    }
+                  }
+                }
+              }
               if (cleanNotes.isNotBlank()) {
                 Text(
                   text = cleanNotes.take(180),
@@ -712,7 +823,7 @@ private fun UpdatesCard(
                   color = MaterialTheme.colorScheme.onPrimaryContainer,
                 )
               }
-              if (!updateState.apkDownloadUrl.isNullOrBlank()) {
+              if (!updateState.apkDownloadUrl.isNullOrBlank() && updateState.signatureStatus != SignatureStatus.MISMATCH) {
                 TvActionButton(
                   label = strings.settingsDownloadUpdate,
                   icon = Icons.Outlined.CloudDownload,
@@ -808,15 +919,81 @@ private fun UpdatesCard(
           }
         }
         is UpdateState.Error -> {
-          Text(
-            text = if (updateState.isSignatureMismatch) {
-              strings.settingsSignatureMismatch
-            } else {
-              strings.settingsUpdateError(OEFootUpdater.sanitizeReleaseNotes(updateState.message).ifBlank { updateState.message })
-            },
-            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            color = MaterialTheme.colorScheme.error,
-          )
+          if (updateState.isSignatureMismatch) {
+            Surface(
+              modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_signature_mismatch_error"),
+              shape = RoundedCornerShape(12.dp),
+              color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.78f),
+              border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
+            ) {
+              Column(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+              ) {
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Rounded.Warning,
+                    contentDescription = strings.settingsSigningMismatchTitle,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(18.dp),
+                  )
+                  Text(
+                    text = strings.settingsSigningMismatchTitle,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.error,
+                  )
+                }
+                Text(
+                  text = strings.settingsSignatureMismatch,
+                  style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                  color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+                (updateState.installedFingerprint ?: installedFingerprint)?.let { fp ->
+                  Text(
+                    text = strings.settingsInstalledFingerprintLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
+                  )
+                  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(
+                      text = OEFootUpdater.formatShortFingerprint(fp),
+                      style = BadgeMonoStyle.copy(fontWeight = FontWeight.Bold),
+                      color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                  }
+                }
+                updateState.archiveFingerprint?.let { fp ->
+                  Text(
+                    text = strings.settingsUpdateFingerprintLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
+                  )
+                  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(
+                      text = OEFootUpdater.formatShortFingerprint(fp),
+                      style = BadgeMonoStyle.copy(fontWeight = FontWeight.Bold),
+                      color = MaterialTheme.colorScheme.error,
+                    )
+                  }
+                }
+              }
+            }
+          } else {
+            Text(
+              text = strings.settingsUpdateError(
+                OEFootUpdater.sanitizeReleaseNotes(updateState.message).ifBlank { updateState.message },
+              ),
+              style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+              color = MaterialTheme.colorScheme.error,
+            )
+          }
         }
         UpdateState.Idle, UpdateState.Checking -> Unit
       }

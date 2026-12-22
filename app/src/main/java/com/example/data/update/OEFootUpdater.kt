@@ -2,12 +2,14 @@ package com.example.data.update
 
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.example.BuildConfig
+import com.example.data.model.SignatureStatus
 import com.example.data.model.UpdateState
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
@@ -16,6 +18,8 @@ import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.security.MessageDigest
+import java.util.Locale
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -64,7 +68,9 @@ class OEFootUpdater(
 
   private val adapter = moshi.adapter(GitHubReleaseDto::class.java)
 
-  suspend fun checkForUpdates(): UpdateState = withContext(Dispatchers.IO) {
+  suspend fun checkForUpdates(
+    installedFingerprint: String? = null,
+  ): UpdateState = withContext(Dispatchers.IO) {
     runCatching {
       val request = Request.Builder()
         .url(LATEST_RELEASE_API)
@@ -89,6 +95,16 @@ class OEFootUpdater(
           } ?: release.assets.firstOrNull {
             it.name.endsWith(".apk", ignoreCase = true)
           }
+          val certAsset = release.assets.firstOrNull {
+            it.name.equals(PREFERRED_CERT_SHA256_NAME, ignoreCase = true)
+          } ?: release.assets.firstOrNull {
+            it.name.endsWith(".cert.sha256", ignoreCase = true)
+          }
+          val expectedFingerprint = certAsset?.browserDownloadUrl
+            ?.takeIf { it.startsWith("https://", ignoreCase = true) }
+            ?.let { fetchExpectedCertSha256(it) }
+          val normalizedInstalled = normalizeSha256(installedFingerprint)
+          val sigStatus = compareFingerprints(normalizedInstalled, expectedFingerprint)
           val targetUrl = release.htmlUrl.takeIf { it.startsWith("https://") }
             ?: RELEASES_PAGE_FALLBACK
           val apkUrl = apkAsset?.browserDownloadUrl?.takeIf {
@@ -106,6 +122,9 @@ class OEFootUpdater(
             apkDownloadUrl = apkUrl,
             apkFileName = apkAsset?.name,
             apkSizeBytes = apkAsset?.size?.takeIf { it > 0L },
+            installedFingerprint = normalizedInstalled,
+            expectedFingerprint = expectedFingerprint,
+            signatureStatus = sigStatus,
           )
         } else {
           UpdateState.UpToDate(currentClean)
@@ -115,6 +134,18 @@ class OEFootUpdater(
       UpdateState.Error(err.message ?: "Network error")
     }
   }
+
+  private fun fetchExpectedCertSha256(url: String): String? = runCatching {
+    val request = Request.Builder()
+      .url(url)
+      .header("User-Agent", "OEFoot-AndroidTV/${BuildConfig.VERSION_NAME}")
+      .build()
+    client.newCall(request).execute().use { response ->
+      if (!response.isSuccessful) return@use null
+      val text = response.body?.string()?.trim() ?: return@use null
+      normalizeSha256(text)
+    }
+  }.getOrNull()
 
   suspend fun downloadAndVerifyApk(
     context: Context,
@@ -216,8 +247,15 @@ class OEFootUpdater(
       archiveInfo.versionCode.toLong()
     }
 
-    if (!signaturesCompatible(context, archiveInfo)) {
-      throw SignatureMismatchException("INSTALL_FAILED_UPDATE_INCOMPATIBLE")
+    val installedFingerprint = getInstalledSignatureFingerprint(context)
+    val archiveFingerprint = extractApkSignatureFingerprint(archiveInfo)
+    if (!signaturesCompatible(context, archiveInfo, installedFingerprint, archiveFingerprint)) {
+      apkFile.delete()
+      throw SignatureMismatchException(
+        message = "INSTALL_FAILED_UPDATE_INCOMPATIBLE",
+        installedFingerprint = installedFingerprint,
+        archiveFingerprint = archiveFingerprint,
+      )
     }
 
     return VerifiedApkInfo(
@@ -230,7 +268,9 @@ class OEFootUpdater(
 
   private fun signaturesCompatible(
     context: Context,
-    archiveInfo: android.content.pm.PackageInfo,
+    archiveInfo: PackageInfo,
+    installedFingerprint: String?,
+    archiveFingerprint: String?,
   ): Boolean {
     return runCatching {
       val pm = context.packageManager
@@ -239,20 +279,21 @@ class OEFootUpdater(
           context.packageName,
           PackageManager.GET_SIGNING_CERTIFICATES,
         )
-        val installedSigs = installedInfo.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
-        val archiveSigs = archiveInfo.signingInfo?.apkContentsSigners?.map { it.toCharsString() }?.toSet()
-        if (installedSigs.isNullOrEmpty() || archiveSigs.isNullOrEmpty()) return@runCatching true
-        installedSigs == archiveSigs
+        val installedSet = extractAllSha256Fingerprints(installedInfo)
+        val archiveSet = extractAllSha256Fingerprints(archiveInfo)
+        if (installedSet.isNotEmpty() && archiveSet.isNotEmpty()) {
+          return@runCatching installedSet == archiveSet
+        }
       } else {
         @Suppress("DEPRECATION")
         val installedInfo = pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
-        @Suppress("DEPRECATION")
-        val installedSigs = installedInfo.signatures?.map { it.toCharsString() }?.toSet()
-        @Suppress("DEPRECATION")
-        val archiveSigs = archiveInfo.signatures?.map { it.toCharsString() }?.toSet()
-        if (installedSigs.isNullOrEmpty() || archiveSigs.isNullOrEmpty()) return@runCatching true
-        installedSigs == archiveSigs
+        val installedSet = extractAllSha256Fingerprints(installedInfo)
+        val archiveSet = extractAllSha256Fingerprints(archiveInfo)
+        if (installedSet.isNotEmpty() && archiveSet.isNotEmpty()) {
+          return@runCatching installedSet == archiveSet
+        }
       }
+      compareFingerprints(installedFingerprint, archiveFingerprint) != SignatureStatus.MISMATCH
     }.getOrDefault(true)
   }
 
@@ -319,13 +360,19 @@ class OEFootUpdater(
     return 0
   }
 
-  class SignatureMismatchException(message: String) : IOException(message)
+  class SignatureMismatchException(
+    message: String,
+    val installedFingerprint: String? = null,
+    val archiveFingerprint: String? = null,
+  ) : IOException(message)
 
   companion object {
     const val LATEST_RELEASE_API = "https://api.github.com/repos/fagmixy/oefoot/releases/latest"
     const val RELEASES_PAGE_FALLBACK = "https://github.com/fagmixy/oefoot/releases/latest"
     const val PREFERRED_APK_NAME = "OEFoot-TV-release.apk"
+    const val PREFERRED_CERT_SHA256_NAME = "OEFoot-TV-release.cert.sha256"
     private const val MIN_APK_BYTES = 100_000L
+    private val HEX_CLEAN_REGEX = Regex("""[^0-9A-Fa-f]""")
 
     private val MARKDOWN_LINK_REGEX = Regex("""\[([^\]]+)]\((https?://[^)]+)\)""")
     private val URL_REGEX = Regex("""(?i)\bhttps?://\S+|\bwww\.\S+|\bgithub\.com/\S+""")
@@ -360,6 +407,84 @@ class OEFootUpdater(
         }
         .toList()
       return cleanedLines.joinToString("\n").trim()
+    }
+
+    /**
+     * Normalizes any raw SHA-256 hex certificate string (with or without colons/spaces/dashes)
+     * into uppercase colon-separated pairs: `AA:BB:CC:...` (64 hex chars). Returns null if invalid.
+     */
+    fun normalizeSha256(raw: String?): String? {
+      if (raw.isNullOrBlank()) return null
+      val candidateLine = raw.lineSequence()
+        .map { it.trim() }
+        .firstOrNull { it.isNotEmpty() }
+        ?: return null
+      val cleaned = candidateLine
+        .replaceFirst(Regex("""(?i)^sha-?256\s*:\s*"""), "")
+        .replace(HEX_CLEAN_REGEX, "")
+        .uppercase(Locale.US)
+      if (cleaned.length != 64) return null
+      return cleaned.chunked(2).joinToString(":")
+    }
+
+    /**
+     * Compares two SHA-256 certificate fingerprints safely and returns MATCH, MISMATCH, or UNKNOWN.
+     */
+    fun compareFingerprints(installed: String?, candidate: String?): SignatureStatus {
+      val normInstalled = normalizeSha256(installed)
+      val normCandidate = normalizeSha256(candidate)
+      if (normInstalled == null || normCandidate == null) return SignatureStatus.UNKNOWN
+      return if (normInstalled == normCandidate) SignatureStatus.MATCH else SignatureStatus.MISMATCH
+    }
+
+    /**
+     * Formats a canonical SHA-256 fingerprint into a compact, readable label for TV/Phone displays
+     * (e.g. `AA:BB:CC:DD … 11:22:33:44`).
+     */
+    fun formatShortFingerprint(raw: String?): String {
+      val normalized = normalizeSha256(raw) ?: return ""
+      val parts = normalized.split(":")
+      return if (parts.size == 32) {
+        "${parts.take(4).joinToString(":")} … ${parts.takeLast(4).joinToString(":")}"
+      } else {
+        normalized
+      }
+    }
+
+    fun getInstalledSignatureFingerprint(context: Context): String? = runCatching {
+      val pm = context.packageManager
+      val pkgInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+      } else {
+        @Suppress("DEPRECATION")
+        pm.getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES)
+      }
+      extractApkSignatureFingerprint(pkgInfo)
+    }.getOrNull()
+
+    fun extractApkSignatureFingerprint(packageInfo: PackageInfo): String? =
+      extractAllSha256Fingerprints(packageInfo).firstOrNull()
+
+    private fun extractAllSha256Fingerprints(packageInfo: PackageInfo): Set<String> {
+      val rawSignatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+        val info = packageInfo.signingInfo ?: return emptySet()
+        if (info.hasMultipleSigners()) {
+          info.apkContentsSigners
+        } else {
+          info.apkContentsSigners ?: info.signingCertificateHistory
+        }
+      } else {
+        @Suppress("DEPRECATION")
+        packageInfo.signatures
+      } ?: return emptySet()
+
+      val md = MessageDigest.getInstance("SHA-256")
+      return rawSignatures.mapNotNull { sig ->
+        runCatching {
+          val digest = md.digest(sig.toByteArray())
+          digest.joinToString(":") { b -> String.format(Locale.US, "%02X", b) }
+        }.getOrNull()
+      }.toSet()
     }
   }
 }

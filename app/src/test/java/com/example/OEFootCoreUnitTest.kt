@@ -8,6 +8,7 @@ import com.example.data.model.FixtureSourceSnapshotDto
 import com.example.data.model.LeagueCategory
 import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
+import com.example.data.model.SignatureStatus
 import com.example.data.model.TvSettings
 import com.example.data.model.UiLayoutMode
 import com.example.data.model.applyCustomLeagueOrder
@@ -285,6 +286,26 @@ class OEFootCoreUnitTest {
     assertFalse(sanitized.contains("oelive", ignoreCase = true))
     assertTrue(sanitized.contains("OEFoot"))
     assertTrue(sanitized.contains("Improved performance and standings."))
+  }
+
+  @Test
+  fun updater_normalizesAndComparesSha256Fingerprints() {
+    val rawColon = "aa:bb:cc:dd:ee:ff:00:11:22:33:44:55:66:77:88:99:10:20:30:40:50:60:70:80:90:a0:b0:c0:d0:e0:f0:12"
+    val rawNoColon = "AABBCCDDEEFF00112233445566778899102030405060708090A0B0C0D0E0F012"
+    val rawPrefixed = "SHA256: $rawColon\n"
+    val other = "11:22:33:44:55:66:77:88:99:00:aa:bb:cc:dd:ee:ff:10:20:30:40:50:60:70:80:90:a0:b0:c0:d0:e0:f0:99"
+
+    val normalized = OEFootUpdater.normalizeSha256(rawNoColon)
+    assertNotNull(normalized)
+    assertEquals(normalized, OEFootUpdater.normalizeSha256(rawColon))
+    assertEquals(normalized, OEFootUpdater.normalizeSha256(rawPrefixed))
+    assertNull(OEFootUpdater.normalizeSha256("not-a-valid-sha256"))
+    assertEquals("AA:BB:CC:DD … D0:E0:F0:12", OEFootUpdater.formatShortFingerprint(rawNoColon))
+
+    assertEquals(SignatureStatus.MATCH, OEFootUpdater.compareFingerprints(rawColon, rawNoColon))
+    assertEquals(SignatureStatus.MISMATCH, OEFootUpdater.compareFingerprints(rawColon, other))
+    assertEquals(SignatureStatus.UNKNOWN, OEFootUpdater.compareFingerprints(rawColon, null))
+    assertEquals(SignatureStatus.UNKNOWN, OEFootUpdater.compareFingerprints(null, other))
   }
 
   @Test

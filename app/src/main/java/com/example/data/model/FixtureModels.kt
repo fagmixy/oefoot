@@ -739,6 +739,12 @@ data class TvSettings(
   }
 }
 
+enum class SignatureStatus {
+  MATCH,
+  MISMATCH,
+  UNKNOWN,
+}
+
 sealed interface UpdateState {
   data object Idle : UpdateState
   data object Checking : UpdateState
@@ -751,6 +757,9 @@ sealed interface UpdateState {
     val apkDownloadUrl: String?,
     val apkFileName: String?,
     val apkSizeBytes: Long?,
+    val installedFingerprint: String? = null,
+    val expectedFingerprint: String? = null,
+    val signatureStatus: SignatureStatus = SignatureStatus.UNKNOWN,
   ) : UpdateState
   data class Downloading(
     val latestVersion: String,
@@ -772,5 +781,7 @@ sealed interface UpdateState {
   data class Error(
     val message: String,
     val isSignatureMismatch: Boolean = false,
+    val installedFingerprint: String? = null,
+    val archiveFingerprint: String? = null,
   ) : UpdateState
 }

@@ -67,10 +67,11 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          EXPECTED_SHA256: ${{ secrets.KEYSTORE_SHA256 }}
         run: |
           set -euo pipefail
           if [ -z "${KEYSTORE_BASE64}" ]; then
-            echo "::error::Missing required GitHub Secret: KEYSTORE_BASE64. Aborting to prevent mismatched OTA signatures."
+            echo "::error::Missing required GitHub Secret: KEYSTORE_BASE64. Add your original keystore (Base64 single line) under Settings -> Secrets and variables -> Actions. Aborting to prevent mismatched OTA signatures."
             exit 1
           fi
           if [ -z "${KEYSTORE_PASSWORD}" ]; then
@@ -88,7 +89,7 @@ jobs:
 
           KEYSTORE_FILE="${GITHUB_WORKSPACE}/my-upload-key.jks"
           if ! printf '%s' "${KEYSTORE_BASE64}" | tr -d '\r\n ' | base64 --decode > "${KEYSTORE_FILE}"; then
-            echo "::error::Failed to decode KEYSTORE_BASE64. Secret appears corrupted."
+            echo "::error::Failed to decode KEYSTORE_BASE64. Make sure it is valid single-line Base64 without extra text or quotes."
             exit 1
           fi
           if [ ! -s "${KEYSTORE_FILE}" ]; then
@@ -96,13 +97,44 @@ jobs:
             exit 1
           fi
 
-          if ! keytool -list -keystore "${KEYSTORE_FILE}" -storepass "${KEYSTORE_PASSWORD}" -alias "${KEY_ALIAS}" > /dev/null 2>&1; then
-            echo "::error::Keystore integrity check failed: cannot open keystore or find alias '${KEY_ALIAS}' with provided credentials."
+          # Step 1: Verify keystore opens with KEYSTORE_PASSWORD
+          if ! keytool -list -keystore "${KEYSTORE_FILE}" -storepass "${KEYSTORE_PASSWORD}" > /dev/null 2>&1; then
+            echo "::error::Cannot open keystore with KEYSTORE_PASSWORD. Verify KEYSTORE_BASE64 and KEYSTORE_PASSWORD."
             exit 1
           fi
 
+          # Step 2: Verify KEY_ALIAS exists inside the keystore and extract public SHA-256 fingerprint
+          CERT_INFO=$(keytool -list -v -keystore "${KEYSTORE_FILE}" -storepass "${KEYSTORE_PASSWORD}" -alias "${KEY_ALIAS}" 2>&1 || true)
+          if ! printf '%s' "${CERT_INFO}" | grep -q "SHA256:"; then
+            echo "::error::Key alias '${KEY_ALIAS}' was not found or its certificate could not be read. Check KEY_ALIAS (case-sensitive)."
+            exit 1
+          fi
+
+          CERT_SHA256=$(printf '%s\n' "${CERT_INFO}" | grep -m1 "SHA256:" | sed -E 's/.*SHA256:\s*//' | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')
+          if [ -z "${CERT_SHA256}" ]; then
+            echo "::error::Could not extract public SHA-256 certificate fingerprint."
+            exit 1
+          fi
+
+          # Optional safety lock: if KEYSTORE_SHA256 secret is configured, abort if the keystore differs
+          if [ -n "${EXPECTED_SHA256}" ]; then
+            NORM_EXPECTED=$(printf '%s' "${EXPECTED_SHA256}" | tr -d '[:space:]:-' | tr '[:lower:]' '[:upper:]')
+            NORM_ACTUAL=$(printf '%s' "${CERT_SHA256}" | tr -d '[:space:]:-' | tr '[:lower:]' '[:upper:]')
+            if [ "${NORM_EXPECTED}" != "${NORM_ACTUAL}" ]; then
+              echo "::error::Keystore SHA-256 mismatch! Actual=${CERT_SHA256} does not match KEYSTORE_SHA256 secret. Aborting to prevent INSTALL_FAILED_UPDATE_INCOMPATIBLE."
+              exit 1
+            fi
+            echo "Optional KEYSTORE_SHA256 lock verified."
+          fi
+
           echo "keystore_path=${KEYSTORE_FILE}" >> "$GITHUB_OUTPUT"
-          echo "Signing keystore validated from GitHub Secrets (alias: ${KEY_ALIAS})."
+          echo "cert_sha256=${CERT_SHA256}" >> "$GITHUB_OUTPUT"
+          echo "Signing keystore validated (alias: ${KEY_ALIAS}, SHA-256: ${CERT_SHA256})."
+          {
+            echo "### Release Signing Certificate"
+            echo "- Alias: \`${KEY_ALIAS}\`"
+            echo "- SHA-256: \`${CERT_SHA256}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build release APK
         env:
@@ -117,7 +149,9 @@ jobs:
             -Pandroid.injected.signing.key.alias="${KEY_ALIAS}" \
             -Pandroid.injected.signing.key.password="${KEY_PASSWORD}"
 
-      - name: Copy APK to OEFoot-TV-release.apk
+      - name: Copy APK, verify signature, and generate SHA-256 metadata
+        env:
+          EXPECTED_CERT_SHA256: ${{ steps.signing.outputs.cert_sha256 }}
         run: |
           mkdir -p dist
           if [ ! -f app/build/outputs/apk/release/app-release.apk ]; then
@@ -126,7 +160,35 @@ jobs:
             exit 1
           fi
           cp app/build/outputs/apk/release/app-release.apk dist/OEFoot-TV-release.apk
+
+          # Verify built APK certificate matches the validated keystore SHA-256
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)
+          ACTUAL_APK_SHA256=""
+          if [ -n "${APKSIGNER}" ] && [ -x "${APKSIGNER}" ]; then
+            RAW_SIG=$("${APKSIGNER}" verify --print-certs dist/OEFoot-TV-release.apk 2>&1 | grep -m1 "certificate SHA-256 digest:" | sed -E 's/.*digest:\s*//' | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]' || true)
+            if [ -n "${RAW_SIG}" ]; then
+              ACTUAL_APK_SHA256=$(printf '%s' "${RAW_SIG}" | sed 's/../&:/g; s/:$//')
+            fi
+          fi
+          if [ -z "${ACTUAL_APK_SHA256}" ]; then
+            ACTUAL_APK_SHA256=$(keytool -printcert -jarfile dist/OEFoot-TV-release.apk 2>/dev/null | grep -m1 "SHA256:" | sed -E 's/.*SHA256:\s*//' | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]' || true)
+          fi
+
+          if [ -z "${ACTUAL_APK_SHA256}" ]; then
+            echo "::error::Unable to verify signing certificate of built OEFoot-TV-release.apk."
+            exit 1
+          fi
+
+          NORM_EXPECTED=$(printf '%s' "${EXPECTED_CERT_SHA256}" | tr -d '[:space:]:-' | tr '[:lower:]' '[:upper:]')
+          NORM_ACTUAL=$(printf '%s' "${ACTUAL_APK_SHA256}" | tr -d '[:space:]:-' | tr '[:lower:]' '[:upper:]')
+          if [ "${NORM_EXPECTED}" != "${NORM_ACTUAL}" ]; then
+            echo "::error::Built APK signature (${ACTUAL_APK_SHA256}) does not match keystore certificate (${EXPECTED_CERT_SHA256})."
+            exit 1
+          fi
+
+          printf '%s\n' "${ACTUAL_APK_SHA256}" > dist/OEFoot-TV-release.cert.sha256
           sha256sum dist/OEFoot-TV-release.apk > dist/OEFoot-TV-release.apk.sha256
+          echo "Verified built APK SHA-256 certificate: ${ACTUAL_APK_SHA256}"
           ls -lh dist/
 
       - name: Determine Release Tag
@@ -149,6 +211,7 @@ jobs:
           files: |
             dist/OEFoot-TV-release.apk
             dist/OEFoot-TV-release.apk.sha256
+            dist/OEFoot-TV-release.cert.sha256
           make_latest: "true"
           generate_release_notes: true
 

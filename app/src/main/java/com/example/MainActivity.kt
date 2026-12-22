@@ -165,6 +165,7 @@ private fun OEFootApp(
   val context = LocalContext.current
   val lifecycleOwner = LocalLifecycleOwner.current
   val isTvDevice = remember(context) { isTelevisionDevice(context) }
+  val installedFingerprint = remember(context) { OEFootUpdater.getInstalledSignatureFingerprint(context) }
   val state by viewModel.uiState.collectAsStateWithLifecycle()
   val strings = remember(state.settings.language) { stringsFor(state.settings.language) }
   val layoutDirection = if (state.settings.language == AppLanguage.AR) {
@@ -206,11 +207,15 @@ private fun OEFootApp(
     onApplyOrientation(isPhoneLayout)
   }
 
+  LaunchedEffect(installedFingerprint) {
+    viewModel.setInstalledSignatureFingerprint(installedFingerprint)
+  }
+
   // Automatically re-check for newer GitHub Releases when returning to foreground (throttled)
-  DisposableEffect(lifecycleOwner) {
+  DisposableEffect(lifecycleOwner, installedFingerprint) {
     val observer = LifecycleEventObserver { _, event ->
       if (event == Lifecycle.Event.ON_RESUME) {
-        viewModel.checkForUpdatesIfStale()
+        viewModel.checkForUpdatesIfStale(installedFingerprint)
       }
     }
     lifecycleOwner.lifecycle.addObserver(observer)
@@ -503,7 +508,12 @@ private fun OEFootApp(
                   onMoveSourceDown = viewModel::moveSourceDown,
                   onToggleSourceEnabled = viewModel::toggleSourceEnabled,
                   onRefresh = { viewModel.refreshFixtures(silent = false) },
-                  onCheckForUpdates = { viewModel.checkForUpdates(silent = false) },
+                  onCheckForUpdates = {
+                    viewModel.checkForUpdates(
+                      silent = false,
+                      installedFingerprint = installedFingerprint,
+                    )
+                  },
                   onDownloadUpdate = viewModel::downloadAndInstallUpdate,
                   onInstallReadyApk = viewModel::installReadyApk,
                   onOpenInstallPermission = viewModel::openInstallPermissionSettings,

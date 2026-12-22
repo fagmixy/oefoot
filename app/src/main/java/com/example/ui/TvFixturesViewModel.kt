@@ -20,6 +20,7 @@ import com.example.data.model.LeagueStandings
 import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
 import com.example.data.model.MatchesFilter
+import com.example.data.model.SignatureStatus
 import com.example.data.model.TvSettings
 import com.example.data.model.TvTimezoneOption
 import com.example.data.model.UiLayoutMode
@@ -98,6 +99,7 @@ class TvFixturesViewModel(
 
   private val navState = MutableStateFlow(LocalNavState())
   private var lastUpdateCheckEpochMs: Long = 0L
+  private var cachedInstalledFingerprint: String? = null
 
   val uiState: StateFlow<TvUiState> = combine(
     repository.settingsFlow,
@@ -446,14 +448,39 @@ class TvFixturesViewModel(
     navState.update { it.copy(updateDialogDismissed = true) }
   }
 
-  fun checkForUpdatesIfStale() {
-    val now = System.currentTimeMillis()
-    if (now - lastUpdateCheckEpochMs >= UPDATE_CHECK_INTERVAL_MS) {
-      checkForUpdates(silent = true)
+  fun setInstalledSignatureFingerprint(fingerprint: String?) {
+    val normalized = OEFootUpdater.normalizeSha256(fingerprint) ?: return
+    if (cachedInstalledFingerprint == normalized) return
+    cachedInstalledFingerprint = normalized
+    navState.update { state ->
+      val current = state.updateState
+      if (current is UpdateState.UpdateAvailable) {
+        state.copy(
+          updateState = current.copy(
+            installedFingerprint = normalized,
+            signatureStatus = OEFootUpdater.compareFingerprints(normalized, current.expectedFingerprint),
+          ),
+        )
+      } else {
+        state
+      }
     }
   }
 
-  fun checkForUpdates(silent: Boolean = false) {
+  fun checkForUpdatesIfStale(installedFingerprint: String? = null) {
+    if (!installedFingerprint.isNullOrBlank()) {
+      setInstalledSignatureFingerprint(installedFingerprint)
+    }
+    val now = System.currentTimeMillis()
+    if (now - lastUpdateCheckEpochMs >= UPDATE_CHECK_INTERVAL_MS) {
+      checkForUpdates(silent = true, installedFingerprint = cachedInstalledFingerprint)
+    }
+  }
+
+  fun checkForUpdates(silent: Boolean = false, installedFingerprint: String? = null) {
+    if (!installedFingerprint.isNullOrBlank()) {
+      setInstalledSignatureFingerprint(installedFingerprint)
+    }
     if (navState.value.updateState is UpdateState.Checking ||
       navState.value.updateState is UpdateState.Downloading
     ) {
@@ -470,7 +497,7 @@ class TvFixturesViewModel(
           )
         }
       }
-      val result = updater.checkForUpdates()
+      val result = updater.checkForUpdates(cachedInstalledFingerprint)
       if (silent && result is UpdateState.Error) {
         return@launch
       }
@@ -485,6 +512,24 @@ class TvFixturesViewModel(
   }
 
   fun downloadAndInstallUpdate(context: Context, update: UpdateState.UpdateAvailable) {
+    val installedFp = update.installedFingerprint
+      ?: cachedInstalledFingerprint
+      ?: OEFootUpdater.getInstalledSignatureFingerprint(context).also { cachedInstalledFingerprint = it }
+    if (update.signatureStatus == SignatureStatus.MISMATCH ||
+      OEFootUpdater.compareFingerprints(installedFp, update.expectedFingerprint) == SignatureStatus.MISMATCH
+    ) {
+      navState.update {
+        it.copy(
+          updateState = UpdateState.Error(
+            message = "INSTALL_FAILED_UPDATE_INCOMPATIBLE",
+            isSignatureMismatch = true,
+            installedFingerprint = installedFp,
+            archiveFingerprint = update.expectedFingerprint,
+          ),
+        )
+      }
+      return
+    }
     val downloadUrl = update.apkDownloadUrl ?: return
     if (navState.value.updateState is UpdateState.Downloading) return
     val appContext = context.applicationContext
@@ -532,13 +577,16 @@ class TvFixturesViewModel(
           installReadyApk(context, verified.file.absolutePath, update.latestVersion)
         },
         onFailure = { err ->
-          val isMismatch = err is OEFootUpdater.SignatureMismatchException ||
+          val mismatchErr = err as? OEFootUpdater.SignatureMismatchException
+          val isMismatch = mismatchErr != null ||
             err.message?.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") == true
           navState.update {
             it.copy(
               updateState = UpdateState.Error(
                 message = err.message ?: "APK verification failed",
                 isSignatureMismatch = isMismatch,
+                installedFingerprint = mismatchErr?.installedFingerprint ?: installedFp,
+                archiveFingerprint = mismatchErr?.archiveFingerprint ?: update.expectedFingerprint,
               ),
             )
           }
