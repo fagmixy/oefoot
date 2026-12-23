@@ -1,7 +1,7 @@
 {
   "version": 3,
   "timezone": "Africa/Casablanca",
-  "updatedAtEpochMillis": 1798043973482,
+  "updatedAtEpochMillis": 1798061819669,
   "matches": [
     {
       "id": "6d90394fc2ccd09d",
@@ -578,6 +578,47 @@
       }
     },
     {
+      "id": "67fbf71d7734f3a2",
+      "leagueKey": "botola_pro",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
+      "countryCode": "MA",
+      "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
+      "homeTeamAr": "الجيش الملكي",
+      "homeTeamEn": "AS Far Rabat",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5455",
+      "awayTeamAr": "إتحاد أمل تيزنيت",
+      "awayTeamEn": "Amal Tiznit",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/30489",
+      "homeScore": 2,
+      "awayScore": 0,
+      "kickoffTime": "20:00",
+      "kickoffEpochMillis": 1798056000000,
+      "date": "2026-12-23",
+      "dayOffset": 0,
+      "status": "LIVE",
+      "minute": "75'",
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "الجيش الملكي",
+          "homeTeamEn": "AS Far Rabat",
+          "awayTeamAr": "إتحاد أمل تيزنيت",
+          "awayTeamEn": "Amal Tiznit",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5455",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/30489",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
+          "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
+          "homeScore": 2,
+          "awayScore": 0,
+          "kickoffTime": "20:00",
+          "status": "LIVE",
+          "minute": "75'"
+        }
+      }
+    },
+    {
       "id": "3714da3cbde04adc",
       "leagueKey": "botola_pro",
       "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
@@ -589,14 +630,14 @@
       "awayTeamAr": "الوداد الرياضي تمارة",
       "awayTeamEn": "Wydad Temara",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/21192",
-      "homeScore": 0,
+      "homeScore": 1,
       "awayScore": 1,
       "kickoffTime": "16:00",
       "kickoffEpochMillis": 1798041600000,
       "date": "2026-12-23",
       "dayOffset": 0,
-      "status": "LIVE",
-      "minute": "39'",
+      "status": "FINISHED",
+      "minute": null,
       "sourceIds": [
         "scores365"
       ],
@@ -610,11 +651,11 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/21192",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
           "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
-          "homeScore": 0,
+          "homeScore": 1,
           "awayScore": 1,
           "kickoffTime": "16:00",
-          "status": "LIVE",
-          "minute": "39'"
+          "status": "FINISHED",
+          "minute": null
         }
       }
     },
@@ -630,13 +671,13 @@
       "awayTeamAr": "المغرب التطواني",
       "awayTeamEn": "Maghreb Tétouan",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8322",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 1,
+      "awayScore": 0,
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798048800000,
       "date": "2026-12-23",
       "dayOffset": 0,
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null,
       "sourceIds": [
         "scores365"
@@ -651,51 +692,10 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8322",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
           "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 0,
           "kickoffTime": "18:00",
-          "status": "UPCOMING",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "67fbf71d7734f3a2",
-      "leagueKey": "botola_pro",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
-      "countryCode": "MA",
-      "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
-      "homeTeamAr": "الجيش الملكي",
-      "homeTeamEn": "AS Far Rabat",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5455",
-      "awayTeamAr": "إتحاد أمل تيزنيت",
-      "awayTeamEn": "Amal Tiznit",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/30489",
-      "homeScore": null,
-      "awayScore": null,
-      "kickoffTime": "20:00",
-      "kickoffEpochMillis": 1798056000000,
-      "date": "2026-12-23",
-      "dayOffset": 0,
-      "status": "UPCOMING",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "الجيش الملكي",
-          "homeTeamEn": "AS Far Rabat",
-          "awayTeamAr": "إتحاد أمل تيزنيت",
-          "awayTeamEn": "Amal Tiznit",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5455",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/30489",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
-          "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
-          "homeScore": null,
-          "awayScore": null,
-          "kickoffTime": "20:00",
-          "status": "UPCOMING",
+          "status": "FINISHED",
           "minute": null
         }
       }
@@ -712,14 +712,14 @@
       "awayTeamAr": "النصر",
       "awayTeamEn": "Al Nassr FC Riyadh",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7549",
-      "homeScore": 0,
-      "awayScore": 1,
+      "homeScore": 1,
+      "awayScore": 3,
       "kickoffTime": "16:00",
       "kickoffEpochMillis": 1798041600000,
       "date": "2026-12-23",
       "dayOffset": 0,
-      "status": "LIVE",
-      "minute": "40'",
+      "status": "FINISHED",
+      "minute": null,
       "sourceIds": [
         "scores365"
       ],
@@ -733,11 +733,11 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7549",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/6164",
           "countryFlagUrl": "https://flagcdn.com/w80/sa.png",
-          "homeScore": 0,
-          "awayScore": 1,
+          "homeScore": 1,
+          "awayScore": 3,
           "kickoffTime": "16:00",
-          "status": "LIVE",
-          "minute": "40'"
+          "status": "FINISHED",
+          "minute": null
         }
       }
     },
@@ -753,14 +753,14 @@
       "awayTeamAr": "الجونة",
       "awayTeamEn": "El Gounah",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8308",
-      "homeScore": 4,
+      "homeScore": 5,
       "awayScore": 2,
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798038000000,
       "date": "2026-12-23",
       "dayOffset": 0,
-      "status": "LIVE",
-      "minute": "75'",
+      "status": "FINISHED",
+      "minute": null,
       "sourceIds": [
         "scores365"
       ],
@@ -774,11 +774,11 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8308",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
           "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-          "homeScore": 4,
+          "homeScore": 5,
           "awayScore": 2,
           "kickoffTime": "15:00",
-          "status": "LIVE",
-          "minute": "75'"
+          "status": "FINISHED",
+          "minute": null
         }
       }
     },
@@ -794,13 +794,13 @@
       "awayTeamAr": "بيراميدز",
       "awayTeamEn": "Pyramids",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/22143",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 0,
+      "awayScore": 0,
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798048800000,
       "date": "2026-12-23",
       "dayOffset": 0,
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null,
       "sourceIds": [
         "scores365"
@@ -815,10 +815,10 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/22143",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
           "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "kickoffTime": "18:00",
-          "status": "UPCOMING",
+          "status": "FINISHED",
           "minute": null
         }
       }
@@ -835,13 +835,13 @@
       "awayTeamAr": "طلائع الجيش",
       "awayTeamEn": "El Geish",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8306",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 1,
+      "awayScore": 0,
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798048800000,
       "date": "2026-12-23",
       "dayOffset": 0,
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null,
       "sourceIds": [
         "scores365"
@@ -856,10 +856,10 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8306",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
           "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 0,
           "kickoffTime": "18:00",
-          "status": "UPCOMING",
+          "status": "FINISHED",
           "minute": null
         }
       }
@@ -902,47 +902,6 @@
           "kickoffTime": "13:00",
           "status": "FINISHED",
           "minute": null
-        }
-      }
-    },
-    {
-      "id": "120d81694d572fae",
-      "leagueKey": "uae_pro_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-      "countryCode": "AE",
-      "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-      "homeTeamAr": "عجمان",
-      "homeTeamEn": "Ajman Club",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8652",
-      "awayTeamAr": "الوصل",
-      "awayTeamEn": "Al Wasl",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8346",
-      "homeScore": 1,
-      "awayScore": 0,
-      "kickoffTime": "15:35",
-      "kickoffEpochMillis": 1798040100000,
-      "date": "2026-12-23",
-      "dayOffset": 0,
-      "status": "LIVE",
-      "minute": "HT",
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "عجمان",
-          "homeTeamEn": "Ajman Club",
-          "awayTeamAr": "الوصل",
-          "awayTeamEn": "Al Wasl",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8652",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8346",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-          "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-          "homeScore": 1,
-          "awayScore": 0,
-          "kickoffTime": "15:35",
-          "status": "LIVE",
-          "minute": "HT"
         }
       }
     },
@@ -1029,83 +988,42 @@
       }
     },
     {
-      "id": "dd37ea9741ccaccd",
-      "leagueKey": "turkish_cup",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-      "countryCode": "TR",
-      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-      "homeTeamAr": "ألانيا سبور",
-      "homeTeamEn": "Alanyaspor",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/1009",
-      "awayTeamAr": "دوزيورتسبور",
-      "awayTeamEn": "1461 Trabzon",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7678",
-      "homeScore": 0,
-      "awayScore": 1,
-      "kickoffTime": "16:00",
-      "kickoffEpochMillis": 1798041600000,
+      "id": "120d81694d572fae",
+      "leagueKey": "uae_pro_league",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
+      "countryCode": "AE",
+      "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
+      "homeTeamAr": "عجمان",
+      "homeTeamEn": "Ajman Club",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8652",
+      "awayTeamAr": "الوصل",
+      "awayTeamEn": "Al Wasl",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8346",
+      "homeScore": 2,
+      "awayScore": 2,
+      "kickoffTime": "15:35",
+      "kickoffEpochMillis": 1798040100000,
       "date": "2026-12-23",
       "dayOffset": 0,
-      "status": "LIVE",
-      "minute": "39'",
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "ألانيا سبور",
-          "homeTeamEn": "Alanyaspor",
-          "awayTeamAr": "دوزيورتسبور",
-          "awayTeamEn": "1461 Trabzon",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/1009",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7678",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-          "homeScore": 0,
-          "awayScore": 1,
-          "kickoffTime": "16:00",
-          "status": "LIVE",
-          "minute": "39'"
-        }
-      }
-    },
-    {
-      "id": "3817642c0e00c38f",
-      "leagueKey": "turkish_cup",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-      "countryCode": "TR",
-      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-      "homeTeamAr": "جلطة سراي",
-      "homeTeamEn": "Galatasaray",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/945",
-      "awayTeamAr": "موش سبور",
-      "awayTeamEn": "Muş Spor",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/44677",
-      "homeScore": null,
-      "awayScore": null,
-      "kickoffTime": "17:30",
-      "kickoffEpochMillis": 1798047000000,
-      "date": "2026-12-23",
-      "dayOffset": 0,
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null,
       "sourceIds": [
         "scores365"
       ],
       "sourceSnapshots": {
         "scores365": {
-          "homeTeamAr": "جلطة سراي",
-          "homeTeamEn": "Galatasaray",
-          "awayTeamAr": "موش سبور",
-          "awayTeamEn": "Muş Spor",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/945",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/44677",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-          "homeScore": null,
-          "awayScore": null,
-          "kickoffTime": "17:30",
-          "status": "UPCOMING",
+          "homeTeamAr": "عجمان",
+          "homeTeamEn": "Ajman Club",
+          "awayTeamAr": "الوصل",
+          "awayTeamEn": "Al Wasl",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8652",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8346",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
+          "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
+          "homeScore": 2,
+          "awayScore": 2,
+          "kickoffTime": "15:35",
+          "status": "FINISHED",
           "minute": null
         }
       }
@@ -1269,6 +1187,88 @@
           "homeScore": 2,
           "awayScore": 4,
           "kickoffTime": "14:00",
+          "status": "FINISHED",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "dd37ea9741ccaccd",
+      "leagueKey": "turkish_cup",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
+      "countryCode": "TR",
+      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
+      "homeTeamAr": "ألانيا سبور",
+      "homeTeamEn": "Alanyaspor",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/1009",
+      "awayTeamAr": "دوزيورتسبور",
+      "awayTeamEn": "1461 Trabzon",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7678",
+      "homeScore": 3,
+      "awayScore": 2,
+      "kickoffTime": "16:00",
+      "kickoffEpochMillis": 1798041600000,
+      "date": "2026-12-23",
+      "dayOffset": 0,
+      "status": "FINISHED",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "ألانيا سبور",
+          "homeTeamEn": "Alanyaspor",
+          "awayTeamAr": "دوزيورتسبور",
+          "awayTeamEn": "1461 Trabzon",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/1009",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7678",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
+          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
+          "homeScore": 3,
+          "awayScore": 2,
+          "kickoffTime": "16:00",
+          "status": "FINISHED",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "3817642c0e00c38f",
+      "leagueKey": "turkish_cup",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
+      "countryCode": "TR",
+      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
+      "homeTeamAr": "جلطة سراي",
+      "homeTeamEn": "Galatasaray",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/945",
+      "awayTeamAr": "موش سبور",
+      "awayTeamEn": "Muş Spor",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/44677",
+      "homeScore": 7,
+      "awayScore": 0,
+      "kickoffTime": "17:30",
+      "kickoffEpochMillis": 1798047000000,
+      "date": "2026-12-23",
+      "dayOffset": 0,
+      "status": "FINISHED",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "جلطة سراي",
+          "homeTeamEn": "Galatasaray",
+          "awayTeamAr": "موش سبور",
+          "awayTeamEn": "Muş Spor",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/945",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/44677",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
+          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
+          "homeScore": 7,
+          "awayScore": 0,
+          "kickoffTime": "17:30",
           "status": "FINISHED",
           "minute": null
         }
@@ -4022,47 +4022,6 @@
       }
     },
     {
-      "id": "2679d9ba0774176b",
-      "leagueKey": "egyptian_premier_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
-      "countryCode": "EG",
-      "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-      "homeTeamAr": "القناة",
-      "homeTeamEn": "El Qanah FC",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/12252",
-      "awayTeamAr": "منتخب السويس بتروجت",
-      "awayTeamEn": "Petrojet",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8302",
-      "homeScore": null,
-      "awayScore": null,
-      "kickoffTime": "18:00",
-      "kickoffEpochMillis": 1798480800000,
-      "date": "2026-12-28",
-      "dayOffset": 5,
-      "status": "UPCOMING",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "القناة",
-          "homeTeamEn": "El Qanah FC",
-          "awayTeamAr": "منتخب السويس بتروجت",
-          "awayTeamEn": "Petrojet",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/12252",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8302",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
-          "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-          "homeScore": null,
-          "awayScore": null,
-          "kickoffTime": "18:00",
-          "status": "UPCOMING",
-          "minute": null
-        }
-      }
-    },
-    {
       "id": "08677a0013ef1dd3",
       "leagueKey": "egyptian_premier_league",
       "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
@@ -4093,6 +4052,47 @@
           "awayTeamEn": "Al Ittehad",
           "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8200",
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8312",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
+          "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
+          "homeScore": null,
+          "awayScore": null,
+          "kickoffTime": "18:00",
+          "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "2679d9ba0774176b",
+      "leagueKey": "egyptian_premier_league",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
+      "countryCode": "EG",
+      "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
+      "homeTeamAr": "القناة",
+      "homeTeamEn": "El Qanah FC",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/12252",
+      "awayTeamAr": "منتخب السويس بتروجت",
+      "awayTeamEn": "Petrojet",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8302",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "18:00",
+      "kickoffEpochMillis": 1798480800000,
+      "date": "2026-12-28",
+      "dayOffset": 5,
+      "status": "UPCOMING",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "القناة",
+          "homeTeamEn": "El Qanah FC",
+          "awayTeamAr": "منتخب السويس بتروجت",
+          "awayTeamEn": "Petrojet",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/12252",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8302",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
           "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
           "homeScore": null,
