@@ -19,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.LiveTv
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.SportsSoccer
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.example.data.model.DayBucket
+import com.example.data.model.MatchItem
 import com.example.data.model.MatchesFilter
 import com.example.data.time.CasablancaTime
 import com.example.ui.TvUiState
@@ -56,7 +56,7 @@ fun TvMatchesScreen(
   strings: AppStrings,
   onSelectDay: (DayBucket) -> Unit,
   onSetFilter: (MatchesFilter) -> Unit,
-  onToggleFavorite: (String) -> Unit,
+  onOpenMatchDetails: (MatchItem) -> Unit,
   onRefresh: () -> Unit,
   onGoToWeekSchedule: () -> Unit,
   modifier: Modifier = Modifier,
@@ -148,13 +148,6 @@ fun TvMatchesScreen(
                 onClick = { onSetFilter(MatchesFilter.LIVE_ONLY) },
                 modifier = Modifier.testTag("filter_live"),
               )
-              TvFilterPill(
-                label = "${strings.filterFavorites} (${state.favoriteCount})",
-                selected = state.matchesFilter == MatchesFilter.FAVORITES_ONLY,
-                leadingDotColor = semantic.favoriteGold,
-                onClick = { onSetFilter(MatchesFilter.FAVORITES_ONLY) },
-                modifier = Modifier.testTag("filter_favorites"),
-              )
             }
           }
         }
@@ -165,7 +158,6 @@ fun TvMatchesScreen(
       item(key = "empty_state") {
         EmptyMatchesCard(
           isLiveOnly = isLiveOnlyMode,
-          isFavoritesFilter = !isHomeMode && !isLiveOnlyMode && state.matchesFilter == MatchesFilter.FAVORITES_ONLY,
           allSourcesDisabled = state.allSourcesDisabled,
           strings = strings,
           onRefresh = onRefresh,
@@ -175,10 +167,11 @@ fun TvMatchesScreen(
     } else {
       activeGroups.forEach { group ->
         val sampleMatch = group.matches.firstOrNull()
+        val leagueLogoUrl = sampleMatch?.leagueLogoUrl ?: state.leagueLogoUrls[group.league.leagueKey]
         item(key = "header_${group.league.leagueKey}") {
           LeagueSectionHeader(
             league = group.league,
-            leagueLogoUrl = sampleMatch?.leagueLogoUrl,
+            leagueLogoUrl = leagueLogoUrl,
             flagUrl = sampleMatch?.resolvedFlagUrl(group.league.countryCode),
             leagueName = group.league.displayName(lang),
             countText = strings.matchCount(group.matches.size),
@@ -194,10 +187,11 @@ fun TvMatchesScreen(
               defaultCountryCode = group.league.countryCode,
               language = lang,
               use24Hour = use24Hour,
-              isFavorite = match.id in state.settings.favoriteMatchIds,
               strings = strings,
+              leagueEntry = group.league,
+              leagueLogoUrl = leagueLogoUrl,
               timezoneId = timezoneId,
-              onToggleFavorite = { onToggleFavorite(match.id) },
+              onOpenDetails = { onOpenMatchDetails(match) },
             )
           } else {
             MatchRowCard(
@@ -205,10 +199,11 @@ fun TvMatchesScreen(
               defaultCountryCode = group.league.countryCode,
               language = lang,
               use24Hour = use24Hour,
-              isFavorite = match.id in state.settings.favoriteMatchIds,
               strings = strings,
+              leagueEntry = group.league,
+              leagueLogoUrl = leagueLogoUrl,
               timezoneId = timezoneId,
-              onToggleFavorite = { onToggleFavorite(match.id) },
+              onOpenDetails = { onOpenMatchDetails(match) },
             )
           }
         }
@@ -220,7 +215,6 @@ fun TvMatchesScreen(
 @Composable
 private fun EmptyMatchesCard(
   isLiveOnly: Boolean,
-  isFavoritesFilter: Boolean,
   allSourcesDisabled: Boolean,
   strings: AppStrings,
   onRefresh: () -> Unit,
@@ -243,11 +237,7 @@ private fun EmptyMatchesCard(
       verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       Icon(
-        imageVector = when {
-          isLiveOnly -> Icons.Outlined.LiveTv
-          isFavoritesFilter -> Icons.Outlined.StarOutline
-          else -> Icons.Outlined.SportsSoccer
-        },
+        imageVector = if (isLiveOnly) Icons.Outlined.LiveTv else Icons.Outlined.SportsSoccer,
         contentDescription = null,
         tint = semantic.focusRing,
         modifier = Modifier.size(40.dp),
@@ -256,18 +246,13 @@ private fun EmptyMatchesCard(
         text = when {
           allSourcesDisabled -> strings.settingsAllSourcesOffWarning
           isLiveOnly -> strings.emptyLiveTitle
-          isFavoritesFilter -> strings.emptyFavoritesTitle
           else -> strings.emptyMatchesTitle
         },
         style = MaterialTheme.typography.titleLarge,
         color = semantic.primaryTextColor,
       )
       Text(
-        text = when {
-          isLiveOnly -> strings.emptyLiveBody
-          isFavoritesFilter -> strings.emptyFavoritesBody
-          else -> strings.emptyMatchesBody
-        },
+        text = if (isLiveOnly) strings.emptyLiveBody else strings.emptyMatchesBody,
         style = MaterialTheme.typography.bodyMedium,
         color = semantic.primaryTextColor.copy(alpha = 0.72f),
       )
@@ -279,7 +264,7 @@ private fun EmptyMatchesCard(
           onClick = onGoToWeekSchedule,
           modifier = Modifier.testTag("empty_live_week_button"),
         )
-      } else if (!isFavoritesFilter) {
+      } else {
         TvActionButton(
           label = strings.refreshNow,
           icon = Icons.Outlined.Refresh,

@@ -42,7 +42,6 @@ class SettingsStore(private val context: Context) {
     val SOURCE_CONFIGS = stringPreferencesKey("source_configs_v1")
     val FIXTURES_URL = stringPreferencesKey("fixtures_url")
     val STANDINGS_URL = stringPreferencesKey("standings_url")
-    val FAVORITE_MATCH_IDS = stringSetPreferencesKey("favorite_match_ids")
   }
 
   val settingsFlow: Flow<TvSettings> = context.oefootDataStore.data.map { prefs ->
@@ -79,7 +78,6 @@ class SettingsStore(private val context: Context) {
         ?: TvSettings.DEFAULT_FIXTURES_URL,
       standingsUrl = prefs[Keys.STANDINGS_URL]?.takeIf { it.isNotBlank() }
         ?: TvSettings.DEFAULT_STANDINGS_URL,
-      favoriteMatchIds = prefs[Keys.FAVORITE_MATCH_IDS] ?: emptySet(),
     )
   }
 
@@ -223,14 +221,6 @@ class SettingsStore(private val context: Context) {
   suspend fun resetFixturesUrl() {
     context.oefootDataStore.edit {
       it[Keys.FIXTURES_URL] = TvSettings.DEFAULT_FIXTURES_URL
-    }
-  }
-
-  suspend fun toggleFavorite(matchId: String) {
-    context.oefootDataStore.edit { prefs ->
-      val current = prefs[Keys.FAVORITE_MATCH_IDS] ?: emptySet()
-      prefs[Keys.FAVORITE_MATCH_IDS] =
-        if (current.contains(matchId)) current - matchId else current + matchId
     }
   }
 

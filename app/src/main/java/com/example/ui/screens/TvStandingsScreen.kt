@@ -151,142 +151,182 @@ fun TvStandingsScreen(
       }
     }
 
-    if (activeStandings == null || activeStandings.rows.isEmpty()) {
-      Surface(
+    LeagueStandingsTableContent(
+      standings = activeStandings,
+      league = activeStandings?.let { LeagueCatalog.findByKey(it.leagueKey) },
+      leagueLogoUrl = activeStandings?.let { it.leagueLogoUrl ?: state.leagueLogoUrls[it.leagueKey] },
+      language = lang,
+      isPhoneLayout = isPhoneLayout,
+      isRefreshing = state.isRefreshingStandings || state.isRefreshing,
+      strings = strings,
+      onRefresh = onRefresh,
+      modifier = Modifier.weight(1f),
+    )
+  }
+}
+
+/**
+ * Reusable league standings table embedded directly inside League Detail Tab 4.
+ */
+@Composable
+fun LeagueStandingsTableContent(
+  standings: com.example.data.model.LeagueStandings?,
+  league: com.example.data.model.LeagueEntry?,
+  leagueLogoUrl: String?,
+  language: AppLanguage,
+  isPhoneLayout: Boolean,
+  isRefreshing: Boolean,
+  strings: AppStrings,
+  onRefresh: () -> Unit,
+  modifier: Modifier = Modifier,
+) {
+  val semantic = OEFootThemeTokens.colors
+  if (standings == null || standings.rows.isEmpty()) {
+    Surface(
+      modifier = modifier
+        .fillMaxWidth()
+        .padding(vertical = 12.dp),
+      shape = RoundedCornerShape(14.dp),
+      color = MaterialTheme.colorScheme.surface,
+      border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
+    ) {
+      Column(
         modifier = Modifier
           .fillMaxWidth()
-          .padding(vertical = 20.dp),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
+          .padding(vertical = 36.dp, horizontal = 24.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Column(
-          modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 36.dp, horizontal = 24.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(10.dp),
+        Icon(
+          imageVector = Icons.Outlined.Leaderboard,
+          contentDescription = null,
+          tint = semantic.focusRing,
+          modifier = Modifier.size(40.dp),
+        )
+        Text(
+          text = strings.standingsEmptyTitle,
+          style = MaterialTheme.typography.titleLarge,
+          color = semantic.primaryTextColor,
+        )
+        Text(
+          text = strings.standingsEmptyBody,
+          style = MaterialTheme.typography.bodyMedium,
+          color = semantic.primaryTextColor.copy(alpha = 0.75f),
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        TvActionButton(
+          label = strings.refreshNow,
+          icon = Icons.Outlined.Refresh,
+          isPrimary = true,
+          isLoading = isRefreshing,
+          onClick = onRefresh,
+          modifier = Modifier.testTag("standings_empty_refresh_button"),
+        )
+      }
+    }
+    return
+  }
+
+  val groupedRows = remember(standings) {
+    standings.rows.groupBy { it.groupName.orEmpty() }
+  }
+  val hasGroups = groupedRows.size > 1 || (groupedRows.keys.firstOrNull()?.isNotBlank() == true)
+  val tableScrollState = rememberScrollState()
+
+  Surface(
+    modifier = modifier.fillMaxWidth(),
+    shape = RoundedCornerShape(14.dp),
+    color = MaterialTheme.colorScheme.surface,
+    border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
+  ) {
+    Column(modifier = Modifier.fillMaxSize()) {
+      Row(
+        modifier = Modifier
+          .fillMaxWidth()
+          .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
+          .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween,
+      ) {
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-          Icon(
-            imageVector = Icons.Outlined.Leaderboard,
-            contentDescription = null,
-            tint = semantic.focusRing,
-            modifier = Modifier.size(40.dp),
-          )
+          if (league != null) {
+            LeagueBadgeImage(
+              logoUrl = leagueLogoUrl ?: standings.leagueLogoUrl,
+              league = league,
+              size = 26.dp,
+            )
+            Text(
+              text = league.displayName(language),
+              style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+              color = semantic.primaryTextColor,
+            )
+          }
+        }
+        Row(
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
           Text(
-            text = strings.standingsEmptyTitle,
-            style = MaterialTheme.typography.titleLarge,
-            color = semantic.primaryTextColor,
+            text = standings.season,
+            style = BadgeMonoStyle.copy(fontSize = (11.5f * semantic.fontScale).sp),
+            color = semantic.primaryTextColor.copy(alpha = 0.7f),
           )
-          Text(
-            text = strings.standingsEmptyBody,
-            style = MaterialTheme.typography.bodyMedium,
-            color = semantic.primaryTextColor.copy(alpha = 0.75f),
-          )
-          Spacer(modifier = Modifier.height(4.dp))
           TvActionButton(
-            label = strings.refreshNow,
+            label = if (isRefreshing) strings.refreshing else strings.refreshNow,
             icon = Icons.Outlined.Refresh,
-            isPrimary = true,
-            isLoading = state.isRefreshingStandings || state.isRefreshing,
+            isLoading = isRefreshing,
             onClick = onRefresh,
-            modifier = Modifier.testTag("standings_empty_refresh_button"),
+            contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp),
+            modifier = Modifier.testTag("league_standings_refresh_button"),
           )
         }
       }
-    } else {
-      val leagueEntry = LeagueCatalog.findByKey(activeStandings.leagueKey)
-      val groupedRows = remember(activeStandings) {
-        activeStandings.rows.groupBy { it.groupName.orEmpty() }
+
+      val contentModifier = if (isPhoneLayout) {
+        Modifier
+          .fillMaxSize()
+          .horizontalScroll(tableScrollState)
+      } else {
+        Modifier.fillMaxSize()
       }
-      val hasGroups = groupedRows.size > 1 || (groupedRows.keys.firstOrNull()?.isNotBlank() == true)
-      val tableScrollState = rememberScrollState()
 
-      Surface(
-        modifier = Modifier
-          .fillMaxWidth()
-          .weight(1f),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
-      ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-          if (leagueEntry != null) {
-            Row(
-              modifier = Modifier
-                .fillMaxWidth()
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.55f))
-                .padding(horizontal = 16.dp, vertical = 10.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-              ) {
-                LeagueBadgeImage(
-                  logoUrl = activeStandings.leagueLogoUrl ?: state.leagueLogoUrls[leagueEntry.leagueKey],
-                  league = leagueEntry,
-                  size = 26.dp,
-                )
-                Text(
-                  text = leagueEntry.displayName(lang),
-                  style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                  color = semantic.primaryTextColor,
-                )
-              }
-              Text(
-                text = activeStandings.season,
-                style = BadgeMonoStyle.copy(fontSize = (11.5f * semantic.fontScale).sp),
-                color = semantic.primaryTextColor.copy(alpha = 0.7f),
-              )
-            }
-          }
+      Box(modifier = contentModifier) {
+        Column(
+          modifier = if (isPhoneLayout) Modifier.width(620.dp) else Modifier.fillMaxWidth(),
+        ) {
+          StandingsHeaderRow(strings = strings)
 
-          val contentModifier = if (isPhoneLayout) {
-            Modifier
-              .fillMaxSize()
-              .horizontalScroll(tableScrollState)
-          } else {
-            Modifier.fillMaxSize()
-          }
-
-          Box(modifier = contentModifier) {
-            Column(
-              modifier = if (isPhoneLayout) Modifier.width(620.dp) else Modifier.fillMaxWidth(),
-            ) {
-              StandingsHeaderRow(strings = strings)
-
-              LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(bottom = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-              ) {
-                groupedRows.forEach { (groupLabel, rowsInGroup) ->
-                  if (hasGroups && groupLabel.isNotBlank()) {
-                    item(key = "${activeStandings.leagueKey}_grp_$groupLabel") {
-                      Text(
-                        text = groupLabel,
-                        modifier = Modifier
-                          .fillMaxWidth()
-                          .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
-                          .padding(horizontal = 14.dp, vertical = 6.dp),
-                        style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
-                        color = semantic.focusRing,
-                      )
-                    }
-                  }
-                  items(
-                    items = rowsInGroup,
-                    key = { "${activeStandings.leagueKey}_${groupLabel}_${it.rank}_${it.teamEn}" },
-                  ) { row ->
-                    StandingsTableRow(
-                      row = row,
-                      totalRows = rowsInGroup.size,
-                      language = lang,
-                    )
-                  }
+          LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+          ) {
+            groupedRows.forEach { (groupLabel, rowsInGroup) ->
+              if (hasGroups && groupLabel.isNotBlank()) {
+                item(key = "${standings.leagueKey}_grp_$groupLabel") {
+                  Text(
+                    text = groupLabel,
+                    modifier = Modifier
+                      .fillMaxWidth()
+                      .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.4f))
+                      .padding(horizontal = 14.dp, vertical = 6.dp),
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = semantic.focusRing,
+                  )
                 }
+              }
+              items(
+                items = rowsInGroup,
+                key = { "${standings.leagueKey}_${groupLabel}_${it.rank}_${it.teamEn}" },
+              ) { row ->
+                StandingsTableRow(
+                  row = row,
+                  totalRows = rowsInGroup.size,
+                  language = language,
+                )
               }
             }
           }

@@ -26,6 +26,8 @@ import com.example.data.model.TvTimezoneOption
 import com.example.data.model.UiLayoutMode
 import com.example.data.model.UpdateState
 import com.example.data.model.applyCustomLeagueOrder
+import com.example.data.remote.BroadcastChannelsProvider
+import com.example.data.remote.BroadcastChannelsState
 import com.example.data.time.CasablancaTime
 import com.example.data.update.OEFootUpdater
 import com.example.ui.strings.stringsFor
@@ -42,7 +44,6 @@ enum class TvDestination {
   LIVE,
   MATCHES,
   LEAGUES,
-  STANDINGS,
   SETTINGS,
 }
 
@@ -65,7 +66,6 @@ data class TvUiState(
   val leagueCounts: Map<String, Int> = emptyMap(),
   val leagueLogoUrls: Map<String, String> = emptyMap(),
   val liveCountNow: Int = 0,
-  val favoriteCount: Int = 0,
   val lastUpdatedEpochMillis: Long? = null,
   val feedSource: FeedSource = FeedSource.BUNDLED_SAMPLE,
   val isRefreshing: Boolean = false,
@@ -74,6 +74,8 @@ data class TvUiState(
   val updateBannerDismissed: Boolean = false,
   val updateDialogDismissed: Boolean = false,
   val showExitDialog: Boolean = false,
+  val selectedMatchForDetails: MatchItem? = null,
+  val channelsState: BroadcastChannelsState = BroadcastChannelsState.Loading,
 )
 
 private data class LocalNavState(
@@ -90,11 +92,14 @@ private data class LocalNavState(
   val updateBannerDismissed: Boolean = false,
   val updateDialogDismissed: Boolean = false,
   val showExitDialog: Boolean = false,
+  val selectedMatchForDetails: MatchItem? = null,
+  val channelsState: BroadcastChannelsState = BroadcastChannelsState.Loading,
 )
 
 class TvFixturesViewModel(
   private val repository: FixturesRepository,
   private val updater: OEFootUpdater,
+  private val channelsProvider: BroadcastChannelsProvider = BroadcastChannelsProvider(),
 ) : ViewModel() {
 
   private val navState = MutableStateFlow(LocalNavState())
@@ -166,8 +171,6 @@ class TvFixturesViewModel(
     val filteredDayMatches = when {
       nav.activeTab == TvDestination.HOME -> dayMatches
       nav.matchesFilter == MatchesFilter.LIVE_ONLY -> dayMatches.filter { it.status == MatchStatus.LIVE }
-      nav.matchesFilter == MatchesFilter.FAVORITES_ONLY ->
-        dayMatches.filter { it.id in settings.favoriteMatchIds }
       else -> dayMatches
     }
 
@@ -203,7 +206,6 @@ class TvFixturesViewModel(
       leagueCounts = leagueCounts,
       leagueLogoUrls = leagueLogoUrls,
       liveCountNow = liveMatchesAll.size,
-      favoriteCount = settings.favoriteMatchIds.size,
       lastUpdatedEpochMillis = metaPair.first,
       feedSource = metaPair.second,
       isRefreshing = nav.isRefreshing,
@@ -212,6 +214,8 @@ class TvFixturesViewModel(
       updateBannerDismissed = nav.updateBannerDismissed,
       updateDialogDismissed = nav.updateDialogDismissed,
       showExitDialog = nav.showExitDialog,
+      selectedMatchForDetails = nav.selectedMatchForDetails,
+      channelsState = nav.channelsState,
     )
   }.stateIn(
     scope = viewModelScope,
@@ -265,21 +269,12 @@ class TvFixturesViewModel(
     }
   }
 
-  fun openFavoritesView() {
-    navState.update {
-      it.copy(
-        activeTab = TvDestination.MATCHES,
-        matchesFilter = MatchesFilter.FAVORITES_ONLY,
-        selectedLeagueKey = null,
-      )
-    }
-  }
-
   fun openLeague(leagueKey: String) {
     navState.update {
       it.copy(
         activeTab = TvDestination.LEAGUES,
         selectedLeagueKey = leagueKey,
+        selectedStandingsLeagueKey = leagueKey,
       )
     }
   }
@@ -288,9 +283,48 @@ class TvFixturesViewModel(
     navState.update { it.copy(selectedLeagueKey = null) }
   }
 
+  fun openMatchDetails(match: MatchItem) {
+    navState.update {
+      it.copy(
+        selectedMatchForDetails = match,
+        channelsState = BroadcastChannelsState.Loading,
+      )
+    }
+    fetchChannelsForSelected(match, forceRefresh = false)
+  }
+
+  fun retryMatchChannels() {
+    val match = navState.value.selectedMatchForDetails ?: return
+    navState.update { it.copy(channelsState = BroadcastChannelsState.Loading) }
+    fetchChannelsForSelected(match, forceRefresh = true)
+  }
+
+  fun dismissMatchDetails() {
+    navState.update {
+      it.copy(
+        selectedMatchForDetails = null,
+        channelsState = BroadcastChannelsState.Loading,
+      )
+    }
+  }
+
+  private fun fetchChannelsForSelected(match: MatchItem, forceRefresh: Boolean) {
+    viewModelScope.launch {
+      val result = channelsProvider.fetchChannelsForMatch(match, forceRefresh = forceRefresh)
+      navState.update { state ->
+        if (state.selectedMatchForDetails?.id == match.id) {
+          state.copy(channelsState = result)
+        } else {
+          state
+        }
+      }
+    }
+  }
+
   fun handleBackPress() {
     val current = navState.value
     when {
+      current.selectedMatchForDetails != null -> dismissMatchDetails()
       current.showExitDialog -> navState.update { it.copy(showExitDialog = false) }
       current.activeTab == TvDestination.LEAGUES && current.selectedLeagueKey != null -> closeLeagueDetail()
       current.activeTab != TvDestination.HOME -> selectTab(TvDestination.HOME)
@@ -300,10 +334,6 @@ class TvFixturesViewModel(
 
   fun dismissExitDialog() {
     navState.update { it.copy(showExitDialog = false) }
-  }
-
-  fun toggleFavorite(matchId: String) {
-    viewModelScope.launch { repository.toggleFavorite(matchId) }
   }
 
   fun toggleTheme() {

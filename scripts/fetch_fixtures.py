@@ -149,7 +149,7 @@ LEAGUE_CATALOG: List[Dict[str, Any]] = [
     {"leagueKey": "afcon_qualifiers", "priorityOrder": 66, "countryCode": "AF", "expectedCountry": "Africa", "competitionIds": {"588"}, "nameAr": "تصفيات كأس إفريقيا", "nameEn": "AFCON Qualifiers", "aliases": ["afcon qualifiers", "تصفيات كأس إفريقيا"]},
     {"leagueKey": "euro_qualifiers", "priorityOrder": 67, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": {"6071"}, "nameAr": "تصفيات كأس أوروبا", "nameEn": "Euro Qualifiers", "aliases": ["euro qualifiers", "تصفيات كأس أوروبا"]},
     {"leagueKey": "asian_cup_qualifiers", "priorityOrder": 68, "countryCode": "AS", "expectedCountry": "Asia", "competitionIds": {"5472"}, "nameAr": "تصفيات كأس آسيا", "nameEn": "Asian Cup Qualifiers", "aliases": ["asian cup qualifiers", "تصفيات كأس آسيا"]},
-    {"leagueKey": "conmebol_qualifiers", "priorityOrder": 69, "countryCode": "INT", "expectedCountry": "South America", "competitionIds": {"613"}, "nameAr": "تصفيات أمريكا الجنوبية", "nameEn": "CONMEBOL Qualifiers", "aliases": ["conmebol qualifiers", "تصفيات أمريكا الجنوبية"]},
+    {"leagueKey": "conmebol_qualifiers", "priorityOrder": 69, "countryCode": "INT", "expectedCountry": "South America", "competitionIds": {"613"}, "nameAr": "تصفيات أمريكا الجنوبية لكأس العالم", "nameEn": "CONMEBOL WC Qualifiers", "aliases": ["conmebol qualifiers", "world cup qualification conmebol", "تصفيات أمريكا الجنوبية", "تصفيات أمريكا الجنوبية لكأس العالم"]},
     {"leagueKey": "caf_wc_qualifiers", "priorityOrder": 70, "countryCode": "AF", "expectedCountry": "Africa", "competitionIds": {"645"}, "nameAr": "تصفيات أفريقيا لكأس العالم", "nameEn": "CAF WC Qualifiers", "aliases": ["caf wc qualifiers", "تصفيات أفريقيا لكأس العالم"]},
     {"leagueKey": "concacaf_wc_qualifiers", "priorityOrder": 71, "countryCode": "INT", "expectedCountry": "North America", "competitionIds": {"611"}, "nameAr": "تصفيات كونكاكاف لكأس العالم", "nameEn": "CONCACAF WC Qualifiers", "aliases": ["concacaf wc qualifiers"]},
     {"leagueKey": "international_friendlies", "priorityOrder": 72, "countryCode": "INT", "expectedCountry": "International", "competitionIds": {"570"}, "nameAr": "مباريات المنتخبات الودية", "nameEn": "International Friendlies", "aliases": ["international friendlies", "مباريات المنتخبات الودية"]},
@@ -170,6 +170,12 @@ LEAGUE_CATALOG: List[Dict[str, Any]] = [
     {"leagueKey": "copa_do_brasil", "priorityOrder": 87, "countryCode": "BR", "expectedCountry": "Brazil", "competitionIds": {"115"}, "nameAr": "كأس البرازيل", "nameEn": "Copa do Brasil", "aliases": ["copa do brasil", "كأس البرازيل"]},
     {"leagueKey": "mls", "priorityOrder": 88, "countryCode": "US", "expectedCountry": "USA", "competitionIds": {"104"}, "nameAr": "الدوري الأمريكي", "nameEn": "Major League Soccer", "aliases": ["major league soccer", "mls", "الدوري الأمريكي"]},
     {"leagueKey": "us_open_cup", "priorityOrder": 89, "countryCode": "US", "expectedCountry": "USA", "competitionIds": {"348"}, "nameAr": "كأس الولايات المتحدة", "nameEn": "US Open Cup", "aliases": ["us open cup", "كأس الولايات المتحدة"]},
+    {"leagueKey": "swiss_super_league", "priorityOrder": 90, "countryCode": "CH", "expectedCountry": "Switzerland", "competitionIds": {"95"}, "nameAr": "الدوري السويسري", "nameEn": "Swiss Super League", "aliases": ["swiss super league", "credit suisse super league", "الدوري السويسري"]},
+    {"leagueKey": "swiss_cup", "priorityOrder": 91, "countryCode": "CH", "expectedCountry": "Switzerland", "competitionIds": {"97"}, "nameAr": "كأس سويسرا", "nameEn": "Swiss Cup", "aliases": ["swiss cup", "schweizer pokal", "كأس سويسرا"]},
+    {"leagueKey": "greek_super_league", "priorityOrder": 92, "countryCode": "GR", "expectedCountry": "Greece", "competitionIds": {"84"}, "nameAr": "الدوري اليوناني", "nameEn": "Greek Super League", "aliases": ["greek super league", "super league greece", "الدوري اليوناني"]},
+    {"leagueKey": "greek_cup", "priorityOrder": 93, "countryCode": "GR", "expectedCountry": "Greece", "competitionIds": {"87"}, "nameAr": "كأس اليونان", "nameEn": "Greek Cup", "aliases": ["greek cup", "greece cup", "كأس اليونان"]},
+    {"leagueKey": "uefa_wc_qualifiers", "priorityOrder": 94, "countryCode": "EU", "expectedCountry": "Europe", "competitionIds": set(), "nameAr": "تصفيات أوروبا لكأس العالم", "nameEn": "UEFA WC Qualifiers", "aliases": ["uefa wc qualification", "world cup qualification uefa", "تصفيات أوروبا المؤهلة لكأس العالم"]},
+    {"leagueKey": "afc_wc_qualifiers", "priorityOrder": 95, "countryCode": "AS", "expectedCountry": "Asia", "competitionIds": {"6977"}, "nameAr": "تصفيات آسيا لكأس العالم", "nameEn": "AFC WC Qualifiers", "aliases": ["afc wc qualification", "world cup qualification afc", "تصفيات آسيا المؤهلة لكأس العالم"]},
 ]
 
 STALE_LIVE_MAX_MS = 165 * 60 * 1000
@@ -200,6 +206,11 @@ STANDINGS_LEAGUE_KEYS = [
     "turkish_super_lig",
     "belgian_pro_league",
     "scottish_premiership",
+    "swiss_super_league",
+    "greek_super_league",
+    "uefa_wc_qualifiers",
+    "afc_wc_qualifiers",
+    "conmebol_qualifiers",
     "mls",
     "brazil_serie_a",
     "argentina_primera",

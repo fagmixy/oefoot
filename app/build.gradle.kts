@@ -13,7 +13,7 @@ android {
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
-    applicationId = "com.fagmixy.oelive"
+    applicationId = "com.fagmixy.oefoot"
     minSdk = 24
     targetSdk = 37
     versionCode = 6

@@ -422,7 +422,6 @@ enum class DayBucket(val offsetDays: Int) {
 enum class MatchesFilter {
   ALL,
   LIVE_ONLY,
-  FAVORITES_ONLY,
 }
 
 data class LeagueEntry(
@@ -717,7 +716,6 @@ data class TvSettings(
   val sourceConfigs: List<DataSourceConfig> = DataSourceConfig.DEFAULT_SOURCES,
   val fixturesUrl: String = DEFAULT_FIXTURES_URL,
   val standingsUrl: String = DEFAULT_STANDINGS_URL,
-  val favoriteMatchIds: Set<String> = emptySet(),
 ) {
   val effectiveFontScale: Float
     get() = fontScaleFromPercent(fontSizePercent)

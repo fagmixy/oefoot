@@ -8,13 +8,16 @@ import com.example.data.model.FixtureSourceSnapshotDto
 import com.example.data.model.LeagueCategory
 import com.example.data.model.MatchItem
 import com.example.data.model.MatchStatus
+import com.example.data.model.MatchesFilter
 import com.example.data.model.SignatureStatus
 import com.example.data.model.TvSettings
 import com.example.data.model.UiLayoutMode
 import com.example.data.model.applyCustomLeagueOrder
+import com.example.data.remote.BroadcastChannelsProvider
 import com.example.data.remote.FixturesProvider
 import com.example.data.time.CasablancaTime
 import com.example.data.update.OEFootUpdater
+import com.example.ui.TvDestination
 import com.example.ui.strings.stringsFor
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -58,9 +61,22 @@ class OEFootCoreUnitTest {
     assertNotNull(LeagueCatalog.findByKey("copa_america"))
     assertNotNull(LeagueCatalog.findByKey("fifa_arab_cup"))
 
+    // Newly added Swiss, Greek, and World Cup Qualifier competitions
+    assertEquals(setOf("95"), LeagueCatalog.findByKey("swiss_super_league")?.competitionIds)
+    assertEquals(setOf("97"), LeagueCatalog.findByKey("swiss_cup")?.competitionIds)
+    assertEquals(setOf("84"), LeagueCatalog.findByKey("greek_super_league")?.competitionIds)
+    assertEquals(setOf("87"), LeagueCatalog.findByKey("greek_cup")?.competitionIds)
+    assertEquals(setOf("6977"), LeagueCatalog.findByKey("afc_wc_qualifiers")?.competitionIds)
+    assertEquals(setOf("613"), LeagueCatalog.findByKey("conmebol_qualifiers")?.competitionIds)
+    val uefaWcq = LeagueCatalog.findByKey("uefa_wc_qualifiers")
+    assertNotNull(uefaWcq)
+    assertEquals("EU", uefaWcq?.countryCode)
+    assertEquals("Europe", uefaWcq?.expectedCountryName)
+
     // Category filtering
     assertTrue(LeagueCatalog.leaguesForCategory(LeagueCategory.ARAB).any { it.leagueKey == "botola_pro" })
     assertTrue(LeagueCatalog.leaguesForCategory(LeagueCategory.NATIONAL).any { it.leagueKey == "afcon" })
+    assertTrue(LeagueCatalog.leaguesForCategory(LeagueCategory.NATIONAL).any { it.leagueKey == "uefa_wc_qualifiers" })
     assertTrue(LeagueCatalog.leaguesForCategory(LeagueCategory.CUPS).any { it.leagueKey == "fa_cup" })
     assertTrue(LeagueCatalog.standingsEligibleLeagues.size >= 25)
   }
@@ -323,7 +339,7 @@ class OEFootCoreUnitTest {
     val fr = stringsFor(AppLanguage.FR)
     assertEquals("Accueil", fr.tabHome)
     assertEquals("Direct", fr.tabLive)
-    assertEquals("Classement", fr.tabStandings)
+    assertEquals("Classement", fr.leagueTabStandings)
     assertEquals("Paramètres", fr.tabSettings)
     assertTrue(CasablancaTime.formatWeekdayLabel("2026-12-27", AppLanguage.FR, "Africa/Casablanca").contains("Dim"))
   }
@@ -357,5 +373,72 @@ class OEFootCoreUnitTest {
     assertEquals("la_liga", ordered[1].leagueKey)
     assertEquals(2, ordered[1].priorityOrder)
     assertEquals(base.size, ordered.size)
+  }
+
+  @Test
+  fun navigationAndFilters_excludeStandingsTabAndFavorites() {
+    val destNames = TvDestination.entries.map { it.name }.toSet()
+    assertFalse("STANDINGS" in destNames)
+    assertTrue("LEAGUES" in destNames)
+    assertTrue("HOME" in destNames)
+    assertTrue("LIVE" in destNames)
+    assertTrue("MATCHES" in destNames)
+    assertTrue("SETTINGS" in destNames)
+
+    val filterNames = MatchesFilter.entries.map { it.name }.toSet()
+    assertFalse("FAVORITES_ONLY" in filterNames)
+    assertTrue("ALL" in filterNames)
+    assertTrue("LIVE_ONLY" in filterNames)
+  }
+
+  @Test
+  fun casablancaTime_formatsFullDayDateTimeWithWeekdayDateAndClock() {
+    val formattedEn = CasablancaTime.formatFullDayDateTime(
+      dateStr = "2026-12-23",
+      kickoffEpochMillis = 0L,
+      kickoffTime24 = "21:00",
+      language = AppLanguage.EN,
+      use24Hour = true,
+      timezoneId = "Africa/Casablanca",
+    )
+    assertTrue(formattedEn.contains("Wednesday"))
+    assertTrue(formattedEn.contains("23/12"))
+    assertTrue(formattedEn.contains(" - 21:00"))
+  }
+
+  @Test
+  fun broadcastChannelsProvider_parsesLiveOnSatAndJdwelAndSortsArabicFirst() {
+    val sorted = BroadcastChannelsProvider.sortChannelsArabicFirst(
+      listOf("Sky Sports Main Event", "beIN Sports 1 HD", "TNT Sports 1", "SSC 1", "bein sports 1 hd", "Al Kass One"),
+    )
+    assertEquals(5, sorted.size)
+    assertTrue(sorted[0].isArabic)
+    assertTrue(sorted[1].isArabic)
+    assertTrue(sorted[2].isArabic)
+    assertFalse(sorted[3].isArabic)
+    assertFalse(sorted[4].isArabic)
+    assertEquals("beIN Sports 1 HD", sorted[0].name)
+
+    val liveOnSatHtml = """
+      <div class="fix_text">
+        <span>Real Madrid vs Barcelona</span>
+        <a class="chan">DAZN Spain</a>
+        <a class="chan">beIN Sports 1 HD</a>
+      </div>
+    """.trimIndent()
+    val losParsed = BroadcastChannelsProvider.parseLiveOnSatHtml(liveOnSatHtml, "Real Madrid", "Barcelona")
+    assertTrue(losParsed.contains("DAZN Spain"))
+    assertTrue(losParsed.contains("beIN Sports 1 HD"))
+
+    val jdwelHtml = """
+      <div class="matchCard">
+        <span>الوداد vs الرجاء</span>
+        <span class="channel">Arryadia TNT</span>
+        <span class="channel">ESPN+</span>
+      </div>
+    """.trimIndent()
+    val jdwelParsed = BroadcastChannelsProvider.parseJdwelHtml(jdwelHtml, "Wydad", "Raja", "الوداد", "الرجاء")
+    assertTrue(jdwelParsed.contains("Arryadia TNT"))
+    assertTrue(jdwelParsed.contains("ESPN+"))
   }
 }

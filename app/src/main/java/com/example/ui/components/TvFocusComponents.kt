@@ -37,14 +37,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DarkMode
-import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Shield
-import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Public
@@ -52,7 +48,6 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.SettingsEthernet
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.SportsSoccer
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Wifi
 import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.CircularProgressIndicator
@@ -291,14 +286,12 @@ fun TvTopNavBar(
   activeTab: TvDestination,
   isDarkMode: Boolean,
   liveCountNow: Int,
-  favoriteCount: Int,
   isRefreshing: Boolean,
   currentClock24: String,
   networkStatus: NetworkStatus,
   strings: AppStrings,
   onSelectTab: (TvDestination) -> Unit,
   onToggleTheme: () -> Unit,
-  onOpenFavorites: () -> Unit,
   onOpenNetworkDialog: () -> Unit,
   onRefresh: () -> Unit,
   modifier: Modifier = Modifier,
@@ -358,13 +351,6 @@ fun TvTopNavBar(
           modifier = Modifier.testTag("nav_tab_leagues"),
         )
         TopNavTabItem(
-          label = strings.tabStandings,
-          icon = Icons.Rounded.FormatListNumbered,
-          selected = activeTab == TvDestination.STANDINGS,
-          onClick = { onSelectTab(TvDestination.STANDINGS) },
-          modifier = Modifier.testTag("nav_tab_standings"),
-        )
-        TopNavTabItem(
           label = strings.tabSettings,
           icon = Icons.Rounded.Settings,
           selected = activeTab == TvDestination.SETTINGS,
@@ -394,13 +380,6 @@ fun TvTopNavBar(
           contentDescription = stringResource(R.string.cd_toggle_theme),
           onClick = onToggleTheme,
           modifier = Modifier.testTag("top_toggle_theme_button"),
-        )
-
-        TopFavoritesButton(
-          count = favoriteCount,
-          contentDescription = stringResource(R.string.cd_open_favorites),
-          onClick = onOpenFavorites,
-          modifier = Modifier.testTag("top_favorites_button"),
         )
 
         TopUtilityButton(
@@ -639,58 +618,6 @@ private fun TopUtilityButton(
 }
 
 @Composable
-private fun TopFavoritesButton(
-  count: Int,
-  contentDescription: String,
-  onClick: () -> Unit,
-  modifier: Modifier = Modifier,
-) {
-  var isFocused by remember { mutableStateOf(false) }
-  val scale by animateFloatAsState(
-    targetValue = if (isFocused) 1.04f else 1f,
-    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-    label = "fav_btn_scale",
-  )
-  val semantic = OEFootThemeTokens.colors
-
-  Surface(
-    modifier = modifier
-      .scale(scale)
-      .heightIn(min = 48.dp)
-      .tvSingleClick(
-        onFocusedChanged = { isFocused = it },
-        onClick = onClick,
-      )
-      .semantics { this.contentDescription = contentDescription },
-    shape = RoundedCornerShape(24.dp),
-    color = if (isFocused) semantic.surfaceElevated else Color.Transparent,
-    border = if (isFocused) {
-      BorderStroke(2.dp, semantic.focusRing)
-    } else {
-      BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.55f))
-    },
-  ) {
-    Row(
-      modifier = Modifier.padding(horizontal = 11.dp, vertical = 9.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(5.dp),
-    ) {
-      Icon(
-        imageVector = if (count > 0) Icons.Rounded.Favorite else Icons.Outlined.FavoriteBorder,
-        contentDescription = null,
-        tint = if (count > 0) semantic.favoriteGold else semantic.primaryTextColor,
-        modifier = Modifier.size(18.dp),
-      )
-      Text(
-        text = count.toString(),
-        style = BadgeMonoStyle.copy(fontSize = (13f * semantic.fontScale).sp),
-        color = semantic.primaryTextColor,
-      )
-    }
-  }
-}
-
-@Composable
 fun TvFilterPill(
   label: String,
   selected: Boolean,
@@ -814,8 +741,8 @@ fun LivePulseBadge(
   Surface(
     modifier = modifier,
     shape = RoundedCornerShape(999.dp),
-    color = semantic.liveSurface,
-    border = BorderStroke(1.dp, semantic.livePulse.copy(alpha = 0.55f)),
+    color = Color.Transparent,
+    border = BorderStroke(1.25.dp, semantic.livePulse),
   ) {
     Row(
       modifier = Modifier.padding(horizontal = 9.dp, vertical = 3.dp),
@@ -1077,15 +1004,15 @@ fun MatchRowCard(
   defaultCountryCode: String,
   language: AppLanguage,
   use24Hour: Boolean,
-  isFavorite: Boolean,
   strings: AppStrings,
-  onToggleFavorite: () -> Unit,
+  onOpenDetails: () -> Unit,
   modifier: Modifier = Modifier,
+  leagueEntry: LeagueEntry? = null,
+  leagueLogoUrl: String? = null,
+  showFullDateTime: Boolean = false,
   timezoneId: String = CasablancaTime.TIMEZONE_ID,
 ) {
   var isRowFocused by remember { mutableStateOf(false) }
-  var isStarFocused by remember { mutableStateOf(false) }
-  val highlighted = isRowFocused || isStarFocused
   val scale by animateFloatAsState(
     targetValue = if (isRowFocused) 1.01f else 1f,
     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
@@ -1097,209 +1024,215 @@ fun MatchRowCard(
   } else {
     CasablancaTime.formatTimeFrom24(match.kickoffTime24, use24Hour)
   }
-  val favCd = stringResource(R.string.cd_toggle_favorite)
+  val fullDateTime = if (showFullDateTime) {
+    CasablancaTime.formatFullDayDateTime(
+      dateStr = match.localDateCasablanca,
+      kickoffEpochMillis = match.kickoffEpochMillis,
+      kickoffTime24 = match.kickoffTime24,
+      language = language,
+      use24Hour = use24Hour,
+      timezoneId = timezoneId,
+    )
+  } else {
+    null
+  }
+  val detailsCd = stringResource(R.string.cd_open_match_details)
   val flagUrl = match.resolvedFlagUrl(defaultCountryCode)
+  val resolvedLeagueLogoUrl = leagueLogoUrl ?: match.leagueLogoUrl
 
   Surface(
     modifier = modifier
       .fillMaxWidth()
       .scale(scale)
       .heightIn(min = 60.dp)
-      .tvSingleClick(
+      .tvSingleClickOrLongPress(
         onFocusedChanged = { isRowFocused = it },
-        onClick = onToggleFavorite,
+        onClick = onOpenDetails,
+        onLongClick = onOpenDetails,
       )
+      .semantics { contentDescription = "${match.homeName(language)} vs ${match.awayName(language)} — $detailsCd" }
       .testTag("match_card_${match.id}"),
     shape = RoundedCornerShape(12.dp),
-    color = if (highlighted) semantic.surfaceElevated else MaterialTheme.colorScheme.surface,
+    color = if (isRowFocused) semantic.surfaceElevated else MaterialTheme.colorScheme.surface,
     border = BorderStroke(
-      width = if (highlighted) 2.dp else 1.dp,
+      width = if (isRowFocused) 2.dp else 1.dp,
       color = when {
-        highlighted -> semantic.focusRing
-        match.status == MatchStatus.LIVE -> semantic.livePulse.copy(alpha = 0.5f)
+        isRowFocused -> semantic.focusRing
+        match.status == MatchStatus.LIVE -> semantic.livePulse.copy(alpha = 0.65f)
         else -> semantic.cardBorder.copy(alpha = 0.6f)
       },
     ),
   ) {
-    Row(
+    Column(
       modifier = Modifier
         .fillMaxWidth()
         .padding(horizontal = 14.dp, vertical = 8.dp),
-      verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
+      verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-      Row(
-        modifier = Modifier.width(116.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        CountryFlagBadge(
-          flagUrl = flagUrl,
-          countryCode = match.countryCode ?: defaultCountryCode,
-        )
-        when (match.status) {
-          MatchStatus.LIVE -> LivePulseBadge(
-            label = strings.statusLive,
-            minute = match.minute,
-          )
-          MatchStatus.FINISHED -> Surface(
-            shape = RoundedCornerShape(999.dp),
-            color = MaterialTheme.colorScheme.surfaceVariant,
-          ) {
-            Text(
-              text = strings.statusFinished,
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              style = MaterialTheme.typography.labelSmall,
-              fontWeight = FontWeight.Bold,
-            )
-          }
-          MatchStatus.UPCOMING -> Surface(
-            shape = RoundedCornerShape(999.dp),
-            color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
-          ) {
-            Text(
-              text = strings.statusUpcoming,
-              modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-              color = MaterialTheme.colorScheme.onPrimaryContainer,
-              style = MaterialTheme.typography.labelSmall,
-              fontWeight = FontWeight.Bold,
-            )
-          }
-        }
-      }
-
-      // Home Team (full name, no truncation)
-      Row(
-        modifier = Modifier.weight(1f),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.End,
-      ) {
+      if (!fullDateTime.isNullOrBlank()) {
         Text(
-          text = match.homeName(language),
-          modifier = Modifier
-            .weight(1f, fill = false)
-            .padding(end = 8.dp),
-          textAlign = TextAlign.End,
-          style = MaterialTheme.typography.bodyLarge.copy(
-            fontSize = (15.5f * semantic.fontScale).sp,
-            lineHeight = (20f * semantic.fontScale).sp,
+          text = fullDateTime,
+          style = BadgeMonoStyle.copy(
+            fontSize = (11.5f * semantic.fontScale).sp,
             fontWeight = FontWeight.Bold,
           ),
-          color = semantic.primaryTextColor,
-          maxLines = 3,
-          softWrap = true,
-        )
-        TeamCrestImage(
-          logoUrl = match.homeLogoUrl,
-          teamName = match.homeName(language),
-          size = 30.dp,
+          color = semantic.primaryTextColor.copy(alpha = 0.72f),
+          maxLines = 1,
         )
       }
 
-      // Center Score / Kickoff Box
-      Surface(
-        modifier = Modifier.widthIn(min = 98.dp),
-        shape = RoundedCornerShape(8.dp),
-        color = when (match.status) {
-          MatchStatus.LIVE -> semantic.liveSurface
-          MatchStatus.UPCOMING -> semantic.kickoffPillBg
-          MatchStatus.FINISHED -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)
-        },
-        border = BorderStroke(
-          width = 1.dp,
-          color = if (match.status == MatchStatus.LIVE) {
-            semantic.livePulse.copy(alpha = 0.55f)
-          } else {
-            semantic.cardBorder.copy(alpha = 0.45f)
-          },
-        ),
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
-        Box(
-          modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-          contentAlignment = Alignment.Center,
+        Row(
+          modifier = Modifier.widthIn(min = 146.dp),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-          if (match.status == MatchStatus.UPCOMING || match.homeScore == null || match.awayScore == null) {
-            Text(
-              text = formattedTime,
-              style = ClockTabularStyle.copy(fontSize = (16.5f * semantic.fontScale).sp),
-              color = semantic.kickoffText,
-              maxLines = 1,
-            )
-          } else {
-            Text(
-              text = "${match.homeScore}  -  ${match.awayScore}",
-              style = ScoreDisplayStyle.copy(fontSize = (19.5f * semantic.fontScale).sp),
-              color = if (match.status == MatchStatus.LIVE) {
-                semantic.livePulse
-              } else {
-                semantic.primaryTextColor
-              },
-              maxLines = 1,
+          if (leagueEntry != null) {
+            LeagueBadgeImage(
+              logoUrl = resolvedLeagueLogoUrl,
+              league = leagueEntry,
+              size = 22.dp,
             )
           }
+          CountryFlagBadge(
+            flagUrl = flagUrl,
+            countryCode = match.countryCode ?: defaultCountryCode,
+          )
+          when (match.status) {
+            MatchStatus.LIVE -> LivePulseBadge(
+              label = strings.statusLive,
+              minute = match.minute,
+            )
+            MatchStatus.FINISHED -> Surface(
+              shape = RoundedCornerShape(999.dp),
+              color = MaterialTheme.colorScheme.surfaceVariant,
+            ) {
+              Text(
+                text = strings.statusFinished,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+              )
+            }
+            MatchStatus.UPCOMING -> Surface(
+              shape = RoundedCornerShape(999.dp),
+              color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.65f),
+            ) {
+              Text(
+                text = strings.statusUpcoming,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+              )
+            }
+          }
         }
-      }
 
-      // Away Team (full name, no truncation)
-      Row(
-        modifier = Modifier.weight(1f),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Start,
-      ) {
-        TeamCrestImage(
-          logoUrl = match.awayLogoUrl,
-          teamName = match.awayName(language),
-          size = 30.dp,
-        )
-        Text(
-          text = match.awayName(language),
-          modifier = Modifier
-            .weight(1f, fill = false)
-            .padding(start = 8.dp),
-          textAlign = TextAlign.Start,
-          style = MaterialTheme.typography.bodyLarge.copy(
-            fontSize = (15.5f * semantic.fontScale).sp,
-            lineHeight = (20f * semantic.fontScale).sp,
-            fontWeight = FontWeight.Bold,
-          ),
-          color = semantic.primaryTextColor,
-          maxLines = 3,
-          softWrap = true,
-        )
-      }
+        // Home Team (full name, no truncation)
+        Row(
+          modifier = Modifier.weight(1f),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.End,
+        ) {
+          Text(
+            text = match.homeName(language),
+            modifier = Modifier
+              .weight(1f, fill = false)
+              .padding(end = 8.dp),
+            textAlign = TextAlign.End,
+            style = MaterialTheme.typography.bodyLarge.copy(
+              fontSize = (15.5f * semantic.fontScale).sp,
+              lineHeight = (20f * semantic.fontScale).sp,
+              fontWeight = FontWeight.Bold,
+            ),
+            color = semantic.primaryTextColor,
+            maxLines = 3,
+            softWrap = true,
+          )
+          TeamCrestImage(
+            logoUrl = match.homeLogoUrl,
+            teamName = match.homeName(language),
+            size = 30.dp,
+          )
+        }
 
-      // Favorite toggle (48.dp touch target)
-      Box(
-        modifier = Modifier
-          .size(48.dp)
-          .clip(CircleShape)
-          .background(
-            when {
-              isStarFocused -> MaterialTheme.colorScheme.primaryContainer
-              isFavorite -> semantic.favoriteGold.copy(alpha = 0.14f)
-              else -> Color.Transparent
+        // Center Score / Kickoff Box (LIVE box is strictly transparent with red border & text)
+        Surface(
+          modifier = Modifier.widthIn(min = 98.dp),
+          shape = RoundedCornerShape(8.dp),
+          color = when (match.status) {
+            MatchStatus.LIVE -> Color.Transparent
+            MatchStatus.UPCOMING -> semantic.kickoffPillBg
+            MatchStatus.FINISHED -> MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.8f)
+          },
+          border = BorderStroke(
+            width = if (match.status == MatchStatus.LIVE) 1.25.dp else 1.dp,
+            color = if (match.status == MatchStatus.LIVE) {
+              semantic.livePulse
+            } else {
+              semantic.cardBorder.copy(alpha = 0.45f)
             },
+          ),
+        ) {
+          Box(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+            contentAlignment = Alignment.Center,
+          ) {
+            if (match.status == MatchStatus.UPCOMING || match.homeScore == null || match.awayScore == null) {
+              Text(
+                text = formattedTime,
+                style = ClockTabularStyle.copy(fontSize = (16.5f * semantic.fontScale).sp),
+                color = semantic.kickoffText,
+                maxLines = 1,
+              )
+            } else {
+              Text(
+                text = "${match.homeScore}  -  ${match.awayScore}",
+                style = ScoreDisplayStyle.copy(fontSize = (19.5f * semantic.fontScale).sp),
+                color = if (match.status == MatchStatus.LIVE) {
+                  semantic.livePulse
+                } else {
+                  semantic.primaryTextColor
+                },
+                maxLines = 1,
+              )
+            }
+          }
+        }
+
+        // Away Team (full name, no truncation)
+        Row(
+          modifier = Modifier.weight(1f),
+          verticalAlignment = Alignment.CenterVertically,
+          horizontalArrangement = Arrangement.Start,
+        ) {
+          TeamCrestImage(
+            logoUrl = match.awayLogoUrl,
+            teamName = match.awayName(language),
+            size = 30.dp,
           )
-          .border(
-            width = if (isStarFocused) 2.dp else 0.dp,
-            color = if (isStarFocused) semantic.focusRing else Color.Transparent,
-            shape = CircleShape,
+          Text(
+            text = match.awayName(language),
+            modifier = Modifier
+              .weight(1f, fill = false)
+              .padding(start = 8.dp),
+            textAlign = TextAlign.Start,
+            style = MaterialTheme.typography.bodyLarge.copy(
+              fontSize = (15.5f * semantic.fontScale).sp,
+              lineHeight = (20f * semantic.fontScale).sp,
+              fontWeight = FontWeight.Bold,
+            ),
+            color = semantic.primaryTextColor,
+            maxLines = 3,
+            softWrap = true,
           )
-          .tvSingleClick(
-            onFocusedChanged = { isStarFocused = it },
-            onClick = onToggleFavorite,
-          )
-          .semantics { contentDescription = favCd }
-          .testTag("fav_toggle_${match.id}"),
-        contentAlignment = Alignment.Center,
-      ) {
-        Icon(
-          imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Outlined.StarOutline,
-          contentDescription = null,
-          tint = if (isFavorite) semantic.favoriteGold else MaterialTheme.colorScheme.onSurfaceVariant,
-          modifier = Modifier.size(21.dp),
-        )
+        }
       }
     }
   }
@@ -1307,8 +1240,8 @@ fun MatchRowCard(
 
 /**
  * Vertical portrait-friendly match card for Phone layout mode.
- * Stacks status/time header above full-width Home and Away club rows so
- * names and scores never crowd or truncate on narrow screens.
+ * Stacks status/time header (with league logo + country flag) above full-width
+ * Home and Away club rows so names and scores never crowd or truncate.
  */
 @Composable
 fun PhoneMatchCard(
@@ -1316,10 +1249,12 @@ fun PhoneMatchCard(
   defaultCountryCode: String,
   language: AppLanguage,
   use24Hour: Boolean,
-  isFavorite: Boolean,
   strings: AppStrings,
-  onToggleFavorite: () -> Unit,
+  onOpenDetails: () -> Unit,
   modifier: Modifier = Modifier,
+  leagueEntry: LeagueEntry? = null,
+  leagueLogoUrl: String? = null,
+  showFullDateTime: Boolean = false,
   timezoneId: String = CasablancaTime.TIMEZONE_ID,
 ) {
   var isFocused by remember { mutableStateOf(false) }
@@ -1329,17 +1264,32 @@ fun PhoneMatchCard(
   } else {
     CasablancaTime.formatTimeFrom24(match.kickoffTime24, use24Hour)
   }
-  val favCd = stringResource(R.string.cd_toggle_favorite)
+  val displayDateTime = if (showFullDateTime) {
+    CasablancaTime.formatFullDayDateTime(
+      dateStr = match.localDateCasablanca,
+      kickoffEpochMillis = match.kickoffEpochMillis,
+      kickoffTime24 = match.kickoffTime24,
+      language = language,
+      use24Hour = use24Hour,
+      timezoneId = timezoneId,
+    )
+  } else {
+    formattedTime
+  }
+  val detailsCd = stringResource(R.string.cd_open_match_details)
   val flagUrl = match.resolvedFlagUrl(defaultCountryCode)
+  val resolvedLeagueLogoUrl = leagueLogoUrl ?: match.leagueLogoUrl
   val hasScore = match.status != MatchStatus.UPCOMING && match.homeScore != null && match.awayScore != null
 
   Surface(
     modifier = modifier
       .fillMaxWidth()
-      .tvSingleClick(
+      .tvSingleClickOrLongPress(
         onFocusedChanged = { isFocused = it },
-        onClick = onToggleFavorite,
+        onClick = onOpenDetails,
+        onLongClick = onOpenDetails,
       )
+      .semantics { contentDescription = "${match.homeName(language)} vs ${match.awayName(language)} — $detailsCd" }
       .testTag("phone_match_card_${match.id}"),
     shape = RoundedCornerShape(14.dp),
     color = if (isFocused) semantic.surfaceElevated else MaterialTheme.colorScheme.surface,
@@ -1347,7 +1297,7 @@ fun PhoneMatchCard(
       width = if (isFocused) 2.dp else 1.dp,
       color = when {
         isFocused -> semantic.focusRing
-        match.status == MatchStatus.LIVE -> semantic.livePulse.copy(alpha = 0.6f)
+        match.status == MatchStatus.LIVE -> semantic.livePulse.copy(alpha = 0.65f)
         else -> semantic.cardBorder.copy(alpha = 0.65f)
       },
     ),
@@ -1355,10 +1305,10 @@ fun PhoneMatchCard(
     Column(
       modifier = Modifier
         .fillMaxWidth()
-        .padding(start = 12.dp, end = 6.dp, top = 8.dp, bottom = 10.dp),
+        .padding(horizontal = 12.dp, vertical = 10.dp),
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-      // Header row: flag + status badge + kickoff pill + star
+      // Header row: league logo + flag + status badge + kickoff/date pill
       Row(
         modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
@@ -1366,8 +1316,15 @@ fun PhoneMatchCard(
       ) {
         Row(
           verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
+          if (leagueEntry != null) {
+            LeagueBadgeImage(
+              logoUrl = resolvedLeagueLogoUrl,
+              league = leagueEntry,
+              size = 20.dp,
+            )
+          }
           CountryFlagBadge(
             flagUrl = flagUrl,
             countryCode = match.countryCode ?: defaultCountryCode,
@@ -1393,47 +1350,29 @@ fun PhoneMatchCard(
               color = semantic.kickoffPillBg,
             ) {
               Text(
-                text = formattedTime,
+                text = displayDateTime,
                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
                 color = semantic.kickoffText,
-                style = ClockTabularStyle.copy(fontSize = (13.5f * semantic.fontScale).sp),
+                style = ClockTabularStyle.copy(fontSize = (12f * semantic.fontScale).sp),
                 maxLines = 1,
               )
             }
           }
-          if (match.status != MatchStatus.UPCOMING) {
-            Text(
-              text = formattedTime,
-              style = BadgeMonoStyle.copy(fontSize = (12f * semantic.fontScale).sp),
-              color = semantic.primaryTextColor.copy(alpha = 0.65f),
-            )
-          }
         }
 
-        Box(
-          modifier = Modifier
-            .size(48.dp)
-            .clip(CircleShape)
-            .background(if (isFavorite) semantic.favoriteGold.copy(alpha = 0.14f) else Color.Transparent)
-            .tvSingleClick(onFocusedChanged = {}, onClick = onToggleFavorite)
-            .semantics { contentDescription = favCd }
-            .testTag("phone_fav_toggle_${match.id}"),
-          contentAlignment = Alignment.Center,
-        ) {
-          Icon(
-            imageVector = if (isFavorite) Icons.Rounded.Star else Icons.Outlined.StarOutline,
-            contentDescription = null,
-            tint = if (isFavorite) semantic.favoriteGold else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.size(21.dp),
+        if (match.status != MatchStatus.UPCOMING) {
+          Text(
+            text = displayDateTime,
+            style = BadgeMonoStyle.copy(fontSize = (11.5f * semantic.fontScale).sp),
+            color = semantic.primaryTextColor.copy(alpha = 0.7f),
+            maxLines = 1,
           )
         }
       }
 
       // Home Team Row
       Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(end = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
@@ -1456,7 +1395,8 @@ fun PhoneMatchCard(
         if (hasScore) {
           Surface(
             shape = RoundedCornerShape(8.dp),
-            color = if (match.status == MatchStatus.LIVE) semantic.liveSurface else MaterialTheme.colorScheme.surfaceVariant,
+            color = if (match.status == MatchStatus.LIVE) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant,
+            border = if (match.status == MatchStatus.LIVE) BorderStroke(1.25.dp, semantic.livePulse) else null,
             modifier = Modifier.widthIn(min = 38.dp),
           ) {
             Text(
@@ -1472,9 +1412,7 @@ fun PhoneMatchCard(
 
       // Away Team Row
       Row(
-        modifier = Modifier
-          .fillMaxWidth()
-          .padding(end = 8.dp),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
       ) {
@@ -1497,7 +1435,8 @@ fun PhoneMatchCard(
         if (hasScore) {
           Surface(
             shape = RoundedCornerShape(8.dp),
-            color = if (match.status == MatchStatus.LIVE) semantic.liveSurface else MaterialTheme.colorScheme.surfaceVariant,
+            color = if (match.status == MatchStatus.LIVE) Color.Transparent else MaterialTheme.colorScheme.surfaceVariant,
+            border = if (match.status == MatchStatus.LIVE) BorderStroke(1.25.dp, semantic.livePulse) else null,
             modifier = Modifier.widthIn(min = 38.dp),
           ) {
             Text(

@@ -292,6 +292,33 @@ object CasablancaTime {
     }
   }
 
+  /**
+   * Formats a match timestamp as "<Weekday> dd/MM - HH:mm" (e.g. "الأربعاء 23/12 - 21:00"),
+   * respecting active language, selected timezone, and 12h/24h format.
+   */
+  fun formatFullDayDateTime(
+    dateStr: String,
+    kickoffEpochMillis: Long,
+    kickoffTime24: String,
+    language: AppLanguage,
+    use24Hour: Boolean,
+    timezoneId: String = TIMEZONE_ID,
+  ): String {
+    val resolvedDate = if (kickoffEpochMillis > 0L) {
+      formatEpochDate(kickoffEpochMillis, timezoneId)
+    } else {
+      dateStr.trim().take(10)
+    }
+    val dayName = formatWeekdayLabel(resolvedDate, language, timezoneId)
+    val shortDate = formatShortDateLabel(resolvedDate, timezoneId)
+    val timeText = if (kickoffEpochMillis > 0L) {
+      formatEpochTime(kickoffEpochMillis, use24Hour, timezoneId)
+    } else {
+      formatTimeFrom24(kickoffTime24, use24Hour)
+    }
+    return "$dayName $shortDate - $timeText"
+  }
+
   fun formatLastUpdated(
     epochMillis: Long?,
     language: AppLanguage,

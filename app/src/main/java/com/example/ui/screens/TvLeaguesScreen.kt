@@ -69,6 +69,8 @@ import com.example.data.LeagueCatalog
 import com.example.data.model.AppLanguage
 import com.example.data.model.LeagueCategory
 import com.example.data.model.LeagueEntry
+import com.example.data.model.MatchItem
+import com.example.data.model.MatchStatus
 import com.example.data.model.applyCustomLeagueOrder
 import com.example.ui.TvUiState
 import com.example.ui.components.CountryFlagBadge
@@ -100,7 +102,8 @@ fun TvLeaguesScreen(
   onSelectCategory: (LeagueCategory) -> Unit,
   onSelectLeague: (String) -> Unit,
   onBackToGrid: () -> Unit,
-  onToggleFavorite: (String) -> Unit,
+  onOpenMatchDetails: (MatchItem) -> Unit,
+  onRefreshStandings: () -> Unit,
   onSaveCustomLeagueOrder: (List<String>) -> Unit,
   onResetLeagueOrder: () -> Unit,
   modifier: Modifier = Modifier,
@@ -203,7 +206,8 @@ fun TvLeaguesScreen(
       state = state,
       strings = strings,
       onBack = onBackToGrid,
-      onToggleFavorite = onToggleFavorite,
+      onOpenMatchDetails = onOpenMatchDetails,
+      onRefreshStandings = onRefreshStandings,
       modifier = modifier,
     )
     return
@@ -595,6 +599,13 @@ private fun LeagueGridCard(
   }
 }
 
+private enum class LeagueDetailTab {
+  PREVIOUS,
+  LIVE,
+  UPCOMING,
+  STANDINGS,
+}
+
 @Composable
 private fun LeagueFixturesDetailView(
   league: LeagueEntry,
@@ -602,10 +613,43 @@ private fun LeagueFixturesDetailView(
   state: TvUiState,
   strings: AppStrings,
   onBack: () -> Unit,
-  onToggleFavorite: (String) -> Unit,
+  onOpenMatchDetails: (MatchItem) -> Unit,
+  onRefreshStandings: () -> Unit,
   modifier: Modifier = Modifier,
 ) {
   val lang = state.settings.language
+  val semantic = OEFootThemeTokens.colors
+  val leagueLogoUrl = state.leagueLogoUrls[league.leagueKey] ?: state.leagueWindowMatches.firstOrNull()?.leagueLogoUrl
+  val leagueFlagUrl = if (league.countryCode.length == 2 && league.countryCode !in setOf("AF", "AS", "EU")) {
+    "https://flagcdn.com/w80/${league.countryCode.lowercase()}.png"
+  } else {
+    state.leagueWindowMatches.firstOrNull()?.resolvedFlagUrl(league.countryCode)
+  }
+
+  val previousMatches = remember(state.leagueWindowMatches) {
+    state.leagueWindowMatches
+      .filter { it.status == MatchStatus.FINISHED }
+      .sortedWith(compareByDescending<MatchItem> { it.kickoffEpochMillis }.thenByDescending { it.localDateCasablanca })
+  }
+  val liveMatches = remember(state.leagueWindowMatches) {
+    state.leagueWindowMatches
+      .filter { it.status == MatchStatus.LIVE }
+      .sortedWith(compareBy<MatchItem> { it.kickoffEpochMillis }.thenBy { it.kickoffTime24 })
+  }
+  val upcomingMatches = remember(state.leagueWindowMatches) {
+    state.leagueWindowMatches
+      .filter { it.status == MatchStatus.UPCOMING }
+      .sortedWith(compareBy<MatchItem> { it.kickoffEpochMillis }.thenBy { it.localDateCasablanca })
+  }
+  val leagueStandings = remember(state.standingsList, league.leagueKey) {
+    state.standingsList.firstOrNull { it.leagueKey == league.leagueKey }
+  }
+
+  // Confirmed default rule: LIVE if live matches exist for this league, otherwise UPCOMING.
+  var selectedTab by remember(league.leagueKey) {
+    mutableStateOf(if (liveMatches.isNotEmpty()) LeagueDetailTab.LIVE else LeagueDetailTab.UPCOMING)
+  }
+
   Column(
     modifier = modifier
       .fillMaxSize()
@@ -615,7 +659,7 @@ private fun LeagueFixturesDetailView(
     Row(
       modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(12.dp),
+      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
       TvActionButton(
         label = strings.backToLeagues,
@@ -634,7 +678,8 @@ private fun LeagueFixturesDetailView(
           color = MaterialTheme.colorScheme.onPrimaryContainer,
         )
       }
-      LeagueBadgeImage(logoUrl = state.leagueWindowMatches.firstOrNull()?.leagueLogoUrl, league = league, size = 28.dp)
+      LeagueBadgeImage(logoUrl = leagueLogoUrl, league = league, size = 28.dp)
+      CountryFlagBadge(flagUrl = leagueFlagUrl, countryCode = league.countryCode)
       Text(
         text = league.displayName(lang),
         style = MaterialTheme.typography.headlineMedium,
@@ -644,70 +689,133 @@ private fun LeagueFixturesDetailView(
       )
     }
 
-    if (state.leagueWindowMatches.isEmpty()) {
-      Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(1.dp, OEFootThemeTokens.colors.cardBorder.copy(alpha = 0.65f)),
-      ) {
-        Column(
-          modifier = Modifier
-            .fillMaxWidth()
-            .padding(36.dp),
-          horizontalAlignment = Alignment.CenterHorizontally,
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-          Text(
-            text = strings.emptyMatchesTitle,
-            style = MaterialTheme.typography.titleLarge,
-            color = MaterialTheme.colorScheme.onSurface,
-          )
-          Text(
-            text = strings.emptyMatchesBody,
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-          )
-        }
+    // 4 D-Pad-friendly detail tabs
+    LazyRow(
+      horizontalArrangement = Arrangement.spacedBy(8.dp),
+      verticalAlignment = Alignment.CenterVertically,
+      modifier = Modifier.testTag("league_detail_tabs_row"),
+    ) {
+      item {
+        TvFilterPill(
+          label = "${strings.leagueTabPrevious} (${previousMatches.size})",
+          selected = selectedTab == LeagueDetailTab.PREVIOUS,
+          onClick = { selectedTab = LeagueDetailTab.PREVIOUS },
+          modifier = Modifier.testTag("league_tab_previous"),
+        )
       }
-    } else {
-      LazyColumn(
-        contentPadding = PaddingValues(bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        items(
-          items = state.leagueWindowMatches,
-          key = { it.id },
-        ) { match ->
-          Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(
-              text = match.localDateCasablanca,
-              style = BadgeMonoStyle,
-              color = MaterialTheme.colorScheme.onSurfaceVariant,
-              modifier = Modifier.padding(horizontal = 6.dp),
-            )
-            if (isPhoneLayout) {
-              PhoneMatchCard(
-                match = match,
-                defaultCountryCode = league.countryCode,
-                language = lang,
-                use24Hour = state.settings.use24HourFormat,
-                timezoneId = state.settings.timezoneId,
-                isFavorite = match.id in state.settings.favoriteMatchIds,
-                strings = strings,
-                onToggleFavorite = { onToggleFavorite(match.id) },
+      item {
+        TvFilterPill(
+          label = "${strings.leagueTabLive} (${liveMatches.size})",
+          selected = selectedTab == LeagueDetailTab.LIVE,
+          leadingDotColor = if (liveMatches.isNotEmpty()) semantic.livePulse else null,
+          onClick = { selectedTab = LeagueDetailTab.LIVE },
+          modifier = Modifier.testTag("league_tab_live"),
+        )
+      }
+      item {
+        TvFilterPill(
+          label = "${strings.leagueTabUpcoming} (${upcomingMatches.size})",
+          selected = selectedTab == LeagueDetailTab.UPCOMING,
+          onClick = { selectedTab = LeagueDetailTab.UPCOMING },
+          modifier = Modifier.testTag("league_tab_upcoming"),
+        )
+      }
+      item {
+        TvFilterPill(
+          label = strings.leagueTabStandings,
+          selected = selectedTab == LeagueDetailTab.STANDINGS,
+          onClick = { selectedTab = LeagueDetailTab.STANDINGS },
+          modifier = Modifier.testTag("league_tab_standings"),
+        )
+      }
+    }
+
+    when (selectedTab) {
+      LeagueDetailTab.STANDINGS -> {
+        LeagueStandingsTableContent(
+          standings = leagueStandings,
+          league = league,
+          leagueLogoUrl = leagueLogoUrl,
+          language = lang,
+          isPhoneLayout = isPhoneLayout,
+          isRefreshing = state.isRefreshingStandings || state.isRefreshing,
+          strings = strings,
+          onRefresh = onRefreshStandings,
+          modifier = Modifier.weight(1f),
+        )
+      }
+      LeagueDetailTab.PREVIOUS, LeagueDetailTab.LIVE, LeagueDetailTab.UPCOMING -> {
+        val tabMatches = when (selectedTab) {
+          LeagueDetailTab.PREVIOUS -> previousMatches
+          LeagueDetailTab.LIVE -> liveMatches
+          LeagueDetailTab.UPCOMING -> upcomingMatches
+          LeagueDetailTab.STANDINGS -> emptyList()
+        }
+        val emptyText = when (selectedTab) {
+          LeagueDetailTab.PREVIOUS -> strings.leagueEmptyPrevious
+          LeagueDetailTab.LIVE -> strings.leagueEmptyLive
+          LeagueDetailTab.UPCOMING -> strings.leagueEmptyUpcoming
+          LeagueDetailTab.STANDINGS -> strings.standingsEmptyTitle
+        }
+
+        if (tabMatches.isEmpty()) {
+          Surface(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(1.dp, semantic.cardBorder.copy(alpha = 0.65f)),
+          ) {
+            Column(
+              modifier = Modifier
+                .fillMaxWidth()
+                .padding(36.dp),
+              horizontalAlignment = Alignment.CenterHorizontally,
+              verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+              Text(
+                text = emptyText,
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
               )
-            } else {
-              MatchRowCard(
-                match = match,
-                defaultCountryCode = league.countryCode,
-                language = lang,
-                use24Hour = state.settings.use24HourFormat,
-                timezoneId = state.settings.timezoneId,
-                isFavorite = match.id in state.settings.favoriteMatchIds,
-                strings = strings,
-                onToggleFavorite = { onToggleFavorite(match.id) },
-              )
+            }
+          }
+        } else {
+          LazyColumn(
+            modifier = Modifier.weight(1f),
+            contentPadding = PaddingValues(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+          ) {
+            items(
+              items = tabMatches,
+              key = { "${selectedTab.name}_${it.id}" },
+            ) { match ->
+              if (isPhoneLayout) {
+                PhoneMatchCard(
+                  match = match,
+                  defaultCountryCode = league.countryCode,
+                  language = lang,
+                  use24Hour = state.settings.use24HourFormat,
+                  timezoneId = state.settings.timezoneId,
+                  strings = strings,
+                  leagueEntry = league,
+                  leagueLogoUrl = leagueLogoUrl,
+                  showFullDateTime = true,
+                  onOpenDetails = { onOpenMatchDetails(match) },
+                )
+              } else {
+                MatchRowCard(
+                  match = match,
+                  defaultCountryCode = league.countryCode,
+                  language = lang,
+                  use24Hour = state.settings.use24HourFormat,
+                  timezoneId = state.settings.timezoneId,
+                  strings = strings,
+                  leagueEntry = league,
+                  leagueLogoUrl = leagueLogoUrl,
+                  showFullDateTime = true,
+                  onOpenDetails = { onOpenMatchDetails(match) },
+                )
+              }
             }
           }
         }

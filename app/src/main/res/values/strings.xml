@@ -3,8 +3,7 @@
     <string name="cd_app_logo">OEFoot Logo</string>
     <string name="cd_hero_stadium">Stadium night view</string>
     <string name="cd_toggle_theme">Toggle dark or light theme</string>
-    <string name="cd_open_favorites">Open favorite matches</string>
     <string name="cd_refresh_fixtures">Refresh match fixtures</string>
-    <string name="cd_toggle_favorite">Toggle match favorite</string>
+    <string name="cd_open_match_details">Open match details and broadcast channels</string>
     <string name="cd_back">Navigate back</string>
 </resources>

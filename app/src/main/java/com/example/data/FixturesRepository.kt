@@ -212,7 +212,6 @@ class FixturesRepository(
     settingsStore.saveCustomLeagueOrder(orderedKeys)
   suspend fun moveSource(sourceId: String, delta: Int) = settingsStore.moveSource(sourceId, delta)
   suspend fun toggleSourceEnabled(sourceId: String) = settingsStore.toggleSourceEnabled(sourceId)
-  suspend fun toggleFavorite(matchId: String) = settingsStore.toggleFavorite(matchId)
 
   private suspend fun persistMatches(
     matches: List<MatchItem>,

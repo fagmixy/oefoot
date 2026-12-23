@@ -40,8 +40,6 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Favorite
-import androidx.compose.material.icons.rounded.FormatListNumbered
 import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.LiveTv
 import androidx.compose.material.icons.rounded.Settings
@@ -96,7 +94,9 @@ import com.example.data.time.CasablancaTime
 import com.example.data.update.OEFootUpdater
 import com.example.ui.TvDestination
 import com.example.ui.TvFixturesViewModel
+import com.example.data.LeagueCatalog
 import com.example.ui.components.ExitConfirmationDialog
+import com.example.ui.components.MatchDetailsDialog
 import com.example.ui.components.NetworkStatusDialog
 import com.example.ui.components.OEFootBrandMark
 import com.example.ui.components.TopClockChip
@@ -108,7 +108,6 @@ import com.example.ui.components.tvSingleClick
 import com.example.ui.screens.TvLeaguesScreen
 import com.example.ui.screens.TvMatchesScreen
 import com.example.ui.screens.TvSettingsScreen
-import com.example.ui.screens.TvStandingsScreen
 import com.example.ui.strings.AppStrings
 import com.example.ui.strings.stringsFor
 import com.example.ui.theme.OEFootTheme
@@ -273,13 +272,11 @@ private fun OEFootApp(
               PhoneTopHeader(
                 isDarkMode = state.settings.isDarkMode,
                 liveCountNow = state.liveCountNow,
-                favoriteCount = state.favoriteCount,
                 isRefreshing = state.isRefreshing,
                 currentClock24 = currentClockText,
                 networkStatus = networkStatus,
                 strings = strings,
                 onToggleTheme = viewModel::toggleTheme,
-                onOpenFavorites = viewModel::openFavoritesView,
                 onOpenNetworkDialog = { showNetworkDialog = true },
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
               )
@@ -288,14 +285,12 @@ private fun OEFootApp(
                 activeTab = state.activeTab,
                 isDarkMode = state.settings.isDarkMode,
                 liveCountNow = state.liveCountNow,
-                favoriteCount = state.favoriteCount,
                 isRefreshing = state.isRefreshing,
                 currentClock24 = currentClockText,
                 networkStatus = networkStatus,
                 strings = strings,
                 onSelectTab = viewModel::selectTab,
                 onToggleTheme = viewModel::toggleTheme,
-                onOpenFavorites = viewModel::openFavoritesView,
                 onOpenNetworkDialog = { showNetworkDialog = true },
                 onRefresh = { viewModel.refreshFixtures(silent = false) },
               )
@@ -444,7 +439,7 @@ private fun OEFootApp(
                   strings = strings,
                   onSelectDay = viewModel::selectDay,
                   onSetFilter = viewModel::setMatchesFilter,
-                  onToggleFavorite = viewModel::toggleFavorite,
+                  onOpenMatchDetails = viewModel::openMatchDetails,
                   onRefresh = { viewModel.refreshFixtures(silent = false) },
                   onGoToWeekSchedule = viewModel::openWeekSchedule,
                 )
@@ -456,7 +451,7 @@ private fun OEFootApp(
                   strings = strings,
                   onSelectDay = viewModel::selectDay,
                   onSetFilter = viewModel::setMatchesFilter,
-                  onToggleFavorite = viewModel::toggleFavorite,
+                  onOpenMatchDetails = viewModel::openMatchDetails,
                   onRefresh = { viewModel.refreshFixtures(silent = false) },
                   onGoToWeekSchedule = viewModel::openWeekSchedule,
                 )
@@ -468,7 +463,7 @@ private fun OEFootApp(
                   strings = strings,
                   onSelectDay = viewModel::selectDay,
                   onSetFilter = viewModel::setMatchesFilter,
-                  onToggleFavorite = viewModel::toggleFavorite,
+                  onOpenMatchDetails = viewModel::openMatchDetails,
                   onRefresh = { viewModel.refreshFixtures(silent = false) },
                   onGoToWeekSchedule = viewModel::openWeekSchedule,
                 )
@@ -479,16 +474,10 @@ private fun OEFootApp(
                   onSelectCategory = viewModel::selectLeagueCategory,
                   onSelectLeague = viewModel::openLeague,
                   onBackToGrid = viewModel::closeLeagueDetail,
-                  onToggleFavorite = viewModel::toggleFavorite,
+                  onOpenMatchDetails = viewModel::openMatchDetails,
+                  onRefreshStandings = viewModel::refreshStandings,
                   onSaveCustomLeagueOrder = viewModel::saveCustomLeagueOrder,
                   onResetLeagueOrder = viewModel::resetLeagueOrder,
-                )
-                TvDestination.STANDINGS -> TvStandingsScreen(
-                  state = state,
-                  isPhoneLayout = isPhoneLayout,
-                  strings = strings,
-                  onSelectLeague = viewModel::selectStandingsLeague,
-                  onRefresh = viewModel::refreshStandings,
                 )
                 TvDestination.SETTINGS -> TvSettingsScreen(
                   state = state,
@@ -568,6 +557,24 @@ private fun OEFootApp(
           )
         }
 
+        state.selectedMatchForDetails?.let { selectedMatch ->
+          val league = remember(selectedMatch.leagueKey) {
+            LeagueCatalog.findByKey(selectedMatch.leagueKey)
+          }
+          MatchDetailsDialog(
+            match = selectedMatch,
+            league = league,
+            leagueLogoUrl = selectedMatch.leagueLogoUrl ?: state.leagueLogoUrls[selectedMatch.leagueKey],
+            channelsState = state.channelsState,
+            language = state.settings.language,
+            use24Hour = use24Hour,
+            timezoneId = state.settings.timezoneId,
+            strings = strings,
+            onRetryChannels = viewModel::retryMatchChannels,
+            onDismiss = viewModel::dismissMatchDetails,
+          )
+        }
+
         if (state.showExitDialog) {
           ExitConfirmationDialog(
             strings = strings,
@@ -584,13 +591,11 @@ private fun OEFootApp(
 private fun PhoneTopHeader(
   isDarkMode: Boolean,
   liveCountNow: Int,
-  favoriteCount: Int,
   isRefreshing: Boolean,
   currentClock24: String,
   networkStatus: NetworkStatus,
   strings: AppStrings,
   onToggleTheme: () -> Unit,
-  onOpenFavorites: () -> Unit,
   onOpenNetworkDialog: () -> Unit,
   onRefresh: () -> Unit,
 ) {
@@ -623,8 +628,8 @@ private fun PhoneTopHeader(
         if (liveCountNow > 0) {
           Surface(
             shape = RoundedCornerShape(999.dp),
-            color = semantic.liveSurface,
-            border = BorderStroke(1.dp, semantic.livePulse.copy(alpha = 0.5f)),
+            color = Color.Transparent,
+            border = BorderStroke(1.25.dp, semantic.livePulse),
           ) {
             Text(
               text = strings.liveNowCount(liveCountNow),
@@ -646,13 +651,6 @@ private fun PhoneTopHeader(
           contentDescription = if (networkStatus.isConnected) strings.networkOnline else strings.networkOffline,
           onClick = onOpenNetworkDialog,
           modifier = Modifier.testTag("phone_network_button"),
-        )
-        CompactHeaderAction(
-          icon = Icons.Rounded.Favorite,
-          contentDescription = strings.filterFavorites,
-          tint = if (favoriteCount > 0) semantic.favoriteGold else semantic.primaryTextColor,
-          onClick = onOpenFavorites,
-          modifier = Modifier.testTag("phone_favorites_button"),
         )
         CompactHeaderAction(
           icon = if (isDarkMode) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
@@ -779,15 +777,6 @@ private fun PhoneBottomNavBar(
         modifier = Modifier
           .weight(1f)
           .testTag("phone_nav_leagues"),
-      )
-      PhoneBottomNavItem(
-        label = strings.tabStandings,
-        icon = Icons.Rounded.FormatListNumbered,
-        selected = activeTab == TvDestination.STANDINGS,
-        onClick = { onSelectTab(TvDestination.STANDINGS) },
-        modifier = Modifier
-          .weight(1f)
-          .testTag("phone_nav_standings"),
       )
       PhoneBottomNavItem(
         label = strings.tabSettings,
