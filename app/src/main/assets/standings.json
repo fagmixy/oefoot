@@ -1,7 +1,7 @@
 {
   "version": 1,
   "timezone": "Africa/Casablanca",
-  "updatedAtEpochMillis": 1797977886633,
+  "updatedAtEpochMillis": 1797993865310,
   "leagues": [
     {
       "leagueKey": "botola_pro",
@@ -6995,9 +6995,9 @@
           "won": 10,
           "drawn": 3,
           "lost": 2,
-          "goalsFor": 33,
+          "goalsFor": 34,
           "goalsAgainst": 16,
-          "goalDiff": 17,
+          "goalDiff": 18,
           "points": 33,
           "form": null,
           "groupName": null
@@ -7236,8 +7236,8 @@
           "drawn": 3,
           "lost": 10,
           "goalsFor": 9,
-          "goalsAgainst": 25,
-          "goalDiff": -16,
+          "goalsAgainst": 26,
+          "goalDiff": -17,
           "points": 6,
           "form": null,
           "groupName": null
