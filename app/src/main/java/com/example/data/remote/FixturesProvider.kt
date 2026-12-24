@@ -1,7 +1,7 @@
 package com.example.data.remote
 
 import android.content.Context
-import com.example.BuildConfig
+import com.fagmixy.oefoot.BuildConfig
 import com.example.data.LeagueCatalog
 import com.example.data.model.FixtureDto
 import com.example.data.model.FixtureSourceSnapshotDto

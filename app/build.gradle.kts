@@ -9,14 +9,14 @@ plugins {
 }
 
 android {
-  namespace = "com.example"
+  namespace = "com.fagmixy.oefoot"
   compileSdk { version = release(37) { minorApiLevel = 0 } }
 
   defaultConfig {
     applicationId = "com.fagmixy.oefoot"
     minSdk = 24
     targetSdk = 37
-    versionCode = 7
+    versionCode = 8
     versionName = "1.6"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"

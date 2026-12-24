@@ -593,6 +593,19 @@ class TvFixturesViewModel(
       }
       result.fold(
         onSuccess = { verified ->
+          if (verified.packageName != appContext.packageName) {
+            navState.update {
+              it.copy(
+                updateState = UpdateState.Error(
+                  message = "Package mismatch: ${verified.packageName}",
+                  isPackageMismatch = true,
+                  installedPackageName = appContext.packageName,
+                  archivePackageName = verified.packageName,
+                ),
+              )
+            }
+            return@fold
+          }
           navState.update {
             it.copy(
               updateState = UpdateState.ReadyToInstall(
@@ -607,16 +620,25 @@ class TvFixturesViewModel(
           installReadyApk(context, verified.file.absolutePath, update.latestVersion)
         },
         onFailure = { err ->
-          val mismatchErr = err as? OEFootUpdater.SignatureMismatchException
-          val isMismatch = mismatchErr != null ||
-            err.message?.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") == true
+          val packageMismatchErr = err as? OEFootUpdater.PackageMismatchException
+          val isPackageMismatch = packageMismatchErr != null ||
+            err.message?.contains("Package mismatch", ignoreCase = true) == true
+          val sigMismatchErr = if (isPackageMismatch) null else err as? OEFootUpdater.SignatureMismatchException
+          val isSigMismatch = !isPackageMismatch && (
+            sigMismatchErr != null ||
+              err.message?.contains("INSTALL_FAILED_UPDATE_INCOMPATIBLE") == true
+            )
           navState.update {
             it.copy(
               updateState = UpdateState.Error(
                 message = err.message ?: "APK verification failed",
-                isSignatureMismatch = isMismatch,
-                installedFingerprint = mismatchErr?.installedFingerprint ?: installedFp,
-                archiveFingerprint = mismatchErr?.archiveFingerprint ?: update.expectedFingerprint,
+                isSignatureMismatch = isSigMismatch,
+                isPackageMismatch = isPackageMismatch,
+                installedFingerprint = sigMismatchErr?.installedFingerprint ?: installedFp,
+                archiveFingerprint = sigMismatchErr?.archiveFingerprint ?: update.expectedFingerprint,
+                installedPackageName = packageMismatchErr?.installedPackageName
+                  ?: if (isPackageMismatch) appContext.packageName else null,
+                archivePackageName = packageMismatchErr?.archivePackageName,
               ),
             )
           }

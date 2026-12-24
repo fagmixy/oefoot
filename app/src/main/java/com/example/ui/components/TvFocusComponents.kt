@@ -97,7 +97,7 @@ import coil.compose.SubcomposeAsyncImage
 import coil.request.CachePolicy
 import coil.request.ImageRequest
 import coil.size.Precision
-import com.example.R
+import com.fagmixy.oefoot.R
 import com.example.data.model.AppLanguage
 import com.example.data.model.LeagueEntry
 import com.example.data.model.MatchItem

@@ -779,7 +779,10 @@ sealed interface UpdateState {
   data class Error(
     val message: String,
     val isSignatureMismatch: Boolean = false,
+    val isPackageMismatch: Boolean = false,
     val installedFingerprint: String? = null,
     val archiveFingerprint: String? = null,
+    val installedPackageName: String? = null,
+    val archivePackageName: String? = null,
   ) : UpdateState
 }

@@ -12,6 +12,7 @@ import com.example.data.model.MatchesFilter
 import com.example.data.model.SignatureStatus
 import com.example.data.model.TvSettings
 import com.example.data.model.UiLayoutMode
+import com.example.data.model.UpdateState
 import com.example.data.model.applyCustomLeagueOrder
 import com.example.data.remote.BroadcastChannelsProvider
 import com.example.data.remote.FixturesProvider
@@ -442,5 +443,28 @@ class OEFootCoreUnitTest {
     val jdwelParsed = BroadcastChannelsProvider.parseJdwelHtml(jdwelHtml, "Wydad", "Raja", "الوداد", "الرجاء")
     assertTrue(jdwelParsed.contains("Arryadia TNT"))
     assertTrue(jdwelParsed.contains("ESPN+"))
+  }
+
+  @Test
+  fun updater_separatesPackageMismatchFromSignatureMismatch() {
+    val pkgErr = OEFootUpdater.PackageMismatchException(
+      message = "Package mismatch: com.fagmixy.oefoot",
+      installedPackageName = "com.fagmixy.oelive",
+      archivePackageName = "com.fagmixy.oefoot",
+    )
+    assertEquals("com.fagmixy.oelive", pkgErr.installedPackageName)
+    assertEquals("com.fagmixy.oefoot", pkgErr.archivePackageName)
+
+    val state = UpdateState.Error(
+      message = pkgErr.message ?: "",
+      isSignatureMismatch = false,
+      isPackageMismatch = true,
+      installedPackageName = pkgErr.installedPackageName,
+      archivePackageName = pkgErr.archivePackageName,
+    )
+    assertTrue(state.isPackageMismatch)
+    assertFalse(state.isSignatureMismatch)
+    assertEquals("com.fagmixy.oelive", state.installedPackageName)
+    assertEquals("com.fagmixy.oefoot", state.archivePackageName)
   }
 }

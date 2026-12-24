@@ -8,7 +8,7 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
-import com.example.BuildConfig
+import com.fagmixy.oefoot.BuildConfig
 import com.example.data.model.SignatureStatus
 import com.example.data.model.UpdateState
 import com.squareup.moshi.Json
@@ -44,6 +44,7 @@ data class GitHubReleaseDto(
 
 data class VerifiedApkInfo(
   val file: File,
+  val packageName: String,
   val versionName: String,
   val versionCode: Long,
   val fileSizeBytes: Long,
@@ -235,9 +236,14 @@ class OEFootUpdater(
       pm.getPackageArchiveInfo(apkFile.absolutePath, flags)
     } ?: throw IOException("PackageManager failed to parse APK archive")
 
-    if (archiveInfo.packageName != context.packageName) {
+    val archivePackageName = archiveInfo.packageName.trim()
+    if (archivePackageName != context.packageName) {
       apkFile.delete()
-      throw IOException("Package mismatch: ${archiveInfo.packageName}")
+      throw PackageMismatchException(
+        message = "Package mismatch: ${archivePackageName.ifBlank { "unknown" }}",
+        installedPackageName = context.packageName,
+        archivePackageName = archivePackageName.ifBlank { "unknown" },
+      )
     }
 
     val archiveVersionCode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -260,6 +266,7 @@ class OEFootUpdater(
 
     return VerifiedApkInfo(
       file = apkFile,
+      packageName = archivePackageName,
       versionName = archiveInfo.versionName ?: BuildConfig.VERSION_NAME,
       versionCode = archiveVersionCode,
       fileSizeBytes = apkFile.length(),
@@ -359,6 +366,12 @@ class OEFootUpdater(
     }
     return 0
   }
+
+  class PackageMismatchException(
+    message: String,
+    val installedPackageName: String,
+    val archivePackageName: String,
+  ) : IOException(message)
 
   class SignatureMismatchException(
     message: String,

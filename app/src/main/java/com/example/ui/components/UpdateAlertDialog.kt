@@ -34,7 +34,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.BuildConfig
+import com.fagmixy.oefoot.BuildConfig
 import com.example.data.model.SignatureStatus
 import com.example.data.model.UpdateState
 import com.example.data.update.OEFootUpdater

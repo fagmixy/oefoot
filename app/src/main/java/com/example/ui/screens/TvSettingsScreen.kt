@@ -61,7 +61,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.example.BuildConfig
+import com.fagmixy.oefoot.BuildConfig
 import com.example.data.model.AppLanguage
 import com.example.data.model.BackgroundColorPreset
 import com.example.data.model.BorderColorPreset
@@ -978,6 +978,72 @@ private fun UpdatesCard(
                   CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
                       text = OEFootUpdater.formatShortFingerprint(fp),
+                      style = BadgeMonoStyle.copy(fontWeight = FontWeight.Bold),
+                      color = MaterialTheme.colorScheme.error,
+                    )
+                  }
+                }
+              }
+            }
+          } else if (updateState.isPackageMismatch) {
+            Surface(
+              modifier = Modifier
+                .fillMaxWidth()
+                .testTag("settings_package_mismatch_error"),
+              shape = RoundedCornerShape(12.dp),
+              color = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.78f),
+              border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
+            ) {
+              Column(
+                modifier = Modifier
+                  .fillMaxWidth()
+                  .padding(12.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+              ) {
+                Row(
+                  verticalAlignment = Alignment.CenterVertically,
+                  horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                  Icon(
+                    imageVector = Icons.Rounded.Warning,
+                    contentDescription = strings.settingsPackageMismatchTitle,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(18.dp),
+                  )
+                  Text(
+                    text = strings.settingsPackageMismatchTitle,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.error,
+                  )
+                }
+                Text(
+                  text = strings.settingsPackageMismatchHint,
+                  style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
+                  color = MaterialTheme.colorScheme.onErrorContainer,
+                )
+                updateState.installedPackageName?.let { pkg ->
+                  Text(
+                    text = strings.settingsInstalledPackageLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
+                  )
+                  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(
+                      text = pkg,
+                      style = BadgeMonoStyle.copy(fontWeight = FontWeight.Bold),
+                      color = MaterialTheme.colorScheme.onErrorContainer,
+                    )
+                  }
+                }
+                updateState.archivePackageName?.let { pkg ->
+                  Text(
+                    text = strings.settingsUpdatePackageLabel,
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.85f),
+                  )
+                  CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+                    Text(
+                      text = pkg,
                       style = BadgeMonoStyle.copy(fontWeight = FontWeight.Bold),
                       color = MaterialTheme.colorScheme.error,
                     )
