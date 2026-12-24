@@ -280,10 +280,12 @@ class OEFootCoreUnitTest {
   @Test
   fun updater_comparesSemanticVersionsAndSanitizesReleaseNotes() {
     val updater = OEFootUpdater()
+    assertTrue(updater.compareSemanticVersions("1.6", "1.5") > 0)
     assertTrue(updater.compareSemanticVersions("1.5", "1.4") > 0)
     assertTrue(updater.compareSemanticVersions("1.4", "1.3") > 0)
     assertTrue(updater.compareSemanticVersions("1.3", "1.2") > 0)
     assertTrue(updater.compareSemanticVersions("1.1.0", "1.0.9") > 0)
+    assertEquals(0, updater.compareSemanticVersions("1.6", "1.6"))
     assertEquals(0, updater.compareSemanticVersions("1.5", "1.5"))
     assertTrue(updater.compareSemanticVersions("0.9.9", "1.0.0") < 0)
 

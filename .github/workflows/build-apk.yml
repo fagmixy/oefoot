@@ -1,4 +1,4 @@
-name: Build OEFoot TV Release APK
+name: Build OEFoot Release APK
 
 on:
   push:
@@ -200,14 +200,14 @@ jobs:
             echo "tag=${{ inputs.release_tag }}" >> "$GITHUB_OUTPUT"
           else
             VERSION_NAME=$(grep -oE 'versionName\s*=\s*"[^"]+"' app/build.gradle.kts | head -n1 | cut -d'"' -f2)
-            echo "tag=v${VERSION_NAME:-1.5}" >> "$GITHUB_OUTPUT"
+            echo "tag=v${VERSION_NAME:-1.6}" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Publish direct OEFoot-TV-release.apk to GitHub Releases (no zip)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.release_meta.outputs.tag }}
-          name: OEFoot TV ${{ steps.release_meta.outputs.tag }}
+          name: OEFoot ${{ steps.release_meta.outputs.tag }}
           files: |
             dist/OEFoot-TV-release.apk
             dist/OEFoot-TV-release.apk.sha256

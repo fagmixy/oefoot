@@ -1,6 +1,7 @@
 package com.example.data.remote
 
 import android.content.Context
+import com.example.BuildConfig
 import com.example.data.LeagueCatalog
 import com.example.data.model.FixtureDto
 import com.example.data.model.FixtureSourceSnapshotDto
@@ -478,7 +479,7 @@ class FixturesProvider(
       .header("Accept", "application/json")
       .header("Cache-Control", "no-cache, no-store, must-revalidate")
       .header("Pragma", "no-cache")
-      .header("User-Agent", "OEFoot-Android/1.5")
+      .header("User-Agent", "OEFoot-Android/${BuildConfig.VERSION_NAME}")
       .build()
 
     client.newCall(request).execute().use { response ->
