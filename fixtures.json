@@ -1,7 +1,7 @@
 {
   "version": 3,
   "timezone": "Africa/Casablanca",
-  "updatedAtEpochMillis": 1798185324188,
+  "updatedAtEpochMillis": 1798212575540,
   "matches": [
     {
       "id": "9c479ee44a7a818d",
@@ -509,8 +509,8 @@
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8206",
       "homeScore": null,
       "awayScore": null,
-      "kickoffTime": "20:00",
-      "kickoffEpochMillis": 1798228800000,
+      "kickoffTime": "16:00",
+      "kickoffEpochMillis": 1798214400000,
       "date": "2026-12-25",
       "dayOffset": 0,
       "status": "UPCOMING",
@@ -530,7 +530,7 @@
           "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
           "homeScore": null,
           "awayScore": null,
-          "kickoffTime": "20:00",
+          "kickoffTime": "16:00",
           "status": "UPCOMING",
           "minute": null
         }
@@ -548,13 +548,13 @@
       "awayTeamAr": "الشبيبة الرياضية بالعمران",
       "awayTeamEn": "Jeunesse Sportive Omrane",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/72896",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 1,
+      "awayScore": 0,
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798203600000,
       "date": "2026-12-25",
       "dayOffset": 0,
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null,
       "sourceIds": [
         "scores365"
@@ -569,10 +569,10 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/72896",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/554",
           "countryFlagUrl": "https://flagcdn.com/w80/tn.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 1,
+          "awayScore": 0,
           "kickoffTime": "13:00",
-          "status": "UPCOMING",
+          "status": "FINISHED",
           "minute": null
         }
       }
@@ -589,13 +589,13 @@
       "awayTeamAr": "التقدم الرياضي بساقية الداير",
       "awayTeamEn": "Progres Sakiet",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/46043",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 0,
+      "awayScore": 0,
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798203600000,
       "date": "2026-12-25",
       "dayOffset": 0,
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null,
       "sourceIds": [
         "scores365"
@@ -610,10 +610,10 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/46043",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/554",
           "countryFlagUrl": "https://flagcdn.com/w80/tn.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "kickoffTime": "13:00",
-          "status": "UPCOMING",
+          "status": "FINISHED",
           "minute": null
         }
       }
@@ -660,47 +660,6 @@
       }
     },
     {
-      "id": "a3f0b79d4914e202",
-      "leagueKey": "uae_pro_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-      "countryCode": "AE",
-      "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-      "homeTeamAr": "الجزيرة",
-      "homeTeamEn": "Jazira Abu Dhabi",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8344",
-      "awayTeamAr": "الظفرة",
-      "awayTeamEn": "Al Dhafra",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8352",
-      "homeScore": null,
-      "awayScore": null,
-      "kickoffTime": "12:50",
-      "kickoffEpochMillis": 1798203000000,
-      "date": "2026-12-25",
-      "dayOffset": 0,
-      "status": "UPCOMING",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "الجزيرة",
-          "homeTeamEn": "Jazira Abu Dhabi",
-          "awayTeamAr": "الظفرة",
-          "awayTeamEn": "Al Dhafra",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8344",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8352",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-          "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-          "homeScore": null,
-          "awayScore": null,
-          "kickoffTime": "12:50",
-          "status": "UPCOMING",
-          "minute": null
-        }
-      }
-    },
-    {
       "id": "4375d9c066c5d2cf",
       "leagueKey": "uae_pro_league",
       "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
@@ -737,6 +696,47 @@
           "awayScore": null,
           "kickoffTime": "15:35",
           "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "a3f0b79d4914e202",
+      "leagueKey": "uae_pro_league",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
+      "countryCode": "AE",
+      "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
+      "homeTeamAr": "الجزيرة",
+      "homeTeamEn": "Jazira Abu Dhabi",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8344",
+      "awayTeamAr": "الظفرة",
+      "awayTeamEn": "Al Dhafra",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8352",
+      "homeScore": 2,
+      "awayScore": 0,
+      "kickoffTime": "12:50",
+      "kickoffEpochMillis": 1798203000000,
+      "date": "2026-12-25",
+      "dayOffset": 0,
+      "status": "FINISHED",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "الجزيرة",
+          "homeTeamEn": "Jazira Abu Dhabi",
+          "awayTeamAr": "الظفرة",
+          "awayTeamEn": "Al Dhafra",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8344",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8352",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
+          "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
+          "homeScore": 2,
+          "awayScore": 0,
+          "kickoffTime": "12:50",
+          "status": "FINISHED",
           "minute": null
         }
       }

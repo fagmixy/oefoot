@@ -1,7 +1,7 @@
 {
   "version": 1,
   "timezone": "Africa/Casablanca",
-  "updatedAtEpochMillis": 1798185324188,
+  "updatedAtEpochMillis": 1798212575540,
   "leagues": [
     {
       "leagueKey": "botola_pro",
@@ -274,7 +274,7 @@
         {
           "rank": 16,
           "teamAr": "صن داونز",
-          "teamEn": "صن داونز",
+          "teamEn": "Mamelodi Sundowns",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7277",
           "played": 0,
           "won": 0,
@@ -290,7 +290,7 @@
         {
           "rank": 17,
           "teamAr": "مازيمبي",
-          "teamEn": "مازيمبي",
+          "teamEn": "TP Mazembe",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8170",
           "played": 0,
           "won": 0,
@@ -306,7 +306,7 @@
         {
           "rank": 18,
           "teamAr": "نسور الكونغو",
-          "teamEn": "نسور الكونغو",
+          "teamEn": "Aigles du Congo",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/91112",
           "played": 0,
           "won": 0,
@@ -322,7 +322,7 @@
         {
           "rank": 19,
           "teamAr": "المريخ",
-          "teamEn": "المريخ",
+          "teamEn": "Merreikh Al Sudan",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/15877",
           "played": 0,
           "won": 0,
@@ -338,7 +338,7 @@
         {
           "rank": 20,
           "teamAr": "دجوليبا المالي",
-          "teamEn": "دجوليبا المالي",
+          "teamEn": "Djoliba Ac",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/19392",
           "played": 0,
           "won": 0,
@@ -354,7 +354,7 @@
         {
           "rank": 21,
           "teamAr": "ستاد مالي",
-          "teamEn": "ستاد مالي",
+          "teamEn": "Stade Malien",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/12172",
           "played": 0,
           "won": 0,
@@ -370,7 +370,7 @@
         {
           "rank": 22,
           "teamAr": "إينوغو رينجرز",
-          "teamEn": "إينوغو رينجرز",
+          "teamEn": "Enugu Rangers",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/6883",
           "played": 0,
           "won": 0,
@@ -386,7 +386,7 @@
         {
           "rank": 23,
           "teamAr": "ريفرز يونايتد",
-          "teamEn": "ريفرز يونايتد",
+          "teamEn": "Rivers United",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/6994",
           "played": 0,
           "won": 0,
@@ -402,7 +402,7 @@
         {
           "rank": 24,
           "teamAr": "شبيبة الساورة",
-          "teamEn": "شبيبة الساورة",
+          "teamEn": "JS Saoura",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10213",
           "played": 0,
           "won": 0,
@@ -418,7 +418,7 @@
         {
           "rank": 25,
           "teamAr": "سان بيدرو",
-          "teamEn": "سان بيدرو",
+          "teamEn": "San Pédro",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/46018",
           "played": 0,
           "won": 0,
@@ -434,7 +434,7 @@
         {
           "rank": 26,
           "teamAr": "أسيك ميموزا",
-          "teamEn": "أسيك ميموزا",
+          "teamEn": "ASEC Mimosas",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/11285",
           "played": 0,
           "won": 0,
@@ -450,7 +450,7 @@
         {
           "rank": 27,
           "teamAr": "ايه سي ليوباردز",
-          "teamEn": "ايه سي ليوباردز",
+          "teamEn": "AC Leopards de Dolisie",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/13640",
           "played": 0,
           "won": 0,
@@ -466,7 +466,7 @@
         {
           "rank": 28,
           "teamAr": "باور ديناموز",
-          "teamEn": "باور ديناموز",
+          "teamEn": "Power Dynamos",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/76692",
           "played": 0,
           "won": 0,
@@ -482,7 +482,7 @@
         {
           "rank": 29,
           "teamAr": "ميدياما",
-          "teamEn": "ميدياما",
+          "teamEn": "Medeama SC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8982",
           "played": 0,
           "won": 0,
@@ -498,7 +498,7 @@
         {
           "rank": 30,
           "teamAr": "غابورني يونايتد",
-          "teamEn": "غابورني يونايتد",
+          "teamEn": "Gaborone United",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10409",
           "played": 0,
           "won": 0,
@@ -514,7 +514,7 @@
         {
           "rank": 31,
           "teamAr": "تونغيث",
-          "teamEn": "تونغيث",
+          "teamEn": "Teungueth",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/45885",
           "played": 0,
           "won": 0,
@@ -530,7 +530,7 @@
         {
           "rank": 32,
           "teamAr": "جور ماهيا",
-          "teamEn": "جور ماهيا",
+          "teamEn": "Gor Mahia",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10404",
           "played": 0,
           "won": 0,
@@ -546,7 +546,7 @@
         {
           "rank": 33,
           "teamAr": "سونجو",
-          "teamEn": "سونجو",
+          "teamEn": "HCB Songo",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/13724",
           "played": 0,
           "won": 0,
@@ -562,7 +562,7 @@
         {
           "rank": 34,
           "teamAr": "كارا",
-          "teamEn": "كارا",
+          "teamEn": "ASC Kara",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/57634",
           "played": 0,
           "won": 0,
@@ -578,7 +578,7 @@
         {
           "rank": 35,
           "teamAr": "فايبرز",
-          "teamEn": "فايبرز",
+          "teamEn": "Vipers",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50872",
           "played": 0,
           "won": 0,
@@ -594,7 +594,7 @@
         {
           "rank": 36,
           "teamAr": "نسينغيزيني هوتسبيرز",
-          "teamEn": "نسينغيزيني هوتسبيرز",
+          "teamEn": "Nsingizini Hotspurs",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/81552",
           "played": 0,
           "won": 0,
@@ -610,7 +610,7 @@
         {
           "rank": 37,
           "teamAr": "جمعية نيجيليك",
-          "teamEn": "جمعية نيجيليك",
+          "teamEn": "AS Nigelec",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18938",
           "played": 0,
           "won": 0,
@@ -626,7 +626,7 @@
         {
           "rank": 38,
           "teamAr": "أيجل نوار",
-          "teamEn": "أيجل نوار",
+          "teamEn": "Aigle Noir",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/30286",
           "played": 0,
           "won": 0,
@@ -642,7 +642,7 @@
         {
           "rank": 39,
           "teamAr": "رحيمو",
-          "teamEn": "رحيمو",
+          "teamEn": "Rahimo",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/56893",
           "played": 0,
           "won": 0,
@@ -658,7 +658,7 @@
         {
           "rank": 40,
           "teamAr": "اولمبيك",
-          "teamEn": "اولمبيك",
+          "teamEn": "Olympique Réal De Bangui",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50830",
           "played": 0,
           "won": 0,
@@ -674,7 +674,7 @@
         {
           "rank": 41,
           "teamAr": "فولا إيديفيك",
-          "teamEn": "فولا إيديفيك",
+          "teamEn": "Foullah Edifice",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18958",
           "played": 0,
           "won": 0,
@@ -690,7 +690,7 @@
         {
           "rank": 42,
           "teamAr": "مانجا سبورت",
-          "teamEn": "مانجا سبورت",
+          "teamEn": "Mangasport",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/24685",
           "played": 0,
           "won": 0,
@@ -706,7 +706,7 @@
         {
           "rank": 43,
           "teamAr": "واتانغا",
-          "teamEn": "واتانغا",
+          "teamEn": "Watanga",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/57688",
           "played": 0,
           "won": 0,
@@ -722,7 +722,7 @@
         {
           "rank": 44,
           "teamAr": "كيفا",
-          "teamEn": "كيفا",
+          "teamEn": "Cffa",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/71981",
           "played": 0,
           "won": 0,
@@ -738,7 +738,7 @@
         {
           "rank": 45,
           "teamAr": "واينديرز",
-          "teamEn": "واينديرز",
+          "teamEn": "Mighty Wanderers Be Forward Fc",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50823",
           "played": 0,
           "won": 0,
@@ -754,7 +754,7 @@
         {
           "rank": 46,
           "teamAr": "افريقيا ستارز",
-          "teamEn": "افريقيا ستارز",
+          "teamEn": "African Stars",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18935",
           "played": 0,
           "won": 0,
@@ -770,7 +770,7 @@
         {
           "rank": 47,
           "teamAr": "إيه إس بورت",
-          "teamEn": "إيه إس بورت",
+          "teamEn": "AS PORT",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/90291",
           "played": 0,
           "won": 0,
@@ -786,7 +786,7 @@
         {
           "rank": 48,
           "teamAr": "فورسترز",
-          "teamEn": "فورسترز",
+          "teamEn": "Foresters",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/81554",
           "played": 0,
           "won": 0,
@@ -802,7 +802,7 @@
         {
           "rank": 49,
           "teamAr": "المريخ بنتو",
-          "teamEn": "المريخ بنتو",
+          "teamEn": "Merriekh bentiu",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/90292",
           "played": 0,
           "won": 0,
@@ -818,7 +818,7 @@
         {
           "rank": 50,
           "teamAr": "كي في زد",
-          "teamEn": "كي في زد",
+          "teamEn": "KVZ",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/46990",
           "played": 0,
           "won": 0,
@@ -834,7 +834,7 @@
         {
           "rank": 51,
           "teamAr": "السويحلي",
-          "teamEn": "السويحلي",
+          "teamEn": "Al Swehly SC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8267",
           "played": 0,
           "won": 0,
@@ -850,7 +850,7 @@
         {
           "rank": 52,
           "teamAr": "سيداما بونا",
-          "teamEn": "سيداما بونا",
+          "teamEn": "Sidama Bunna",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/20105",
           "played": 0,
           "won": 0,
@@ -866,7 +866,7 @@
         {
           "rank": 53,
           "teamAr": "اسكتلندا",
-          "teamEn": "اسكتلندا",
+          "teamEn": "Scottland F.C.",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/87577",
           "played": 0,
           "won": 0,
@@ -882,7 +882,7 @@
         {
           "rank": 54,
           "teamAr": "الجيش الوطني الرواندي",
-          "teamEn": "الجيش الوطني الرواندي",
+          "teamEn": "Armée Patriotique Rwandaise",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96846",
           "played": 0,
           "won": 0,
@@ -898,7 +898,7 @@
         {
           "rank": 55,
           "teamAr": "سوبيماب",
-          "teamEn": "سوبيماب",
+          "teamEn": "AS Sobemap",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96845",
           "played": 0,
           "won": 0,
@@ -914,7 +914,7 @@
         {
           "rank": 56,
           "teamAr": "إيجلون إف سي",
-          "teamEn": "إيجلون إف سي",
+          "teamEn": "Aiglons FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96844",
           "played": 0,
           "won": 0,
@@ -930,7 +930,7 @@
         {
           "rank": 57,
           "teamAr": "مدينة يونايتد",
-          "teamEn": "مدينة يونايتد",
+          "teamEn": "Medina United",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96843",
           "played": 0,
           "won": 0,
@@ -946,7 +946,7 @@
         {
           "rank": 58,
           "teamAr": "ليجاباتو",
-          "teamEn": "ليجاباتو",
+          "teamEn": "Lijabatho",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96842",
           "played": 0,
           "won": 0,
@@ -962,7 +962,7 @@
         {
           "rank": 59,
           "teamAr": "لا كور ويفز",
-          "teamEn": "لا كور ويفز",
+          "teamEn": "La Cure Waves",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96841",
           "played": 0,
           "won": 0,
@@ -978,7 +978,7 @@
         {
           "rank": 60,
           "teamAr": "15 دي أجوستو",
-          "teamEn": "15 دي أجوستو",
+          "teamEn": "15 De Agosto",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/81556",
           "played": 0,
           "won": 0,
@@ -994,7 +994,7 @@
         {
           "rank": 61,
           "teamAr": "فومبوني",
-          "teamEn": "فومبوني",
+          "teamEn": "Fomboni",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/23967",
           "played": 0,
           "won": 0,
@@ -1010,7 +1010,7 @@
         {
           "rank": 62,
           "teamAr": "هيغان",
-          "teamEn": "هيغان",
+          "teamEn": "Heegan",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96856",
           "played": 0,
           "won": 0,
@@ -1026,7 +1026,7 @@
         {
           "rank": 63,
           "teamAr": "أكاديمية ستار سبورت",
-          "teamEn": "أكاديمية ستار سبورت",
+          "teamEn": "Star Sport Academy",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96855",
           "played": 0,
           "won": 0,
@@ -1042,7 +1042,7 @@
         {
           "rank": 64,
           "teamAr": "كانشونغو",
-          "teamEn": "كانشونغو",
+          "teamEn": "FC Canchungo",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96857",
           "played": 0,
           "won": 0,
@@ -1058,7 +1058,7 @@
         {
           "rank": 65,
           "teamAr": "الجيش الرواندي",
-          "teamEn": "الجيش الرواندي",
+          "teamEn": "Armée Patriotique Rwandaise FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10462",
           "played": 0,
           "won": 0,
@@ -1074,7 +1074,7 @@
         {
           "rank": 1,
           "teamAr": "الترجي",
-          "teamEn": "الترجي",
+          "teamEn": "Esperance ST",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8235",
           "played": 3,
           "won": 3,
@@ -1090,7 +1090,7 @@
         {
           "rank": 2,
           "teamAr": "بترو اتليتكو",
-          "teamEn": "بترو اتليتكو",
+          "teamEn": "Petro Luanda",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/11284",
           "played": 3,
           "won": 1,
@@ -1106,7 +1106,7 @@
         {
           "rank": 3,
           "teamAr": "ويليت إس سي",
-          "teamEn": "ويليت إس سي",
+          "teamEn": "Wiliete Sc",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/57656",
           "played": 3,
           "won": 1,
@@ -1122,7 +1122,7 @@
         {
           "rank": 4,
           "teamAr": "إف سي نواذيبو",
-          "teamEn": "إف سي نواذيبو",
+          "teamEn": "FC Nouadhibou",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18964",
           "played": 3,
           "won": 0,
@@ -1138,7 +1138,7 @@
         {
           "rank": 1,
           "teamAr": "الزمالك",
-          "teamEn": "الزمالك",
+          "teamEn": "Zamalek SC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8201",
           "played": 3,
           "won": 3,
@@ -1154,7 +1154,7 @@
         {
           "rank": 2,
           "teamAr": "مولودية الجزائر",
-          "teamEn": "مولودية الجزائر",
+          "teamEn": "MC Alger",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8218",
           "played": 3,
           "won": 2,
@@ -1170,7 +1170,7 @@
         {
           "rank": 3,
           "teamAr": "النادي الأفريقي",
-          "teamEn": "النادي الأفريقي",
+          "teamEn": "Club Africain Tunis",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8239",
           "played": 3,
           "won": 1,
@@ -1186,7 +1186,7 @@
         {
           "rank": 4,
           "teamAr": "يانج افريكانز",
-          "teamEn": "يانج افريكانز",
+          "teamEn": "Young Africans",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18957",
           "played": 3,
           "won": 0,
@@ -1202,7 +1202,7 @@
         {
           "rank": 1,
           "teamAr": "نهضة بركان",
-          "teamEn": "نهضة بركان",
+          "teamEn": "RSB Berkane",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/9974",
           "played": 3,
           "won": 2,
@@ -1218,7 +1218,7 @@
         {
           "rank": 2,
           "teamAr": "أورلاندو بايرتس",
-          "teamEn": "أورلاندو بايرتس",
+          "teamEn": "Orlando Pirates",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5450",
           "played": 3,
           "won": 1,
@@ -1234,7 +1234,7 @@
         {
           "rank": 3,
           "teamAr": "سيمبا",
-          "teamEn": "سيمبا",
+          "teamEn": "Simba SC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10464",
           "played": 3,
           "won": 0,
@@ -1250,7 +1250,7 @@
         {
           "rank": 4,
           "teamAr": "كولومبي سبورتيف",
-          "teamEn": "كولومبي سبورتيف",
+          "teamEn": "Colombe",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/46995",
           "played": 3,
           "won": 0,
@@ -1266,7 +1266,7 @@
         {
           "rank": 1,
           "teamAr": "بيراميدز",
-          "teamEn": "بيراميدز",
+          "teamEn": "Pyramids",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/22143",
           "played": 3,
           "won": 2,
@@ -1282,7 +1282,7 @@
         {
           "rank": 2,
           "teamAr": "المغرب الفاسي",
-          "teamEn": "المغرب الفاسي",
+          "teamEn": "Maghreb Fès",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8321",
           "played": 3,
           "won": 1,
@@ -1298,7 +1298,7 @@
         {
           "rank": 3,
           "teamAr": "الهلال السوداني",
-          "teamEn": "الهلال السوداني",
+          "teamEn": "Al Hilal Omdurman",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/12778",
           "played": 3,
           "won": 0,
@@ -1314,7 +1314,7 @@
         {
           "rank": 4,
           "teamAr": "حوريا",
-          "teamEn": "حوريا",
+          "teamEn": "Horoya AC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10476",
           "played": 3,
           "won": 0,
@@ -1337,7 +1337,7 @@
         {
           "rank": 15,
           "teamAr": "كايزر تشيفز",
-          "teamEn": "كايزر تشيفز",
+          "teamEn": "Kaizer Chiefs",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5451",
           "played": 0,
           "won": 0,
@@ -1353,7 +1353,7 @@
         {
           "rank": 16,
           "teamAr": "هلال الساحل",
-          "teamEn": "هلال الساحل",
+          "teamEn": "Hilal Alsahil Sc Port Sudan",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/67686",
           "played": 0,
           "won": 0,
@@ -1369,7 +1369,7 @@
         {
           "rank": 17,
           "teamAr": "الأهلي ود مدني",
-          "teamEn": "الأهلي ود مدني",
+          "teamEn": "Ahli Wad Madani",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/15875",
           "played": 0,
           "won": 0,
@@ -1385,7 +1385,7 @@
         {
           "rank": 18,
           "teamAr": "هويلا",
-          "teamEn": "هويلا",
+          "teamEn": "Desportivo Huila",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18404",
           "played": 0,
           "won": 0,
@@ -1401,7 +1401,7 @@
         {
           "rank": 19,
           "teamAr": "آفاد - بلاتوه",
-          "teamEn": "آفاد - بلاتوه",
+          "teamEn": "AFAD-Plateau",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10478",
           "played": 0,
           "won": 0,
@@ -1417,7 +1417,7 @@
         {
           "rank": 20,
           "teamAr": "الكانيمى واريورس",
-          "teamEn": "الكانيمى واريورس",
+          "teamEn": "El Kanemi Warriors",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10839",
           "played": 0,
           "won": 0,
@@ -1433,7 +1433,7 @@
         {
           "rank": 21,
           "teamAr": "زد",
-          "teamEn": "زد",
+          "teamEn": "Zed FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/29732",
           "played": 0,
           "won": 0,
@@ -1449,7 +1449,7 @@
         {
           "rank": 22,
           "teamAr": "الترجي الجرجيسي",
-          "teamEn": "الترجي الجرجيسي",
+          "teamEn": "Esperance Zarzis",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8236",
           "played": 0,
           "won": 0,
@@ -1465,7 +1465,7 @@
         {
           "rank": 23,
           "teamAr": "سي أو كورهوغو",
-          "teamEn": "سي أو كورهوغو",
+          "teamEn": "CO Korhogo",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/30450",
           "played": 0,
           "won": 0,
@@ -1481,7 +1481,7 @@
         {
           "rank": 24,
           "teamAr": "شوتينغ",
-          "teamEn": "شوتينغ",
+          "teamEn": "Shooting Stars",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/6891",
           "played": 0,
           "won": 0,
@@ -1497,7 +1497,7 @@
         {
           "rank": 25,
           "teamAr": "مقديشيو سيتي",
-          "teamEn": "مقديشيو سيتي",
+          "teamEn": "Mogadishu City",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/57052",
           "played": 0,
           "won": 0,
@@ -1513,7 +1513,7 @@
         {
           "rank": 26,
           "teamAr": "كيتارا",
-          "teamEn": "كيتارا",
+          "teamEn": "Kitara Fc",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/67967",
           "played": 0,
           "won": 0,
@@ -1529,7 +1529,7 @@
         {
           "rank": 27,
           "teamAr": "جيبوتي تيليكوم",
-          "teamEn": "جيبوتي تيليكوم",
+          "teamEn": "Asas Djibouti Télécom",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/46551",
           "played": 0,
           "won": 0,
@@ -1545,7 +1545,7 @@
         {
           "rank": 28,
           "teamAr": "كيكوسي مالوم",
-          "teamEn": "كيكوسي مالوم",
+          "teamEn": "KMKM",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18967",
           "played": 0,
           "won": 0,
@@ -1561,7 +1561,7 @@
         {
           "rank": 29,
           "teamAr": "توسكير",
-          "teamEn": "توسكير",
+          "teamEn": "Tusker FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10663",
           "played": 0,
           "won": 0,
@@ -1577,7 +1577,7 @@
         {
           "rank": 30,
           "teamAr": "الغزال",
-          "teamEn": "الغزال",
+          "teamEn": "Al-Ghazal",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/23831",
           "played": 0,
           "won": 0,
@@ -1593,7 +1593,7 @@
         {
           "rank": 31,
           "teamAr": "ذا بانثيرس",
-          "teamEn": "ذا بانثيرس",
+          "teamEn": "The Panthers",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10528",
           "played": 0,
           "won": 0,
@@ -1609,7 +1609,7 @@
         {
           "rank": 32,
           "teamAr": "بسي",
-          "teamEn": "بسي",
+          "teamEn": "As Psi",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/81558",
           "played": 0,
           "won": 0,
@@ -1625,7 +1625,7 @@
         {
           "rank": 33,
           "teamAr": "آسباك",
-          "teamEn": "آسباك",
+          "teamEn": "ASPAC FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10673",
           "played": 0,
           "won": 0,
@@ -1641,7 +1641,7 @@
         {
           "rank": 34,
           "teamAr": "الجمعية الرياضية للجمارك",
-          "teamEn": "الجمعية الرياضية للجمارك",
+          "teamEn": "AS Douanes",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/76766",
           "played": 0,
           "won": 0,
@@ -1657,7 +1657,7 @@
         {
           "rank": 35,
           "teamAr": "هافيا كوناكري",
-          "teamEn": "هافيا كوناكري",
+          "teamEn": "Hafia FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/51233",
           "played": 0,
           "won": 0,
@@ -1673,7 +1673,7 @@
         {
           "rank": 36,
           "teamAr": "إيست إند ليونز",
-          "teamEn": "إيست إند ليونز",
+          "teamEn": "East End Lions",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/69225",
           "played": 0,
           "won": 0,
@@ -1689,7 +1689,7 @@
         {
           "rank": 37,
           "teamAr": "ديامبارز",
-          "teamEn": "ديامبارز",
+          "teamEn": "ASC Diambars",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18375",
           "played": 0,
           "won": 0,
@@ -1705,7 +1705,7 @@
         {
           "rank": 38,
           "teamAr": "كابوسكورب",
-          "teamEn": "كابوسكورب",
+          "teamEn": "KabuSCorp SC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18410",
           "played": 0,
           "won": 0,
@@ -1721,7 +1721,7 @@
         {
           "rank": 39,
           "teamAr": "روكينزو",
-          "teamEn": "روكينزو",
+          "teamEn": "Rukinzo FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/57048",
           "played": 0,
           "won": 0,
@@ -1737,7 +1737,7 @@
         {
           "rank": 40,
           "teamAr": "بانثيري",
-          "teamEn": "بانثيري",
+          "teamEn": "Panthere",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/11990",
           "played": 0,
           "won": 0,
@@ -1753,7 +1753,7 @@
         {
           "rank": 41,
           "teamAr": "رايون سبورت",
-          "teamEn": "رايون سبورت",
+          "teamEn": "Rayon Sports",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18969",
           "played": 0,
           "won": 0,
@@ -1769,7 +1769,7 @@
         {
           "rank": 42,
           "teamAr": "بورت لويس 2000",
-          "teamEn": "بورت لويس 2000",
+          "teamEn": "As Port-Louis 2000",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/46988",
           "played": 0,
           "won": 0,
@@ -1785,7 +1785,7 @@
         {
           "rank": 43,
           "teamAr": "جوانينج جالاكسي",
-          "teamEn": "جوانينج جالاكسي",
+          "teamEn": "Jwaneng Galaxy FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50813",
           "played": 0,
           "won": 0,
@@ -1801,7 +1801,7 @@
         {
           "rank": 44,
           "teamAr": "غرين مامبا",
-          "teamEn": "غرين مامبا",
+          "teamEn": "Green Mamba",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/56896",
           "played": 0,
           "won": 0,
@@ -1817,7 +1817,7 @@
         {
           "rank": 45,
           "teamAr": "جامعة ويلوالو أديجرات",
-          "teamEn": "جامعة ويلوالو أديجرات",
+          "teamEn": "Welwalo Adigrat Uni",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/52630",
           "played": 0,
           "won": 0,
@@ -1833,7 +1833,7 @@
         {
           "rank": 46,
           "teamAr": "ديارا",
-          "teamEn": "ديارا",
+          "teamEn": "Diarra",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/85633",
           "played": 0,
           "won": 0,
@@ -1849,7 +1849,7 @@
         {
           "rank": 47,
           "teamAr": "ناشنز",
-          "teamEn": "ناشنز",
+          "teamEn": "Nations FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/76463",
           "played": 0,
           "won": 0,
@@ -1865,7 +1865,7 @@
         {
           "rank": 48,
           "teamAr": "يوديب",
-          "teamEn": "يوديب",
+          "teamEn": "UDIB",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96853",
           "played": 0,
           "won": 0,
@@ -1881,7 +1881,7 @@
         {
           "rank": 49,
           "teamAr": "إيه إس زام",
-          "teamEn": "إيه إس زام",
+          "teamEn": "AS Zam",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96852",
           "played": 0,
           "won": 0,
@@ -1897,7 +1897,7 @@
         {
           "rank": 50,
           "teamAr": "يونام",
-          "teamEn": "يونام",
+          "teamEn": "UNAM",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96850",
           "played": 0,
           "won": 0,
@@ -1913,7 +1913,7 @@
         {
           "rank": 51,
           "teamAr": "فيتيس",
-          "teamEn": "فيتيس",
+          "teamEn": "Vitesse FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96847",
           "played": 0,
           "won": 0,
@@ -1929,7 +1929,7 @@
         {
           "rank": 52,
           "teamAr": "أتوميك نغومي",
-          "teamEn": "أتوميك نغومي",
+          "teamEn": "Atomic Ngome",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96851",
           "played": 0,
           "won": 0,
@@ -1945,7 +1945,7 @@
         {
           "rank": 53,
           "teamAr": "دي سي فيرونغا",
-          "teamEn": "دي سي فيرونغا",
+          "teamEn": "DC Virunga",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96849",
           "played": 0,
           "won": 0,
@@ -1961,7 +1961,7 @@
         {
           "rank": 54,
           "teamAr": "بازار",
-          "teamEn": "بازار",
+          "teamEn": "P. Bazar Brothers",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96848",
           "played": 0,
           "won": 0,
@@ -1977,7 +1977,7 @@
         {
           "rank": 55,
           "teamAr": "روج",
-          "teamEn": "روج",
+          "teamEn": "FC Rouge",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/96854",
           "played": 0,
           "won": 0,
@@ -1993,7 +1993,7 @@
         {
           "rank": 1,
           "teamAr": "الأهلي",
-          "teamEn": "الأهلي",
+          "teamEn": "Al Ahly SC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8200",
           "played": 3,
           "won": 3,
@@ -2009,7 +2009,7 @@
         {
           "rank": 2,
           "teamAr": "بريميرو دي اوجوستو",
-          "teamEn": "بريميرو دي اوجوستو",
+          "teamEn": "Primeiro De Agosto",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18408",
           "played": 3,
           "won": 2,
@@ -2025,7 +2025,7 @@
         {
           "rank": 3,
           "teamAr": "الرجاء البيضاوي",
-          "teamEn": "الرجاء البيضاوي",
+          "teamEn": "Raja Casablanca",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8204",
           "played": 3,
           "won": 0,
@@ -2041,7 +2041,7 @@
         {
           "rank": 4,
           "teamAr": "أسكو كارا",
-          "teamEn": "أسكو كارا",
+          "teamEn": "ASKO Kara",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10778",
           "played": 3,
           "won": 0,
@@ -2057,7 +2057,7 @@
         {
           "rank": 1,
           "teamAr": "الأهلي طرابلس",
-          "teamEn": "الأهلي طرابلس",
+          "teamEn": "Al Ahli Tripoli",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8259",
           "played": 3,
           "won": 3,
@@ -2073,7 +2073,7 @@
         {
           "rank": 2,
           "teamAr": "الجيش الملكي",
-          "teamEn": "الجيش الملكي",
+          "teamEn": "AS Far Rabat",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5455",
           "played": 3,
           "won": 2,
@@ -2089,7 +2089,7 @@
         {
           "rank": 3,
           "teamAr": "عزام يونايتد",
-          "teamEn": "عزام يونايتد",
+          "teamEn": "Azam FC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/10537",
           "played": 3,
           "won": 1,
@@ -2105,7 +2105,7 @@
         {
           "rank": 4,
           "teamAr": "ديربان سيتي",
-          "teamEn": "ديربان سيتي",
+          "teamEn": "Durban City",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/82528",
           "played": 3,
           "won": 0,
@@ -2121,7 +2121,7 @@
         {
           "rank": 1,
           "teamAr": "شباب بلوزداد",
-          "teamEn": "شباب بلوزداد",
+          "teamEn": "CR Belouizdad",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8225",
           "played": 3,
           "won": 2,
@@ -2137,7 +2137,7 @@
         {
           "rank": 2,
           "teamAr": "سينجيدا بلاك ستارز",
-          "teamEn": "سينجيدا بلاك ستارز",
+          "teamEn": "Singida Black Stars SC",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/82536",
           "played": 3,
           "won": 1,
@@ -2153,7 +2153,7 @@
         {
           "rank": 3,
           "teamAr": "ريد أروس",
-          "teamEn": "ريد أروس",
+          "teamEn": "Red Arrows",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/24604",
           "played": 3,
           "won": 1,
@@ -2169,7 +2169,7 @@
         {
           "rank": 4,
           "teamAr": "مانييما يونيون",
-          "teamEn": "مانييما يونيون",
+          "teamEn": "As Maniema Union",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50818",
           "played": 3,
           "won": 1,
@@ -2185,7 +2185,7 @@
         {
           "rank": 1,
           "teamAr": "الصفاقسي",
-          "teamEn": "الصفاقسي",
+          "teamEn": "CS Sfaxien",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8232",
           "played": 3,
           "won": 2,
@@ -2201,7 +2201,7 @@
         {
           "rank": 2,
           "teamAr": "اتحاد العاصمة",
-          "teamEn": "اتحاد العاصمة",
+          "teamEn": "USM Alger",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8220",
           "played": 3,
           "won": 2,
@@ -2217,7 +2217,7 @@
         {
           "rank": 3,
           "teamAr": "بلاك بولز مابوتو",
-          "teamEn": "بلاك بولز مابوتو",
+          "teamEn": "Black Bulls Maputo",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/71330",
           "played": 3,
           "won": 1,
@@ -2233,7 +2233,7 @@
         {
           "rank": 4,
           "teamAr": "ريال باماكو",
-          "teamEn": "ريال باماكو",
+          "teamEn": "AS Real Bamako",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/18960",
           "played": 3,
           "won": 0,
@@ -7905,6 +7905,22 @@
         },
         {
           "rank": 3,
+          "teamAr": "الملعب التونسي",
+          "teamEn": "Stade Tunisien",
+          "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8233",
+          "played": 12,
+          "won": 7,
+          "drawn": 3,
+          "lost": 2,
+          "goalsFor": 15,
+          "goalsAgainst": 9,
+          "goalDiff": 6,
+          "points": 24,
+          "form": null,
+          "groupName": null
+        },
+        {
+          "rank": 4,
           "teamAr": "الصفاقسي",
           "teamEn": "CS Sfaxien",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8232",
@@ -7916,22 +7932,6 @@
           "goalsAgainst": 8,
           "goalDiff": 6,
           "points": 22,
-          "form": null,
-          "groupName": null
-        },
-        {
-          "rank": 4,
-          "teamAr": "الملعب التونسي",
-          "teamEn": "Stade Tunisien",
-          "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8233",
-          "played": 11,
-          "won": 6,
-          "drawn": 3,
-          "lost": 2,
-          "goalsFor": 14,
-          "goalsAgainst": 9,
-          "goalDiff": 5,
-          "points": 21,
           "form": null,
           "groupName": null
         },
@@ -7972,14 +7972,14 @@
           "teamAr": "البنزرتي",
           "teamEn": "CA Bizertin",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8231",
-          "played": 11,
+          "played": 12,
           "won": 5,
-          "drawn": 3,
+          "drawn": 4,
           "lost": 3,
           "goalsFor": 12,
           "goalsAgainst": 10,
           "goalDiff": 2,
-          "points": 18,
+          "points": 19,
           "form": null,
           "groupName": null
         },
@@ -7988,14 +7988,14 @@
           "teamAr": "التقدم الرياضي بساقية الداير",
           "teamEn": "Progres Sakiet",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/46043",
-          "played": 11,
+          "played": 12,
           "won": 3,
-          "drawn": 5,
+          "drawn": 6,
           "lost": 3,
           "goalsFor": 6,
           "goalsAgainst": 5,
           "goalDiff": 1,
-          "points": 14,
+          "points": 15,
           "form": null,
           "groupName": null
         },
@@ -8020,13 +8020,13 @@
           "teamAr": "الشبيبة الرياضية بالعمران",
           "teamEn": "Jeunesse Sportive Omrane",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/72896",
-          "played": 11,
+          "played": 12,
           "won": 3,
           "drawn": 4,
-          "lost": 4,
+          "lost": 5,
           "goalsFor": 9,
-          "goalsAgainst": 12,
-          "goalDiff": -3,
+          "goalsAgainst": 13,
+          "goalDiff": -4,
           "points": 13,
           "form": null,
           "groupName": null
@@ -8601,14 +8601,14 @@
           "teamAr": "الجزيرة",
           "teamEn": "Jazira Abu Dhabi",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8344",
-          "played": 10,
-          "won": 7,
+          "played": 11,
+          "won": 8,
           "drawn": 3,
           "lost": 0,
-          "goalsFor": 19,
+          "goalsFor": 21,
           "goalsAgainst": 7,
-          "goalDiff": 12,
-          "points": 24,
+          "goalDiff": 14,
+          "points": 27,
           "form": null,
           "groupName": null
         },
@@ -8777,13 +8777,13 @@
           "teamAr": "الظفرة",
           "teamEn": "Al Dhafra",
           "teamLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8352",
-          "played": 11,
+          "played": 12,
           "won": 3,
           "drawn": 0,
-          "lost": 8,
+          "lost": 9,
           "goalsFor": 13,
-          "goalsAgainst": 20,
-          "goalDiff": -7,
+          "goalsAgainst": 22,
+          "goalDiff": -9,
           "points": 9,
           "form": null,
           "groupName": null
