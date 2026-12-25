@@ -1,7 +1,7 @@
 {
   "version": 3,
   "timezone": "Africa/Casablanca",
-  "updatedAtEpochMillis": 1798212575540,
+  "updatedAtEpochMillis": 1798231675907,
   "matches": [
     {
       "id": "9c479ee44a7a818d",
@@ -507,13 +507,13 @@
       "awayTeamAr": "الفتح الرباطي",
       "awayTeamEn": "FUS Rabat",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8206",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 0,
+      "awayScore": 0,
       "kickoffTime": "16:00",
       "kickoffEpochMillis": 1798214400000,
       "date": "2026-12-25",
       "dayOffset": 0,
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null,
       "sourceIds": [
         "scores365"
@@ -528,10 +528,10 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8206",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
           "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "kickoffTime": "16:00",
-          "status": "UPCOMING",
+          "status": "FINISHED",
           "minute": null
         }
       }
@@ -630,13 +630,13 @@
       "awayTeamAr": "مولودية الجزائر",
       "awayTeamEn": "MC Alger",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8218",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 2,
+      "awayScore": 0,
       "kickoffTime": "17:00",
       "kickoffEpochMillis": 1798218000000,
       "date": "2026-12-25",
       "dayOffset": 0,
-      "status": "UPCOMING",
+      "status": "FINISHED",
       "minute": null,
       "sourceIds": [
         "scores365"
@@ -651,51 +651,10 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8218",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/560",
           "countryFlagUrl": "https://flagcdn.com/w80/dz.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 0,
           "kickoffTime": "17:00",
-          "status": "UPCOMING",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "4375d9c066c5d2cf",
-      "leagueKey": "uae_pro_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-      "countryCode": "AE",
-      "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-      "homeTeamAr": "شباب الاهلي",
-      "homeTeamEn": "Shabab Al Ahly",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8347",
-      "awayTeamAr": "الوحدة",
-      "awayTeamEn": "Al-Wahda",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8350",
-      "homeScore": null,
-      "awayScore": null,
-      "kickoffTime": "15:35",
-      "kickoffEpochMillis": 1798212900000,
-      "date": "2026-12-25",
-      "dayOffset": 0,
-      "status": "UPCOMING",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "شباب الاهلي",
-          "homeTeamEn": "Shabab Al Ahly",
-          "awayTeamAr": "الوحدة",
-          "awayTeamEn": "Al-Wahda",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8347",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8350",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-          "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-          "homeScore": null,
-          "awayScore": null,
-          "kickoffTime": "15:35",
-          "status": "UPCOMING",
+          "status": "FINISHED",
           "minute": null
         }
       }
@@ -736,6 +695,47 @@
           "homeScore": 2,
           "awayScore": 0,
           "kickoffTime": "12:50",
+          "status": "FINISHED",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "4375d9c066c5d2cf",
+      "leagueKey": "uae_pro_league",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
+      "countryCode": "AE",
+      "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
+      "homeTeamAr": "شباب الاهلي",
+      "homeTeamEn": "Shabab Al Ahly",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8347",
+      "awayTeamAr": "الوحدة",
+      "awayTeamEn": "Al-Wahda",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8350",
+      "homeScore": 1,
+      "awayScore": 2,
+      "kickoffTime": "15:35",
+      "kickoffEpochMillis": 1798212900000,
+      "date": "2026-12-25",
+      "dayOffset": 0,
+      "status": "FINISHED",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "شباب الاهلي",
+          "homeTeamEn": "Shabab Al Ahly",
+          "awayTeamAr": "الوحدة",
+          "awayTeamEn": "Al-Wahda",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8347",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8350",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
+          "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
+          "homeScore": 1,
+          "awayScore": 2,
+          "kickoffTime": "15:35",
           "status": "FINISHED",
           "minute": null
         }
