@@ -1,7 +1,7 @@
 {
   "version": 3,
   "timezone": "Africa/Casablanca",
-  "updatedAtEpochMillis": 1798268382467,
+  "updatedAtEpochMillis": 1798293885025,
   "matches": [
     {
       "id": "1f7719a8bc9dee89",
@@ -384,14 +384,14 @@
       "awayTeamAr": "ليدز يونايتد",
       "awayTeamEn": "Leeds United",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/36",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 2,
+      "awayScore": 0,
       "kickoffTime": "12:30",
       "kickoffEpochMillis": 1798288200000,
       "date": "2026-12-26",
       "dayOffset": 0,
-      "status": "UPCOMING",
-      "minute": null,
+      "status": "LIVE",
+      "minute": "77'",
       "sourceIds": [
         "scores365"
       ],
@@ -405,11 +405,11 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/36",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/7",
           "countryFlagUrl": "https://flagcdn.com/w80/gb.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 0,
           "kickoffTime": "12:30",
-          "status": "UPCOMING",
-          "minute": null
+          "status": "LIVE",
+          "minute": "77'"
         }
       }
     },
@@ -671,14 +671,14 @@
       "awayTeamAr": "مستقبل المرسى",
       "awayTeamEn": "AS Marsa",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8230",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 0,
+      "awayScore": 0,
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798290000000,
       "date": "2026-12-26",
       "dayOffset": 0,
-      "status": "UPCOMING",
-      "minute": null,
+      "status": "LIVE",
+      "minute": "45'",
       "sourceIds": [
         "scores365"
       ],
@@ -692,11 +692,11 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8230",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/554",
           "countryFlagUrl": "https://flagcdn.com/w80/tn.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "kickoffTime": "13:00",
-          "status": "UPCOMING",
-          "minute": null
+          "status": "LIVE",
+          "minute": "45'"
         }
       }
     },
@@ -712,14 +712,14 @@
       "awayTeamAr": "الترجي",
       "awayTeamEn": "Esperance ST",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8235",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 0,
+      "awayScore": 0,
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798290000000,
       "date": "2026-12-26",
       "dayOffset": 0,
-      "status": "UPCOMING",
-      "minute": null,
+      "status": "LIVE",
+      "minute": "HT",
       "sourceIds": [
         "scores365"
       ],
@@ -733,11 +733,11 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8235",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/554",
           "countryFlagUrl": "https://flagcdn.com/w80/tn.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 0,
+          "awayScore": 0,
           "kickoffTime": "13:00",
-          "status": "UPCOMING",
-          "minute": null
+          "status": "LIVE",
+          "minute": "HT"
         }
       }
     },
@@ -999,14 +999,14 @@
       "awayTeamAr": "تشارلروا",
       "awayTeamEn": "Charleroi",
       "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/1178",
-      "homeScore": null,
-      "awayScore": null,
+      "homeScore": 2,
+      "awayScore": 1,
       "kickoffTime": "12:30",
       "kickoffEpochMillis": 1798288200000,
       "date": "2026-12-26",
       "dayOffset": 0,
-      "status": "UPCOMING",
-      "minute": null,
+      "status": "LIVE",
+      "minute": "75'",
       "sourceIds": [
         "scores365"
       ],
@@ -1020,11 +1020,11 @@
           "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/1178",
           "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/98",
           "countryFlagUrl": "https://flagcdn.com/w80/be.png",
-          "homeScore": null,
-          "awayScore": null,
+          "homeScore": 2,
+          "awayScore": 1,
           "kickoffTime": "12:30",
-          "status": "UPCOMING",
-          "minute": null
+          "status": "LIVE",
+          "minute": "75'"
         }
       }
     },
