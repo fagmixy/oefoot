@@ -1,500 +1,8 @@
 {
   "version": 3,
   "timezone": "Africa/Casablanca",
-  "updatedAtEpochMillis": 1798231675907,
+  "updatedAtEpochMillis": 1798246531540,
   "matches": [
-    {
-      "id": "9c479ee44a7a818d",
-      "leagueKey": "botola_pro",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
-      "countryCode": "MA",
-      "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
-      "homeTeamAr": "الرجاء البيضاوي",
-      "homeTeamEn": "Raja Casablanca",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8204",
-      "awayTeamAr": "الوداد الرياضي",
-      "awayTeamEn": "Wydad AC",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8326",
-      "homeScore": 3,
-      "awayScore": 2,
-      "kickoffTime": "18:00",
-      "kickoffEpochMillis": 1798135200000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "الرجاء البيضاوي",
-          "homeTeamEn": "Raja Casablanca",
-          "awayTeamAr": "الوداد الرياضي",
-          "awayTeamEn": "Wydad AC",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8204",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8326",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/557",
-          "countryFlagUrl": "https://flagcdn.com/w80/ma.png",
-          "homeScore": 3,
-          "awayScore": 2,
-          "kickoffTime": "18:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "f4c821d4a242940d",
-      "leagueKey": "egyptian_premier_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
-      "countryCode": "EG",
-      "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-      "homeTeamAr": "الاتحاد السكندري",
-      "homeTeamEn": "Al Ittehad",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8312",
-      "awayTeamAr": "زد",
-      "awayTeamEn": "Zed FC",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/29732",
-      "homeScore": 2,
-      "awayScore": 0,
-      "kickoffTime": "15:00",
-      "kickoffEpochMillis": 1798124400000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "الاتحاد السكندري",
-          "homeTeamEn": "Al Ittehad",
-          "awayTeamAr": "زد",
-          "awayTeamEn": "Zed FC",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8312",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/29732",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
-          "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-          "homeScore": 2,
-          "awayScore": 0,
-          "kickoffTime": "15:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "3dcaeb9e467cfadd",
-      "leagueKey": "egyptian_premier_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
-      "countryCode": "EG",
-      "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-      "homeTeamAr": "منتخب السويس بتروجت",
-      "homeTeamEn": "Petrojet",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8302",
-      "awayTeamAr": "مودرن سبورت",
-      "awayTeamEn": "Modern Sport FC",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50877",
-      "homeScore": 0,
-      "awayScore": 1,
-      "kickoffTime": "18:00",
-      "kickoffEpochMillis": 1798135200000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "منتخب السويس بتروجت",
-          "homeTeamEn": "Petrojet",
-          "awayTeamAr": "مودرن سبورت",
-          "awayTeamEn": "Modern Sport FC",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8302",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50877",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
-          "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-          "homeScore": 0,
-          "awayScore": 1,
-          "kickoffTime": "18:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "6a447579947e38e0",
-      "leagueKey": "egyptian_premier_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
-      "countryCode": "EG",
-      "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-      "homeTeamAr": "سيراميكا كليوباترا",
-      "homeTeamEn": "Ceramica Cleopatra",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50882",
-      "awayTeamAr": "الأهلي",
-      "awayTeamEn": "Al Ahly SC",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8200",
-      "homeScore": 2,
-      "awayScore": 2,
-      "kickoffTime": "18:00",
-      "kickoffEpochMillis": 1798135200000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "سيراميكا كليوباترا",
-          "homeTeamEn": "Ceramica Cleopatra",
-          "awayTeamAr": "الأهلي",
-          "awayTeamEn": "Al Ahly SC",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/50882",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8200",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/552",
-          "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
-          "homeScore": 2,
-          "awayScore": 2,
-          "kickoffTime": "18:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "b2dd1d38bf2fc908",
-      "leagueKey": "tunisian_ligue_1",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/554",
-      "countryCode": "TN",
-      "countryFlagUrl": "https://flagcdn.com/w80/tn.png",
-      "homeTeamAr": "الأولمبي الباجي",
-      "homeTeamEn": "Olympique Béja",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8237",
-      "awayTeamAr": "الصفاقسي",
-      "awayTeamEn": "CS Sfaxien",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8232",
-      "homeScore": 2,
-      "awayScore": 3,
-      "kickoffTime": "13:00",
-      "kickoffEpochMillis": 1798117200000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "الأولمبي الباجي",
-          "homeTeamEn": "Olympique Béja",
-          "awayTeamAr": "الصفاقسي",
-          "awayTeamEn": "CS Sfaxien",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8237",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8232",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/554",
-          "countryFlagUrl": "https://flagcdn.com/w80/tn.png",
-          "homeScore": 2,
-          "awayScore": 3,
-          "kickoffTime": "13:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "42b1f831c11807f1",
-      "leagueKey": "uae_pro_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-      "countryCode": "AE",
-      "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-      "homeTeamAr": "النصر",
-      "homeTeamEn": "Al Nasr Dubai",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8349",
-      "awayTeamAr": "خورفكان",
-      "awayTeamEn": "Khor Fakkan",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/11134",
-      "homeScore": 3,
-      "awayScore": 1,
-      "kickoffTime": "12:50",
-      "kickoffEpochMillis": 1798116600000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "النصر",
-          "homeTeamEn": "Al Nasr Dubai",
-          "awayTeamAr": "خورفكان",
-          "awayTeamEn": "Khor Fakkan",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8349",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/11134",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-          "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-          "homeScore": 3,
-          "awayScore": 1,
-          "kickoffTime": "12:50",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "96fce8abd5797229",
-      "leagueKey": "uae_pro_league",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-      "countryCode": "AE",
-      "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-      "homeTeamAr": "الشارقة",
-      "homeTeamEn": "Sharjah SC",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8351",
-      "awayTeamAr": "العين",
-      "awayTeamEn": "Al Ain",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8353",
-      "homeScore": 1,
-      "awayScore": 2,
-      "kickoffTime": "15:35",
-      "kickoffEpochMillis": 1798126500000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "الشارقة",
-          "homeTeamEn": "Sharjah SC",
-          "awayTeamAr": "العين",
-          "awayTeamEn": "Al Ain",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8351",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8353",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/549",
-          "countryFlagUrl": "https://flagcdn.com/w80/ae.png",
-          "homeScore": 1,
-          "awayScore": 2,
-          "kickoffTime": "15:35",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "a094c97ae7654d21",
-      "leagueKey": "turkish_cup",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-      "countryCode": "TR",
-      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-      "homeTeamAr": "غازي عنتاب",
-      "homeTeamEn": "Gaziantep FK",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/996",
-      "awayTeamAr": "باليكيسير سبور",
-      "awayTeamEn": "Balikesirspor",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/6169",
-      "homeScore": 5,
-      "awayScore": 0,
-      "kickoffTime": "10:00",
-      "kickoffEpochMillis": 1798106400000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "غازي عنتاب",
-          "homeTeamEn": "Gaziantep FK",
-          "awayTeamAr": "باليكيسير سبور",
-          "awayTeamEn": "Balikesirspor",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/996",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/6169",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-          "homeScore": 5,
-          "awayScore": 0,
-          "kickoffTime": "10:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "c11a88041438f751",
-      "leagueKey": "turkish_cup",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-      "countryCode": "TR",
-      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-      "homeTeamAr": "كيتشيورينقونجو",
-      "homeTeamEn": "Keciorengucu",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7673",
-      "awayTeamAr": "كوجا يلي سبور",
-      "awayTeamEn": "Kocaelispor",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/963",
-      "homeScore": 2,
-      "awayScore": 4,
-      "kickoffTime": "12:00",
-      "kickoffEpochMillis": 1798113600000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "كيتشيورينقونجو",
-          "homeTeamEn": "Keciorengucu",
-          "awayTeamAr": "كوجا يلي سبور",
-          "awayTeamEn": "Kocaelispor",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7673",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/963",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-          "homeScore": 2,
-          "awayScore": 4,
-          "kickoffTime": "12:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "edcee4ca4a481ccf",
-      "leagueKey": "turkish_cup",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-      "countryCode": "TR",
-      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-      "homeTeamAr": "غوز تبة",
-      "homeTeamEn": "Goztepe",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/6173",
-      "awayTeamAr": "كورام بيليديسبور",
-      "awayTeamEn": "Corum FK",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8891",
-      "homeScore": 0,
-      "awayScore": 1,
-      "kickoffTime": "14:00",
-      "kickoffEpochMillis": 1798120800000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "غوز تبة",
-          "homeTeamEn": "Goztepe",
-          "awayTeamAr": "كورام بيليديسبور",
-          "awayTeamEn": "Corum FK",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/6173",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8891",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-          "homeScore": 0,
-          "awayScore": 1,
-          "kickoffTime": "14:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "65f7f1d160aa5949",
-      "leagueKey": "turkish_cup",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-      "countryCode": "TR",
-      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-      "homeTeamAr": "طرابزون سبور",
-      "homeTeamEn": "Trabzonspor",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/950",
-      "awayTeamAr": "سيبات جينكليك سبور",
-      "awayTeamEn": "Sebat Genclikspor",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/77119",
-      "homeScore": 4,
-      "awayScore": 1,
-      "kickoffTime": "16:00",
-      "kickoffEpochMillis": 1798128000000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "طرابزون سبور",
-          "homeTeamEn": "Trabzonspor",
-          "awayTeamAr": "سيبات جينكليك سبور",
-          "awayTeamEn": "Sebat Genclikspor",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/950",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/77119",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-          "homeScore": 4,
-          "awayScore": 1,
-          "kickoffTime": "16:00",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
-    {
-      "id": "cfe7c18a6d732a07",
-      "leagueKey": "turkish_cup",
-      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-      "countryCode": "TR",
-      "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-      "homeTeamAr": "بشكتاش",
-      "homeTeamEn": "Besiktas",
-      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/947",
-      "awayTeamAr": "إسكي شهر سبور",
-      "awayTeamEn": "Eskisehirspor",
-      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/965",
-      "homeScore": 5,
-      "awayScore": 0,
-      "kickoffTime": "17:30",
-      "kickoffEpochMillis": 1798133400000,
-      "date": "2026-12-24",
-      "dayOffset": -1,
-      "status": "FINISHED",
-      "minute": null,
-      "sourceIds": [
-        "scores365"
-      ],
-      "sourceSnapshots": {
-        "scores365": {
-          "homeTeamAr": "بشكتاش",
-          "homeTeamEn": "Besiktas",
-          "awayTeamAr": "إسكي شهر سبور",
-          "awayTeamEn": "Eskisehirspor",
-          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/947",
-          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/965",
-          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/80",
-          "countryFlagUrl": "https://flagcdn.com/w80/tr.png",
-          "homeScore": 5,
-          "awayScore": 0,
-          "kickoffTime": "17:30",
-          "status": "FINISHED",
-          "minute": null
-        }
-      }
-    },
     {
       "id": "1f7719a8bc9dee89",
       "leagueKey": "botola_pro",
@@ -512,7 +20,7 @@
       "kickoffTime": "16:00",
       "kickoffEpochMillis": 1798214400000,
       "date": "2026-12-25",
-      "dayOffset": 0,
+      "dayOffset": -1,
       "status": "FINISHED",
       "minute": null,
       "sourceIds": [
@@ -553,7 +61,7 @@
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798203600000,
       "date": "2026-12-25",
-      "dayOffset": 0,
+      "dayOffset": -1,
       "status": "FINISHED",
       "minute": null,
       "sourceIds": [
@@ -594,7 +102,7 @@
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798203600000,
       "date": "2026-12-25",
-      "dayOffset": 0,
+      "dayOffset": -1,
       "status": "FINISHED",
       "minute": null,
       "sourceIds": [
@@ -635,7 +143,7 @@
       "kickoffTime": "17:00",
       "kickoffEpochMillis": 1798218000000,
       "date": "2026-12-25",
-      "dayOffset": 0,
+      "dayOffset": -1,
       "status": "FINISHED",
       "minute": null,
       "sourceIds": [
@@ -676,7 +184,7 @@
       "kickoffTime": "12:50",
       "kickoffEpochMillis": 1798203000000,
       "date": "2026-12-25",
-      "dayOffset": 0,
+      "dayOffset": -1,
       "status": "FINISHED",
       "minute": null,
       "sourceIds": [
@@ -717,7 +225,7 @@
       "kickoffTime": "15:35",
       "kickoffEpochMillis": 1798212900000,
       "date": "2026-12-25",
-      "dayOffset": 0,
+      "dayOffset": -1,
       "status": "FINISHED",
       "minute": null,
       "sourceIds": [
@@ -758,7 +266,7 @@
       "kickoffTime": "16:00",
       "kickoffEpochMillis": 1798300800000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -799,7 +307,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798308000000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -840,7 +348,7 @@
       "kickoffTime": "20:00",
       "kickoffEpochMillis": 1798315200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -881,7 +389,7 @@
       "kickoffTime": "12:30",
       "kickoffEpochMillis": 1798288200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -922,7 +430,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -963,7 +471,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1004,7 +512,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1045,7 +553,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1086,7 +594,7 @@
       "kickoffTime": "17:30",
       "kickoffEpochMillis": 1798306200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1127,7 +635,7 @@
       "kickoffTime": "20:00",
       "kickoffEpochMillis": 1798315200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1168,7 +676,7 @@
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798290000000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1209,7 +717,7 @@
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798290000000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1250,7 +758,7 @@
       "kickoffTime": "17:00",
       "kickoffEpochMillis": 1798304400000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1291,7 +799,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1332,7 +840,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1373,7 +881,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1414,7 +922,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1455,7 +963,7 @@
       "kickoffTime": "17:45",
       "kickoffEpochMillis": 1798307100000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1496,7 +1004,7 @@
       "kickoffTime": "12:30",
       "kickoffEpochMillis": 1798288200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1537,7 +1045,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798297200000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1578,7 +1086,7 @@
       "kickoffTime": "17:15",
       "kickoffEpochMillis": 1798305300000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1619,7 +1127,7 @@
       "kickoffTime": "19:45",
       "kickoffEpochMillis": 1798314300000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1660,7 +1168,7 @@
       "kickoffTime": "19:45",
       "kickoffEpochMillis": 1798314300000,
       "date": "2026-12-26",
-      "dayOffset": 1,
+      "dayOffset": 0,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1701,7 +1209,7 @@
       "kickoffTime": "16:00",
       "kickoffEpochMillis": 1798387200000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1742,7 +1250,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798394400000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1783,7 +1291,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798394400000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1824,7 +1332,7 @@
       "kickoffTime": "20:00",
       "kickoffEpochMillis": 1798401600000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1865,7 +1373,7 @@
       "kickoffTime": "16:00",
       "kickoffEpochMillis": 1798387200000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1906,7 +1414,7 @@
       "kickoffTime": "14:00",
       "kickoffEpochMillis": 1798380000000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1947,7 +1455,7 @@
       "kickoffTime": "16:30",
       "kickoffEpochMillis": 1798389000000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -1988,7 +1496,7 @@
       "kickoffTime": "19:00",
       "kickoffEpochMillis": 1798398000000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2029,7 +1537,7 @@
       "kickoffTime": "15:30",
       "kickoffEpochMillis": 1798385400000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2070,7 +1578,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798383600000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2111,7 +1619,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798394400000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2152,7 +1660,7 @@
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798376400000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2193,7 +1701,7 @@
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798376400000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2234,7 +1742,7 @@
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798376400000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2275,7 +1783,7 @@
       "kickoffTime": "13:00",
       "kickoffEpochMillis": 1798376400000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2316,7 +1824,7 @@
       "kickoffTime": "12:00",
       "kickoffEpochMillis": 1798372800000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "FINISHED",
       "minute": null,
       "sourceIds": [
@@ -2357,7 +1865,7 @@
       "kickoffTime": "12:00",
       "kickoffEpochMillis": 1798372800000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2398,7 +1906,7 @@
       "kickoffTime": "12:30",
       "kickoffEpochMillis": 1798374600000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2439,7 +1947,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798383600000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2480,7 +1988,7 @@
       "kickoffTime": "17:30",
       "kickoffEpochMillis": 1798392600000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2521,7 +2029,7 @@
       "kickoffTime": "18:15",
       "kickoffEpochMillis": 1798395300000,
       "date": "2026-12-27",
-      "dayOffset": 2,
+      "dayOffset": 1,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2562,7 +2070,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798480800000,
       "date": "2026-12-28",
-      "dayOffset": 3,
+      "dayOffset": 2,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2603,7 +2111,7 @@
       "kickoffTime": "18:45",
       "kickoffEpochMillis": 1798483500000,
       "date": "2026-12-28",
-      "dayOffset": 3,
+      "dayOffset": 2,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2644,7 +2152,7 @@
       "kickoffTime": "20:45",
       "kickoffEpochMillis": 1798490700000,
       "date": "2026-12-28",
-      "dayOffset": 3,
+      "dayOffset": 2,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2685,7 +2193,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798470000000,
       "date": "2026-12-28",
-      "dayOffset": 3,
+      "dayOffset": 2,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2726,7 +2234,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798470000000,
       "date": "2026-12-28",
-      "dayOffset": 3,
+      "dayOffset": 2,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2767,7 +2275,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798480800000,
       "date": "2026-12-28",
-      "dayOffset": 3,
+      "dayOffset": 2,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2808,7 +2316,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798480800000,
       "date": "2026-12-28",
-      "dayOffset": 3,
+      "dayOffset": 2,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2849,7 +2357,7 @@
       "kickoffTime": "19:30",
       "kickoffEpochMillis": 1798572600000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2890,7 +2398,7 @@
       "kickoffTime": "19:30",
       "kickoffEpochMillis": 1798572600000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2931,7 +2439,7 @@
       "kickoffTime": "20:15",
       "kickoffEpochMillis": 1798575300000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -2972,7 +2480,7 @@
       "kickoffTime": "18:45",
       "kickoffEpochMillis": 1798569900000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3013,7 +2521,7 @@
       "kickoffTime": "20:45",
       "kickoffEpochMillis": 1798577100000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3054,7 +2562,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798556400000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3095,7 +2603,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798556400000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3136,7 +2644,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798567200000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3177,7 +2685,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798567200000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3218,7 +2726,7 @@
       "kickoffTime": "16:45",
       "kickoffEpochMillis": 1798562700000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3259,7 +2767,7 @@
       "kickoffTime": "19:00",
       "kickoffEpochMillis": 1798570800000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3300,7 +2808,7 @@
       "kickoffTime": "12:55",
       "kickoffEpochMillis": 1798548900000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3341,7 +2849,7 @@
       "kickoffTime": "12:55",
       "kickoffEpochMillis": 1798548900000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3382,7 +2890,7 @@
       "kickoffTime": "15:45",
       "kickoffEpochMillis": 1798559100000,
       "date": "2026-12-29",
-      "dayOffset": 4,
+      "dayOffset": 3,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3423,7 +2931,7 @@
       "kickoffTime": "16:00",
       "kickoffEpochMillis": 1798646400000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3464,7 +2972,7 @@
       "kickoffTime": "18:00",
       "kickoffEpochMillis": 1798653600000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3505,7 +3013,7 @@
       "kickoffTime": "20:00",
       "kickoffEpochMillis": 1798660800000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3546,7 +3054,7 @@
       "kickoffTime": "20:00",
       "kickoffEpochMillis": 1798660800000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3587,7 +3095,7 @@
       "kickoffTime": "19:30",
       "kickoffEpochMillis": 1798659000000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3628,7 +3136,7 @@
       "kickoffTime": "19:30",
       "kickoffEpochMillis": 1798659000000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3669,7 +3177,7 @@
       "kickoffTime": "19:30",
       "kickoffEpochMillis": 1798659000000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3710,7 +3218,7 @@
       "kickoffTime": "19:30",
       "kickoffEpochMillis": 1798659000000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3751,7 +3259,7 @@
       "kickoffTime": "19:30",
       "kickoffEpochMillis": 1798659000000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3792,7 +3300,7 @@
       "kickoffTime": "20:15",
       "kickoffEpochMillis": 1798661700000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3833,7 +3341,7 @@
       "kickoffTime": "20:15",
       "kickoffEpochMillis": 1798661700000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3874,7 +3382,7 @@
       "kickoffTime": "20:15",
       "kickoffEpochMillis": 1798661700000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3915,7 +3423,7 @@
       "kickoffTime": "19:00",
       "kickoffEpochMillis": 1798657200000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3956,7 +3464,7 @@
       "kickoffTime": "12:55",
       "kickoffEpochMillis": 1798635300000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -3997,7 +3505,7 @@
       "kickoffTime": "12:55",
       "kickoffEpochMillis": 1798635300000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4038,7 +3546,7 @@
       "kickoffTime": "15:45",
       "kickoffEpochMillis": 1798645500000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4079,7 +3587,7 @@
       "kickoffTime": "19:45",
       "kickoffEpochMillis": 1798659900000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4120,7 +3628,7 @@
       "kickoffTime": "19:45",
       "kickoffEpochMillis": 1798659900000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4161,7 +3669,7 @@
       "kickoffTime": "19:45",
       "kickoffEpochMillis": 1798659900000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4202,7 +3710,7 @@
       "kickoffTime": "19:45",
       "kickoffEpochMillis": 1798659900000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4243,7 +3751,7 @@
       "kickoffTime": "19:45",
       "kickoffEpochMillis": 1798659900000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4284,7 +3792,7 @@
       "kickoffTime": "19:45",
       "kickoffEpochMillis": 1798659900000,
       "date": "2026-12-30",
-      "dayOffset": 5,
+      "dayOffset": 4,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4325,7 +3833,7 @@
       "kickoffTime": "11:00",
       "kickoffEpochMillis": 1798714800000,
       "date": "2026-12-31",
-      "dayOffset": 6,
+      "dayOffset": 5,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4366,7 +3874,7 @@
       "kickoffTime": "13:10",
       "kickoffEpochMillis": 1798722600000,
       "date": "2026-12-31",
-      "dayOffset": 6,
+      "dayOffset": 5,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4407,7 +3915,7 @@
       "kickoffTime": "15:10",
       "kickoffEpochMillis": 1798729800000,
       "date": "2026-12-31",
-      "dayOffset": 6,
+      "dayOffset": 5,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4448,7 +3956,7 @@
       "kickoffTime": "17:00",
       "kickoffEpochMillis": 1798736400000,
       "date": "2026-12-31",
-      "dayOffset": 6,
+      "dayOffset": 5,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4489,7 +3997,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798729200000,
       "date": "2026-12-31",
-      "dayOffset": 6,
+      "dayOffset": 5,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4530,7 +4038,7 @@
       "kickoffTime": "15:00",
       "kickoffEpochMillis": 1798729200000,
       "date": "2026-12-31",
-      "dayOffset": 6,
+      "dayOffset": 5,
       "status": "UPCOMING",
       "minute": null,
       "sourceIds": [
@@ -4549,6 +4057,293 @@
           "homeScore": null,
           "awayScore": null,
           "kickoffTime": "15:00",
+          "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "fa128ef75297d3bc",
+      "leagueKey": "premier_league",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/7",
+      "countryCode": "GB",
+      "countryFlagUrl": "https://flagcdn.com/w80/gb.png",
+      "homeTeamAr": "ليدز يونايتد",
+      "homeTeamEn": "Leeds United",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/36",
+      "awayTeamAr": "إيفرتون",
+      "awayTeamEn": "Everton",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/107",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "20:00",
+      "kickoffEpochMillis": 1798833600000,
+      "date": "2027-01-01",
+      "dayOffset": 6,
+      "status": "UPCOMING",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "ليدز يونايتد",
+          "homeTeamEn": "Leeds United",
+          "awayTeamAr": "إيفرتون",
+          "awayTeamEn": "Everton",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/36",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/107",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/7",
+          "countryFlagUrl": "https://flagcdn.com/w80/gb.png",
+          "homeScore": null,
+          "awayScore": null,
+          "kickoffTime": "20:00",
+          "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "ed379333e5108376",
+      "leagueKey": "saudi_pro_league",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/649",
+      "countryCode": "SA",
+      "countryFlagUrl": "https://flagcdn.com/w80/sa.png",
+      "homeTeamAr": "أبها",
+      "homeTeamEn": "Abha Club",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/14898",
+      "awayTeamAr": "الفتح",
+      "awayTeamEn": "Al Fateh",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8942",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "12:50",
+      "kickoffEpochMillis": 1798807800000,
+      "date": "2027-01-01",
+      "dayOffset": 6,
+      "status": "UPCOMING",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "أبها",
+          "homeTeamEn": "Abha Club",
+          "awayTeamAr": "الفتح",
+          "awayTeamEn": "Al Fateh",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/14898",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8942",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/649",
+          "countryFlagUrl": "https://flagcdn.com/w80/sa.png",
+          "homeScore": null,
+          "awayScore": null,
+          "kickoffTime": "12:50",
+          "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "91d4114bc84c58f2",
+      "leagueKey": "saudi_pro_league",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/649",
+      "countryCode": "SA",
+      "countryFlagUrl": "https://flagcdn.com/w80/sa.png",
+      "homeTeamAr": "نيوم",
+      "homeTeamEn": "NEOM SC",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/55793",
+      "awayTeamAr": "الأهلي",
+      "awayTeamEn": "Al Ahli Jeddah",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8946",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "14:00",
+      "kickoffEpochMillis": 1798812000000,
+      "date": "2027-01-01",
+      "dayOffset": 6,
+      "status": "UPCOMING",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "نيوم",
+          "homeTeamEn": "NEOM SC",
+          "awayTeamAr": "الأهلي",
+          "awayTeamEn": "Al Ahli Jeddah",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/55793",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8946",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/649",
+          "countryFlagUrl": "https://flagcdn.com/w80/sa.png",
+          "homeScore": null,
+          "awayScore": null,
+          "kickoffTime": "14:00",
+          "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "8f4c9eec290ff408",
+      "leagueKey": "saudi_pro_league",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/649",
+      "countryCode": "SA",
+      "countryFlagUrl": "https://flagcdn.com/w80/sa.png",
+      "homeTeamAr": "النصر",
+      "homeTeamEn": "Al Nassr FC Riyadh",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7549",
+      "awayTeamAr": "الهلال",
+      "awayTeamEn": "Al Hilal Riyadh",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5457",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "16:30",
+      "kickoffEpochMillis": 1798821000000,
+      "date": "2027-01-01",
+      "dayOffset": 6,
+      "status": "UPCOMING",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "النصر",
+          "homeTeamEn": "Al Nassr FC Riyadh",
+          "awayTeamAr": "الهلال",
+          "awayTeamEn": "Al Hilal Riyadh",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7549",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/5457",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/649",
+          "countryFlagUrl": "https://flagcdn.com/w80/sa.png",
+          "homeScore": null,
+          "awayScore": null,
+          "kickoffTime": "16:30",
+          "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "9f50215169fc515d",
+      "leagueKey": "egypt_cup",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/553",
+      "countryCode": "EG",
+      "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
+      "homeTeamAr": "الأهلي",
+      "homeTeamEn": "Al Ahly SC",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8200",
+      "awayTeamAr": "منتخب السويس بتروجت",
+      "awayTeamEn": "Petrojet",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8302",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "15:00",
+      "kickoffEpochMillis": 1798815600000,
+      "date": "2027-01-01",
+      "dayOffset": 6,
+      "status": "UPCOMING",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "الأهلي",
+          "homeTeamEn": "Al Ahly SC",
+          "awayTeamAr": "منتخب السويس بتروجت",
+          "awayTeamEn": "Petrojet",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8200",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/8302",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/553",
+          "countryFlagUrl": "https://flagcdn.com/w80/eg.png",
+          "homeScore": null,
+          "awayScore": null,
+          "kickoffTime": "15:00",
+          "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "42d0c0cf852cf25a",
+      "leagueKey": "qatar_amir_cup",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/6242",
+      "countryCode": "QA",
+      "countryFlagUrl": "https://flagcdn.com/w80/qa.png",
+      "homeTeamAr": "معيذر",
+      "homeTeamEn": "Muaither",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/13313",
+      "awayTeamAr": "مسيمير",
+      "awayTeamEn": "Mesaimeer SC",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/16639",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "13:15",
+      "kickoffEpochMillis": 1798809300000,
+      "date": "2027-01-01",
+      "dayOffset": 6,
+      "status": "UPCOMING",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "معيذر",
+          "homeTeamEn": "Muaither",
+          "awayTeamAr": "مسيمير",
+          "awayTeamEn": "Mesaimeer SC",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/13313",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/16639",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/6242",
+          "countryFlagUrl": "https://flagcdn.com/w80/qa.png",
+          "homeScore": null,
+          "awayScore": null,
+          "kickoffTime": "13:15",
+          "status": "UPCOMING",
+          "minute": null
+        }
+      }
+    },
+    {
+      "id": "22c4a185eb918184",
+      "leagueKey": "qatar_amir_cup",
+      "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/6242",
+      "countryCode": "QA",
+      "countryFlagUrl": "https://flagcdn.com/w80/qa.png",
+      "homeTeamAr": "الخريطيات",
+      "homeTeamEn": "Al Kharitiyat",
+      "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7078",
+      "awayTeamAr": "الوعب",
+      "awayTeamEn": "Al Waab",
+      "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/57283",
+      "homeScore": null,
+      "awayScore": null,
+      "kickoffTime": "16:00",
+      "kickoffEpochMillis": 1798819200000,
+      "date": "2027-01-01",
+      "dayOffset": 6,
+      "status": "UPCOMING",
+      "minute": null,
+      "sourceIds": [
+        "scores365"
+      ],
+      "sourceSnapshots": {
+        "scores365": {
+          "homeTeamAr": "الخريطيات",
+          "homeTeamEn": "Al Kharitiyat",
+          "awayTeamAr": "الوعب",
+          "awayTeamEn": "Al Waab",
+          "homeLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/7078",
+          "awayLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitors/57283",
+          "leagueLogoUrl": "https://imagecache.365scores.com/image/upload/f_png,w_96,h_96,c_limit,q_auto:eco/v1/Competitions/6242",
+          "countryFlagUrl": "https://flagcdn.com/w80/qa.png",
+          "homeScore": null,
+          "awayScore": null,
+          "kickoffTime": "16:00",
           "status": "UPCOMING",
           "minute": null
         }
